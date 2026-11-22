@@ -57,5 +57,8 @@ namespace MottoLaundry.Repository
         /// </summary>
         Task<string> GetEmployeeNameByIdAsync(
             int employeeId);
+        Task UpdateOrderDetailsAsync(string trackingNumber, string customerName,
+            string serviceCode, double load);
+        Task DeleteOrderAsync(string trackingNumber);
     }
 }

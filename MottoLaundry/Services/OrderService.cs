@@ -98,7 +98,7 @@ namespace MottoLaundry.Services
             }
 
             // STEP 8: System-defined properties
-            order.ServiceStatus = "Not Started";
+            order.ServiceStatus = "Queued";
             order.ScheduleStatus = "On Schedule";
             order.ProgressStage = "Pending";
             order.IsDispatched = false;
@@ -106,6 +106,32 @@ namespace MottoLaundry.Services
 
             // STEP 9: Insert into SQL Server
             return await _repository.AddOrderAsync(order);
+        }
+        public async Task UpdateOrderAsync(string trackingNumber, string customerName,
+            string serviceCode, double load)
+        {
+            trackingNumber = (trackingNumber ?? "").Trim().ToUpperInvariant();
+            customerName = (customerName ?? "").Trim();
+            serviceCode = (serviceCode ?? "").Trim().ToUpperInvariant();
+            if (!_trackingNumberService.isValidFormat(trackingNumber))
+                throw new ArgumentException("Invalid tracking number.");
+            if (string.IsNullOrWhiteSpace(customerName) || customerName.Length > 100)
+                throw new ArgumentException("Customer name must be 1 to 100 characters.");
+            if (double.IsNaN(load) || double.IsInfinity(load) || load <= 0 || load > 99999999.99)
+                throw new ArgumentException("Invalid load quantity.");
+            if (!_serviceCodesLoaded)
+                await LoadServiceCodesAsync();
+            if (!_serviceCodeService.IsValidServiceCode(serviceCode))
+                throw new ArgumentException("Invalid service code.");
+            await _repository.UpdateOrderDetailsAsync(trackingNumber, customerName, serviceCode, load);
+        }
+
+        public Task DeleteOrderAsync(string trackingNumber)
+        {
+            trackingNumber = (trackingNumber ?? "").Trim().ToUpperInvariant();
+            if (!_trackingNumberService.isValidFormat(trackingNumber))
+                throw new ArgumentException("Invalid tracking number.");
+            return _repository.DeleteOrderAsync(trackingNumber);
         }
     }
 }

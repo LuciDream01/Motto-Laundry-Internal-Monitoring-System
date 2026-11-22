@@ -99,7 +99,8 @@
                                  BorderThickness="0"
                                  Background="Transparent"
                                  VerticalContentAlignment="Center"
-                                 ToolTip="Enter username"/>
+                                 ToolTip="Enter username"
+                                 KeyDown="LoginInput_KeyDown"/>
                     </Grid>
                 </Border>
 
@@ -124,7 +125,8 @@
                                      FontSize="14"
                                      BorderThickness="0"
                                      Background="Transparent"
-                                     VerticalContentAlignment="Center"/>
+                                     VerticalContentAlignment="Center"
+                                     KeyDown="LoginInput_KeyDown"/>
                     </Grid>
                 </Border>
 
@@ -163,7 +165,8 @@
                         Background="White"
                         BorderBrush="#555555"
                         BorderThickness="1"
-                        Cursor="Hand" Click="LoginButton_Click"/>
+                        Cursor="Hand"
+                        Click="LoginButton_Click"/>
 
             </StackPanel>
         </Grid>

@@ -77,3 +77,7 @@ C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\bin\Debug\
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\bin\Debug\net10.0-windows\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\bin\Debug\net10.0-windows\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\MottoLaundry.csproj.AssemblyReference.cache
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\DeleteOrderView.g.cs
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\UpdateOrderView.g.cs
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\DeleteOrderView.baml
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\UpdateOrderView.baml

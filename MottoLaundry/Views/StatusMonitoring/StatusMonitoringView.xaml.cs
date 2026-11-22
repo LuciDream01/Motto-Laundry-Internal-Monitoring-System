@@ -19,6 +19,10 @@ namespace MottoLaundry.Views.StatusMonitoring
 {
     public partial class StatusMonitoringView : UserControl
     {
+        // =====================================================
+        // FIELDS
+        // =====================================================
+
         private readonly CustomerRecordViewModel _customerViewModel;
         private readonly StatusMonitoringViewModel _statusViewModel;
         private readonly StatusMonitoringService _statusService;
@@ -28,7 +32,6 @@ namespace MottoLaundry.Views.StatusMonitoring
             new HashSet<OrderModel>();
 
         private OrderModel _selectedOrder;
-
         private string _selectedStatus = "All";
 
         private bool _loading;
@@ -57,8 +60,8 @@ namespace MottoLaundry.Views.StatusMonitoring
             txtCurrentDate.Text =
                 DateTime.Now.ToString("MMMM dd, yyyy");
 
-            // Recalculate initial values once.
-            // Suppress notifications while preparing the view.
+            // Prepare order statuses without triggering
+            // unnecessary DataGrid notifications.
             _suppressOrderNotifications = true;
 
             try
@@ -73,13 +76,12 @@ namespace MottoLaundry.Views.StatusMonitoring
                 _suppressOrderNotifications = false;
             }
 
-            // Separate view for filtering.
-            CollectionViewSource source = new CollectionViewSource
-            {
-                Source = _statusViewModel.Orders
-            };
+            // FIX: Create an independent collection view.
+            // Dashboard and Status Monitoring must not
+            // share the same filtering state.
+            _ordersView = new ListCollectionView(
+                _statusViewModel.Orders);
 
-            _ordersView = source.View;
             _ordersView.Filter = FilterOrder;
 
             dgOrders.ItemsSource = _ordersView;
@@ -107,17 +109,19 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (item is not OrderModel order)
                 return false;
 
+            // Compare the card Tag with the actual
+            // ServiceStatus of the order.
             bool matchesStatus =
                 _selectedStatus == "All" ||
                 string.Equals(
-                    order.ServiceStatus,
-                    _selectedStatus,
+                    order.ServiceStatus?.Trim(),
+                    _selectedStatus.Trim(),
                     StringComparison.OrdinalIgnoreCase);
 
             string search = txtSearch?.Text?.Trim() ?? "";
 
             bool matchesSearch =
-                string.IsNullOrEmpty(search) ||
+                string.IsNullOrWhiteSpace(search) ||
                 (order.CustomerName ?? "").Contains(
                     search,
                     StringComparison.OrdinalIgnoreCase) ||
@@ -139,8 +143,10 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (sender is not Border card)
                 return;
 
-            string status = card.Tag?.ToString() ?? "All";
+            string status = card.Tag?.ToString()?.Trim() ?? "All";
 
+            // Clicking an already selected status
+            // resets the filter to Intake / All.
             _selectedStatus =
                 _selectedStatus == status && status != "All"
                     ? "All"
@@ -148,7 +154,7 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             UpdateSelectedCardAppearance();
 
-            // Filtering is a user action, so refresh directly.
+            // Apply the selected filter immediately.
             RefreshGrid();
         }
 
@@ -170,9 +176,10 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             foreach (Border card in cards)
             {
-                bool selected =
-                    (card.Tag?.ToString() ?? "All") ==
-                    _selectedStatus;
+                bool selected = string.Equals(
+                    card.Tag?.ToString()?.Trim(),
+                    _selectedStatus,
+                    StringComparison.OrdinalIgnoreCase);
 
                 card.BorderBrush = selected
                     ? new SolidColorBrush(
@@ -279,9 +286,8 @@ namespace MottoLaundry.Views.StatusMonitoring
                 ScheduleGridRefresh();
             }
 
-            // No refresh needed for every ProgressStage,
-            // ScheduleStatus or Notes change.
-            // WPF bindings update their visible cells.
+            // ProgressStage, ScheduleStatus, and Notes
+            // are updated through their existing bindings.
         }
 
         // =====================================================
@@ -324,8 +330,8 @@ namespace MottoLaundry.Views.StatusMonitoring
                 _refreshingGrid = false;
             }
 
-            // A saved status change can move the selected
-            // order outside the currently active filter.
+            // Close the details panel if the selected order
+            // no longer belongs to the active filter.
             if (_selectedOrder != null &&
                 !FilterOrder(_selectedOrder))
             {
@@ -390,7 +396,6 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             try
             {
-                // Refresh only the selected order.
                 _statusViewModel.RefreshOrder(_selectedOrder);
 
                 txtSelectedTracking.Text =
@@ -483,6 +488,8 @@ namespace MottoLaundry.Views.StatusMonitoring
         private static string GetComboBoxValue(
             ComboBox comboBox)
         {
+            // This refers to an individual laundry stage.
+            // Do not change it to Queued.
             return (comboBox.SelectedItem as ComboBoxItem)?
                 .Content?.ToString() ?? "Not Started";
         }
@@ -605,7 +612,6 @@ namespace MottoLaundry.Views.StatusMonitoring
                     employees,
                     txtNotes.Text);
 
-                // Status may have changed while saving.
                 if (_selectedOrder == orderBeingUpdated)
                 {
                     LoadSelectedOrderDetails();
@@ -807,26 +813,27 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (_statusViewModel == null)
                 return;
 
-            // Only count.
-            // Never recalculate every order here.
-
             var orders = _statusViewModel.Orders;
 
             int intake = 0;
-            int notStarted = 0;
+            int queued = 0;
             int inProgress = 0;
             int completed = 0;
-            int unclaimed = 0;
+            int inStorage = 0;
             int dispatched = 0;
 
             foreach (OrderModel order in orders)
             {
                 intake++;
 
-                switch (order.ServiceStatus)
+                string status =
+                    order.ServiceStatus?.Trim() ?? "";
+
+                switch (status)
                 {
-                    case "Not Started":
-                        notStarted++;
+                    // Updated overall order status
+                    case "Queued":
+                        queued++;
                         break;
 
                     case "In Progress":
@@ -837,8 +844,9 @@ namespace MottoLaundry.Views.StatusMonitoring
                         completed++;
                         break;
 
-                    case "Unclaimed":
-                        unclaimed++;
+                    // Updated overall order status
+                    case "In Storage":
+                        inStorage++;
                         break;
 
                     case "Dispatched":
@@ -848,10 +856,10 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
 
             txtIntakeCount.Text = intake.ToString();
-            txtNotStartedCount.Text = notStarted.ToString();
+            txtNotStartedCount.Text = queued.ToString();
             txtInProgressCount.Text = inProgress.ToString();
             txtCompletedCount.Text = completed.ToString();
-            txtUnclaimedCount.Text = unclaimed.ToString();
+            txtUnclaimedCount.Text = inStorage.ToString();
             txtDispatchedCount.Text = dispatched.ToString();
         }
 

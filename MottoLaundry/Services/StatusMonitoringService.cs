@@ -73,12 +73,18 @@ namespace MottoLaundry.Services
             string folding = statuses[2];
             string packing = statuses[3];
 
+            // All four stages completed:
+            // Overall Service Status = In Storage
             if (packing == "Completed")
-                return "Unclaimed";
+                return "In Storage";
 
+            // Folding completed or Packing currently active:
+            // Overall Service Status = Completed
             if (folding == "Completed")
                 return "Completed";
 
+            // Laundry processing has begun:
+            // Overall Service Status = In Progress
             if (washing == "Current" ||
                 washing == "Completed" ||
                 drying == "Current" ||
@@ -88,7 +94,9 @@ namespace MottoLaundry.Services
                 return "In Progress";
             }
 
-            return "Not Started";
+            // No processing has started:
+            // Overall Service Status = Queued
+            return "Queued";
         }
 
         // =====================================================
@@ -109,6 +117,8 @@ namespace MottoLaundry.Services
             {
                 string status = statuses[i];
 
+                // Individual progress stages retain
+                // Not Started, Current, and Completed.
                 if (status != "Not Started" &&
                     status != "Current" &&
                     status != "Completed")
@@ -243,6 +253,7 @@ namespace MottoLaundry.Services
             string serviceStatus =
                 CalculateServiceStatus(statuses);
 
+            // Save changes to SQL Server.
             await _repository.UpdateOrderStatusAsync(
                 order.TrackingNumber,
                 statuses,
@@ -306,11 +317,13 @@ namespace MottoLaundry.Services
                 packing
             };
 
+            // Calculate the overall Service Status
+            // using the updated status names.
             order.ServiceStatus =
                 CalculateServiceStatus(statuses);
 
             // Packing completed:
-            // Service Status = Unclaimed
+            // Service Status = In Storage
             // Progress Stage = Packing
             if (packing == "Completed")
             {
@@ -366,6 +379,7 @@ namespace MottoLaundry.Services
                 return;
             }
 
+            // All stages have not started.
             order.ProgressStage = "Pending";
         }
 

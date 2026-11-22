@@ -16,12 +16,14 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
                                 CornerRadius="9"
                                 Padding="10,8">
+
                             <Border.Effect>
                                 <DropShadowEffect Color="#444444"
                                                   BlurRadius="5"
@@ -42,6 +44,7 @@
             <Setter Property="Background" Value="White"/>
             <Setter Property="CornerRadius" Value="9"/>
             <Setter Property="Padding" Value="8"/>
+
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect Color="#444444"
@@ -58,6 +61,7 @@
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="BorderBrush" Value="#303030"/>
             <Setter Property="BorderThickness" Value="1"/>
+
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect Color="#777777"
@@ -71,6 +75,7 @@
         <!-- DATAGRID HEADER -->
         <Style x:Key="CustomerHeaderStyle"
                TargetType="DataGridColumnHeader">
+
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="FontSize" Value="12"/>
@@ -79,11 +84,13 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="4"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridColumnHeader">
                         <Border Background="White"
                                 Padding="{TemplateBinding Padding}">
+
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -114,6 +121,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
+
                         <Border x:Name="RowOutline"
                                 Background="White"
                                 BorderBrush="#777777"
@@ -132,10 +140,12 @@
                         </Border>
 
                         <ControlTemplate.Triggers>
+
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="RowOutline"
                                         Property="Background"
                                         Value="#F1F3FF"/>
+
                                 <Setter TargetName="RowOutline"
                                         Property="BorderBrush"
                                         Value="#08065E"/>
@@ -146,6 +156,7 @@
                                         Property="BorderBrush"
                                         Value="#008CFF"/>
                             </Trigger>
+
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -168,6 +179,94 @@
             </Style.Triggers>
         </Style>
 
+        <!-- MODERN RIGHT-CLICK MENU -->
+        <Style x:Key="OrderContextMenuStyle" TargetType="ContextMenu">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="White"
+                                BorderBrush="#E1E4EF"
+                                BorderThickness="1"
+                                CornerRadius="11"
+                                Padding="6"
+                                MinWidth="190">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#444444"
+                                                  BlurRadius="12"
+                                                  ShadowDepth="3"
+                                                  Opacity="0.25"/>
+                            </Border.Effect>
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OrderMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="39"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="MenuBackground"
+                                Background="Transparent"
+                                CornerRadius="7"
+                                Padding="11,0">
+                            <ContentPresenter ContentSource="Header"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="MenuBackground"
+                                        Property="Background"
+                                        Value="#F0F1FC"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DeleteMenuItemStyle"
+               TargetType="MenuItem"
+               BasedOn="{StaticResource OrderMenuItemStyle}">
+            <Setter Property="Foreground" Value="#C62828"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="MenuBackground"
+                                Background="Transparent"
+                                CornerRadius="7"
+                                Padding="11,0">
+                            <ContentPresenter ContentSource="Header"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="MenuBackground"
+                                        Property="Background"
+                                        Value="#FFF0F0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </UserControl.Resources>
 
     <!-- MAIN LAYOUT -->
@@ -185,6 +284,7 @@
                 BorderThickness="0,0,0,1">
 
             <Grid Margin="18,0">
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -231,6 +331,7 @@
                                FontSize="12"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
+
                 </StackPanel>
             </Grid>
         </Border>
@@ -247,6 +348,7 @@
 
             <!-- TITLE AND ACTIONS -->
             <Grid Grid.Row="0">
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="15"/>
@@ -260,9 +362,9 @@
                         Padding="20">
 
                     <Border.Effect>
-                        <DropShadowEffect Color="Gray"
-                                          BlurRadius="4"
-                                          ShadowDepth="2"
+                        <DropShadowEffect Color="#777777"
+                                          BlurRadius="5"
+                                          ShadowDepth="3"
                                           Opacity="0.3"/>
                     </Border.Effect>
 
@@ -270,19 +372,26 @@
                                 HorizontalAlignment="Center">
 
                         <TextBlock Text="Customer Records"
-                                   FontSize="21"
+                                   FontSize="23"
                                    FontWeight="Bold"
-                                   Foreground="#08065E"/>
+                                   Foreground="#08065E"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"/>
 
                         <TextBlock Text="View and manage customer records."
-                                   FontSize="15"
+                                   FontSize="21"
+                                   FontWeight="Normal"
                                    Foreground="#08065E"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
                                    Margin="0,4,0,0"/>
+
                     </StackPanel>
                 </Border>
 
                 <!-- DATE AND ADD BUTTON -->
                 <Grid Grid.Column="2">
+
                     <Grid.RowDefinitions>
                         <RowDefinition Height="48"/>
                         <RowDefinition Height="10"/>
@@ -296,7 +405,6 @@
                         <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center">
 
-                            <!-- EMPTY CALENDAR IMAGE -->
                             <Image x:Name="imgCalendar"
                                    Source="/Resources/Icon/CalendarIcon.png"
                                    Width="35"
@@ -305,6 +413,7 @@
                                    Margin="2,0,10,0"/>
 
                             <StackPanel VerticalAlignment="Center">
+
                                 <TextBlock Text="Today"
                                            FontSize="10"
                                            Foreground="#08065E"/>
@@ -312,6 +421,7 @@
                                 <TextBlock x:Name="txtCurrentDate"
                                            FontSize="10"
                                            Foreground="#08065E"/>
+
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -326,7 +436,6 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <!-- EMPTY PLUS IMAGE -->
                             <Image x:Name="imgAddOrder"
                                    Source="/Resources/Icon/AddOrderIcon.png"
                                    Width="35"
@@ -338,6 +447,7 @@
                                        FontSize="12"
                                        Foreground="White"
                                        VerticalAlignment="Center"/>
+
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -367,7 +477,38 @@
                           HorizontalScrollBarVisibility="Disabled"
                           VerticalScrollBarVisibility="Auto"
                           ColumnWidth="*"
-                          MinColumnWidth="20">
+                          MinColumnWidth="20"
+                          PreviewMouseRightButtonDown="dgCustomerRecords_PreviewMouseRightButtonDown">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu Style="{StaticResource OrderContextMenuStyle}"
+                                     Opened="OrderContextMenu_Opened">
+                            <MenuItem Style="{StaticResource OrderMenuItemStyle}"
+                                      Click="UpdateOrder_Click">
+                                <MenuItem.Header>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="✎" FontSize="17" Width="29"
+                                                   Foreground="#08065E"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="Update Order"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </MenuItem.Header>
+                            </MenuItem>
+                            <Separator Margin="10,4" Background="#E1E4EF"/>
+                            <MenuItem Style="{StaticResource DeleteMenuItemStyle}"
+                                      Click="DeleteOrder_Click">
+                                <MenuItem.Header>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="✕" FontSize="15" Width="29"
+                                                   Foreground="#C62828"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="Delete Order"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </MenuItem.Header>
+                            </MenuItem>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
 
                     <DataGrid.Columns>
 
@@ -395,6 +536,12 @@
                 </DataGrid>
             </Border>
 
+        </Grid>
+        <!-- Customer Record only: modal confirmation overlay -->
+        <Grid x:Name="DeleteOverlayHost" Grid.RowSpan="2"
+              Background="#80000000" Visibility="Collapsed"
+              Panel.ZIndex="100">
+            <local:DeleteOrderView x:Name="DeleteConfirmation"/>
         </Grid>
     </Grid>
 </UserControl>

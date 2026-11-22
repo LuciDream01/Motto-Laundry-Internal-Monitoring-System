@@ -108,7 +108,7 @@ namespace MottoLaundry.ViewModel
             _ = LoadOrdersAsync();
         }
 
-        private async Task LoadOrdersAsync()
+        public async Task LoadOrdersAsync()
         {
             try
             {
@@ -194,6 +194,19 @@ namespace MottoLaundry.ViewModel
                 _isSaving = false;
                 CommandManager.InvalidateRequerySuggested();
             }
+        }
+
+        public async Task UpdateOrderAsync(string trackingNumber, string customerName,
+            string serviceCode, double load)
+        {
+            await _orderService.UpdateOrderAsync(trackingNumber, customerName, serviceCode, load);
+            await LoadOrdersAsync();
+        }
+
+        public async Task DeleteOrderAsync(string trackingNumber)
+        {
+            await _orderService.DeleteOrderAsync(trackingNumber);
+            await LoadOrdersAsync();
         }
 
         private bool CanSave()

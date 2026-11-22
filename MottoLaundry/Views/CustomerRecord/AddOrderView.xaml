@@ -11,7 +11,8 @@
     <UserControl.Resources>
 
         <!-- SAVE BUTTON STYLE -->
-        <Style x:Key="SaveButtonStyle" TargetType="Button">
+        <Style x:Key="SaveButtonStyle"
+               TargetType="Button">
             <Setter Property="Background" Value="#08065E"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -22,11 +23,18 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-                                CornerRadius="6"
-                                Padding="12,8">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
+                                CornerRadius="9"
+                                Padding="10,8">
+
+                            <Border.Effect>
+                                <DropShadowEffect Color="#444444"
+                                                  BlurRadius="5"
+                                                  ShadowDepth="4"
+                                                  Opacity="0.55"/>
+                            </Border.Effect>
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -34,22 +42,27 @@
         </Style>
 
         <!-- INPUT TEXTBOX STYLE -->
-        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="36"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Padding" Value="8,3"/>
+        <Style x:Key="InputTextBoxStyle"
+               TargetType="TextBox">
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="Padding" Value="14,6"/>
             <Setter Property="BorderBrush" Value="#777777"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
 
         <!-- FORM LABEL STYLE -->
-        <Style x:Key="FormLabelStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="17"/>
+        <Style x:Key="FormLabelStyle"
+               TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#555555"/>
+            <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="TextAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
     </UserControl.Resources>
@@ -70,12 +83,34 @@
 
             <Grid Margin="18,0">
 
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- SEARCH BAR -->
+                <Border Grid.Column="0"
+                        Height="32"
+                        Margin="0,0,30,0"
+                        HorizontalAlignment="Stretch"
+                        Background="White"
+                        BorderBrush="#888888"
+                        BorderThickness="1"
+                        CornerRadius="5">
+
+                    <TextBox x:Name="txtSearch"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             Padding="10,5"
+                             FontSize="13"
+                             VerticalContentAlignment="Center"/>
+                </Border>
+
                 <!-- ADMIN PROFILE -->
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Right"
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
                             VerticalAlignment="Center">
 
-                    <!-- ADMIN ICON -->
                     <Border Width="27"
                             Height="27"
                             Background="#08065E"
@@ -91,17 +126,17 @@
 
                     <TextBlock Text="ADMIN"
                                Foreground="#08065E"
-                               FontSize="13"
+                               FontSize="12"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
-
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- CUSTOMER RECORDS CONTENT -->
+        <!-- MAIN CONTENT -->
         <Grid Grid.Row="1"
-              Margin="18,20,15,18">
+              Margin="18,20,15,18"
+              MinHeight="0">
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="110"/>
@@ -109,7 +144,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- TITLE AND DATE -->
+            <!-- HEADER AND CALENDAR -->
             <Grid Grid.Row="0">
 
                 <Grid.ColumnDefinitions>
@@ -118,16 +153,16 @@
                     <ColumnDefinition Width="155"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- CUSTOMER RECORDS TITLE CARD -->
+                <!-- TITLE CARD -->
                 <Border Grid.Column="0"
                         Background="White"
                         CornerRadius="14"
                         Padding="20">
 
                     <Border.Effect>
-                        <DropShadowEffect Color="Gray"
-                                          BlurRadius="4"
-                                          ShadowDepth="2"
+                        <DropShadowEffect Color="#777777"
+                                          BlurRadius="5"
+                                          ShadowDepth="3"
                                           Opacity="0.3"/>
                     </Border.Effect>
 
@@ -135,21 +170,24 @@
                                 HorizontalAlignment="Center">
 
                         <TextBlock Text="Customer Records"
-                                   FontSize="24"
+                                   FontSize="23"
                                    FontWeight="Bold"
-                                   Foreground="#08065E"/>
+                                   Foreground="#08065E"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"/>
 
                         <TextBlock Text="View and manage customer records."
-                                   FontSize="17"
+                                   FontSize="21"
                                    Foreground="#08065E"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
                                    Margin="0,4,0,0"/>
-
                     </StackPanel>
                 </Border>
 
-                <!-- ============================================== -->
-                <!-- UPDATED CALENDAR CARD -->
-                <!-- ============================================== -->
+                <!-- CALENDAR CARD -->
                 <Border Grid.Column="2"
                         Height="48"
                         VerticalAlignment="Top"
@@ -167,7 +205,6 @@
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
-                        <!-- CALENDAR ICON -->
                         <Image x:Name="imgCalendar"
                                Source="/Resources/Icon/CalendarIcon.png"
                                Width="35"
@@ -178,151 +215,164 @@
                         <StackPanel VerticalAlignment="Center">
 
                             <TextBlock Text="Today"
-                                       FontSize="11"
+                                       FontSize="10"
                                        Foreground="#08065E"/>
 
                             <TextBlock x:Name="txtCurrentDate"
-                                       FontSize="11"
+                                       FontSize="10"
                                        Foreground="#08065E"/>
-
                         </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- CUSTOMER DETAILS MAIN CARD -->
+            <!-- CUSTOMER DETAILS CARD -->
             <Border Grid.Row="2"
                     Background="White"
                     CornerRadius="20"
-                    Padding="30,18">
+                    BorderBrush="#303030"
+                    BorderThickness="1"
+                    Padding="30,18"
+                    Margin="0,25,0,0"
+                    VerticalAlignment="Stretch"
+                    MinHeight="0">
 
                 <Border.Effect>
-                    <DropShadowEffect Color="Gray"
-                                      BlurRadius="4"
-                                      ShadowDepth="2"
+                    <DropShadowEffect Color="#777777"
+                                      BlurRadius="5"
+                                      ShadowDepth="3"
                                       Opacity="0.3"/>
                 </Border.Effect>
 
-                <Grid>
+                <!-- FIXED HEADER AND FOOTER -->
+                <Grid MinHeight="0">
 
                     <Grid.RowDefinitions>
                         <RowDefinition Height="65"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="65"/>
+                        <RowDefinition Height="75"/>
                     </Grid.RowDefinitions>
 
-                    <!-- CUSTOMER DETAILS SECTION HEADER -->
+                    <!-- CUSTOMER DETAILS HEADER -->
                     <Border Grid.Row="0"
                             Background="White"
                             CornerRadius="12"
                             Padding="16,6">
 
                         <Border.Effect>
-                            <DropShadowEffect Color="Gray"
-                                              BlurRadius="3"
-                                              ShadowDepth="2"
-                                              Opacity="0.25"/>
+                            <DropShadowEffect Color="#777777"
+                                              BlurRadius="5"
+                                              ShadowDepth="3"
+                                              Opacity="0.3"/>
                         </Border.Effect>
 
                         <StackPanel VerticalAlignment="Center">
 
                             <TextBlock Text="Customer Details"
-                                       FontSize="19"
-                                       FontWeight="Bold"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
                                        Foreground="#08065E"/>
 
                             <TextBlock Text="Enter Customer Information to add new order"
-                                       FontSize="13"
-                                       Foreground="#08065E"/>
-
+                                       FontSize="12"
+                                       Foreground="#08065E"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- FORM INPUTS -->
-                    <Grid Grid.Row="1"
-                          VerticalAlignment="Center"
-                          HorizontalAlignment="Center"
-                          MaxWidth="730"
-                          Margin="20,10">
+                    <!-- SCROLLABLE CUSTOMER FORM -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  CanContentScroll="False"
+                                  MinHeight="0">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="180"/>
-                            <ColumnDefinition Width="15"/>
-                            <ColumnDefinition Width="500"/>
-                        </Grid.ColumnDefinitions>
+                        <Grid HorizontalAlignment="Stretch"
+                              MaxWidth="745"
+                              Margin="10,25">
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="50"/>
-                            <RowDefinition Height="20"/>
-                            <RowDefinition Height="50"/>
-                            <RowDefinition Height="20"/>
-                            <RowDefinition Height="50"/>
-                            <RowDefinition Height="20"/>
-                            <RowDefinition Height="50"/>
-                        </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="205"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <!-- TRACKING NUMBER -->
-                        <TextBlock Grid.Row="0"
-                                   Grid.Column="0"
-                                   Text="Tracking Number: *"
-                                   Style="{StaticResource FormLabelStyle}"/>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="64"/>
+                                <RowDefinition Height="24"/>
+                                <RowDefinition Height="64"/>
+                                <RowDefinition Height="24"/>
+                                <RowDefinition Height="64"/>
+                                <RowDefinition Height="24"/>
+                                <RowDefinition Height="64"/>
+                            </Grid.RowDefinitions>
 
-                        <TextBox x:Name="txtTrackingNumber"
-                                 Text="{Binding TrackingNumber, UpdateSourceTrigger=PropertyChanged}"
-                                 Grid.Row="0"
-                                 Grid.Column="2"
-                                 Style="{StaticResource InputTextBoxStyle}"/>
+                            <!-- TRACKING NUMBER -->
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="Tracking Number: *"
+                                       Style="{StaticResource FormLabelStyle}"/>
 
-                        <!-- CUSTOMER NAME -->
-                        <TextBlock Grid.Row="2"
-                                   Grid.Column="0"
-                                   Text="Customer Name: *"
-                                   Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox x:Name="txtTrackingNumber"
+                                     Grid.Row="0"
+                                     Grid.Column="2"
+                                     Text="{Binding TrackingNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
 
-                        <TextBox x:Name="txtCustomerName"
-                                 Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}"
-                                 Grid.Row="2"
-                                 Grid.Column="2"
-                                 Style="{StaticResource InputTextBoxStyle}"/>
+                            <!-- CUSTOMER NAME -->
+                            <TextBlock Grid.Row="2"
+                                       Grid.Column="0"
+                                       Text="Customer Name: *"
+                                       Style="{StaticResource FormLabelStyle}"/>
 
-                        <!-- SERVICE CODE -->
-                        <TextBlock Grid.Row="4"
-                                   Grid.Column="0"
-                                   Text="Service Code: *"
-                                   Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox x:Name="txtCustomerName"
+                                     Grid.Row="2"
+                                     Grid.Column="2"
+                                     Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
 
-                        <TextBox x:Name="txtServiceCode"
-                                 Text="{Binding ServiceCode, UpdateSourceTrigger=PropertyChanged}"
-                                 Grid.Row="4"
-                                 Grid.Column="2"
-                                 Style="{StaticResource InputTextBoxStyle}"/>
+                            <!-- SERVICE CODE -->
+                            <TextBlock Grid.Row="4"
+                                       Grid.Column="0"
+                                       Text="Service Code: *"
+                                       Style="{StaticResource FormLabelStyle}"/>
 
-                        <!-- LOAD QUANTITY -->
-                        <TextBlock Grid.Row="6"
-                                   Grid.Column="0"
-                                   Text="Load Quantity: *"
-                                   Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox x:Name="txtServiceCode"
+                                     Grid.Row="4"
+                                     Grid.Column="2"
+                                     Text="{Binding ServiceCode, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
 
-                        <TextBox x:Name="txtLoadQuantity"
-                                 Text="{Binding Load, UpdateSourceTrigger=PropertyChanged}"
-                                 Grid.Row="6"
-                                 Grid.Column="2"
-                                 Style="{StaticResource InputTextBoxStyle}"/>
+                            <!-- LOAD QUANTITY -->
+                            <TextBlock Grid.Row="6"
+                                       Grid.Column="0"
+                                       Text="Load Quantity: *"
+                                       Style="{StaticResource FormLabelStyle}"/>
 
+                            <TextBox x:Name="txtLoadQuantity"
+                                     Grid.Row="6"
+                                     Grid.Column="2"
+                                     Text="{Binding Load, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
+
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- FIXED SAVE BUTTON FOOTER -->
+                    <Grid Grid.Row="2"
+                          Background="White">
+
+                        <Button x:Name="btnSave"
+                                Width="160"
+                                Height="48"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,0,5"
+                                Command="{Binding SaveCommand}"
+                                Style="{StaticResource SaveButtonStyle}"
+                                Content="Save"
+                                FontSize="15"/>
                     </Grid>
-
-                    <!-- SAVE BUTTON -->
-                    <Button x:Name="btnSave"
-                            Command="{Binding SaveCommand}"
-                            Grid.Row="2"
-                            Width="135"
-                            Height="40"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Margin="0,0,0,5"
-                            Style="{StaticResource SaveButtonStyle}"
-                            Content="Save"
-                            FontSize="14"/>
 
                 </Grid>
             </Border>

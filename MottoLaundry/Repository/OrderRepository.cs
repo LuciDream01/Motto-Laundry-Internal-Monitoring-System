@@ -11,12 +11,9 @@ namespace MottoLaundry.Repository
 {
     public class OrderRepository : IOrderRepository
     {
-        // =====================================================
         // SECTION 1: LOOKUP OPERATIONS
-        // =====================================================
 
-        public async Task<bool> TrackingNumberExistsAsync(
-            string trackingNumber)
+        public async Task<bool> TrackingNumberExistsAsync(string trackingNumber)
         {
             const string sql = @"
                 SELECT COUNT(1)
@@ -36,8 +33,7 @@ namespace MottoLaundry.Repository
                 await command.ExecuteScalarAsync()) > 0;
         }
 
-        public async Task<bool> ServiceCodeExistsAsync(
-            string serviceCode)
+        public async Task<bool> ServiceCodeExistsAsync(string serviceCode)
         {
             const string sql = @"
                 SELECT COUNT(1)
@@ -61,8 +57,7 @@ namespace MottoLaundry.Repository
         {
             var codes = new List<string>();
 
-            const string sql = @"
-                SELECT ServiceCode FROM Service;";
+            const string sql = "SELECT ServiceCode FROM Service;";
 
             using var connection = DatabaseConnection.GetConnection();
             using var command = new SqlCommand(sql, connection);
@@ -72,16 +67,12 @@ namespace MottoLaundry.Repository
             using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
-            {
                 codes.Add(reader.GetString(0).Trim());
-            }
 
             return codes;
         }
 
-        // =====================================================
-        // SECTION 2: EMPLOYEE NAME LOOKUP
-        // =====================================================
+        // SECTION 2: EMPLOYEE LOOKUP
 
         public async Task<int?> GetActiveEmployeeIdByNameAsync(
             string employeeName)
@@ -112,11 +103,9 @@ namespace MottoLaundry.Repository
             while (await reader.ReadAsync())
             {
                 if (employeeId.HasValue)
-                {
                     throw new InvalidOperationException(
                         $"Multiple active employees are named " +
                         $"'{employeeName}'. Use a unique employee name.");
-                }
 
                 employeeId = reader.GetInt32(0);
             }
@@ -124,8 +113,7 @@ namespace MottoLaundry.Repository
             return employeeId;
         }
 
-        public async Task<string> GetEmployeeNameByIdAsync(
-            int employeeId)
+        public async Task<string> GetEmployeeNameByIdAsync(int employeeId)
         {
             const string sql = @"
                 SELECT EmployeeName
@@ -148,8 +136,7 @@ namespace MottoLaundry.Repository
                 : Convert.ToString(result) ?? "";
         }
 
-        public async Task<bool> ActiveEmployeeExistsAsync(
-            int employeeId)
+        public async Task<bool> ActiveEmployeeExistsAsync(int employeeId)
         {
             const string sql = @"
                 SELECT COUNT(1)
@@ -170,9 +157,7 @@ namespace MottoLaundry.Repository
                 await command.ExecuteScalarAsync()) > 0;
         }
 
-        // =====================================================
         // SECTION 3: RETRIEVE ORDERS
-        // =====================================================
 
         public async Task<List<OrderModel>> GetOrdersAsync()
         {
@@ -223,7 +208,6 @@ namespace MottoLaundry.Repository
                 }
             }
 
-            // Include EmployeeName in the progress query.
             const string progressSql = @"
                 SELECT
                     o.TrackingNumber,
@@ -242,14 +226,10 @@ namespace MottoLaundry.Repository
                 StringComparer.OrdinalIgnoreCase);
 
             foreach (var order in orders)
-            {
                 lookup[order.TrackingNumber] = order;
-            }
 
-            using (var command =
-                new SqlCommand(progressSql, connection))
-            using (var reader =
-                await command.ExecuteReaderAsync())
+            using (var command = new SqlCommand(progressSql, connection))
+            using (var reader = await command.ExecuteReaderAsync())
             {
                 while (await reader.ReadAsync())
                 {
@@ -277,17 +257,14 @@ namespace MottoLaundry.Repository
                         ? "Completed" : status;
 
                     stage.EmployeeNameOrId = reader.IsDBNull(3)
-                        ? ""
-                        : reader.GetString(3);
+                        ? "" : reader.GetString(3);
                 }
             }
 
             return orders;
         }
 
-        // =====================================================
-        // SECTION 4: CREATE ORDER AND INITIALIZE PROGRESS
-        // =====================================================
+        // SECTION 4: CREATE ORDER
 
         public async Task<int> AddOrderAsync(OrderModel order)
         {
@@ -295,7 +272,6 @@ namespace MottoLaundry.Repository
                 throw new ArgumentNullException(nameof(order));
 
             using var connection = DatabaseConnection.GetConnection();
-
             await connection.OpenAsync();
 
             using var transaction =
@@ -303,8 +279,6 @@ namespace MottoLaundry.Repository
 
             try
             {
-                // STEP 1: Find the service.
-
                 const string serviceSql = @"
                     SELECT ServiceID
                     FROM Service
@@ -319,19 +293,14 @@ namespace MottoLaundry.Repository
                         "@ServiceCode", SqlDbType.VarChar, 10
                     ).Value = order.ServiceCode;
 
-                    object result =
-                        await command.ExecuteScalarAsync();
+                    object result = await command.ExecuteScalarAsync();
 
                     if (result == null || result == DBNull.Value)
-                    {
                         throw new InvalidOperationException(
                             "Service code does not exist.");
-                    }
 
                     serviceId = Convert.ToInt32(result);
                 }
-
-                // STEP 2: Insert customer.
 
                 const string customerSql = @"
                     INSERT INTO Customer (CustomerName)
@@ -351,8 +320,7 @@ namespace MottoLaundry.Repository
                         await command.ExecuteScalarAsync());
                 }
 
-                // STEP 3: Insert order.
-
+                // Uses ServiceStatus supplied by OrderService.
                 const string orderSql = @"
                     INSERT INTO Orders
                     (
@@ -374,7 +342,7 @@ namespace MottoLaundry.Repository
                         @LoadQuantity,
                         @IntakeDate,
                         NULL,
-                        'Not Started',
+                        @ServiceStatus,
                         @Remarks
                     );";
 
@@ -407,6 +375,10 @@ namespace MottoLaundry.Repository
                     ).Value = order.CreatedAt;
 
                     command.Parameters.Add(
+                        "@ServiceStatus", SqlDbType.VarChar, 20
+                    ).Value = order.ServiceStatus;
+
+                    command.Parameters.Add(
                         "@Remarks", SqlDbType.VarChar, 500
                     ).Value = string.IsNullOrWhiteSpace(order.Notes)
                         ? DBNull.Value : order.Notes;
@@ -415,8 +387,7 @@ namespace MottoLaundry.Repository
                         await command.ExecuteScalarAsync());
                 }
 
-                // STEP 4: Initialize progress.
-
+                // Stage status remains Not Started.
                 const string progressSql = @"
                     INSERT INTO OrderProgress
                     (
@@ -450,18 +421,14 @@ namespace MottoLaundry.Repository
                         "@OrderID", SqlDbType.Int
                     ).Value = orderId;
 
-                    int inserted =
-                        await command.ExecuteNonQueryAsync();
+                    int inserted = await command.ExecuteNonQueryAsync();
 
                     if (inserted != 4)
-                    {
                         throw new InvalidOperationException(
                             "Exactly four progress stages must exist.");
-                    }
                 }
 
                 await transaction.CommitAsync();
-
                 return orderId;
             }
             catch
@@ -471,9 +438,7 @@ namespace MottoLaundry.Repository
             }
         }
 
-        // =====================================================
         // SECTION 5: UPDATE STATUS AND PROGRESS
-        // =====================================================
 
         public async Task UpdateOrderStatusAsync(
             string trackingNumber,
@@ -495,7 +460,6 @@ namespace MottoLaundry.Repository
             };
 
             using var connection = DatabaseConnection.GetConnection();
-
             await connection.OpenAsync();
 
             using var transaction =
@@ -503,8 +467,6 @@ namespace MottoLaundry.Repository
 
             try
             {
-                // STEP 1: Find and lock the order.
-
                 const string findSql = @"
                     SELECT OrderID
                     FROM Orders WITH (UPDLOCK, HOLDLOCK)
@@ -520,19 +482,14 @@ namespace MottoLaundry.Repository
                         "@TrackingNumber", SqlDbType.VarChar, 50
                     ).Value = trackingNumber;
 
-                    object result =
-                        await command.ExecuteScalarAsync();
+                    object result = await command.ExecuteScalarAsync();
 
                     if (result == null)
-                    {
                         throw new InvalidOperationException(
                             "Order not found or already dispatched.");
-                    }
 
                     orderId = Convert.ToInt32(result);
                 }
-
-                // STEP 2: Validate employee IDs.
 
                 const string employeeSql = @"
                     SELECT COUNT(1)
@@ -556,14 +513,10 @@ namespace MottoLaundry.Repository
                         await command.ExecuteScalarAsync());
 
                     if (count == 0)
-                    {
                         throw new InvalidOperationException(
                             $"Employee ID {employeeIds[i]} " +
                             "does not exist or is inactive.");
-                    }
                 }
-
-                // STEP 3: Update the order.
 
                 const string updateOrderSql = @"
                     UPDATE Orders
@@ -588,20 +541,13 @@ namespace MottoLaundry.Repository
                     ).Value = string.IsNullOrWhiteSpace(notes)
                         ? DBNull.Value : notes;
 
-                    int affected =
-                        await command.ExecuteNonQueryAsync();
+                    int affected = await command.ExecuteNonQueryAsync();
 
                     if (affected != 1)
-                    {
                         throw new InvalidOperationException(
                             "Order could not be updated.");
-                    }
                 }
 
-                // STEP 4: Update or insert stage records.
-
-                // Every order is initialized with all four progress rows.
-                // Update only: never insert as a fallback after a failed UPDATE.
                 const string updateProgressSql = @"
                     UPDATE dbo.OrderProgress
                     SET
@@ -635,14 +581,11 @@ namespace MottoLaundry.Repository
                             "@StageName", SqlDbType.VarChar, 50
                         ).Value = stageNames[i];
 
-                        object result =
-                            await command.ExecuteScalarAsync();
+                        object result = await command.ExecuteScalarAsync();
 
                         if (result == null)
-                        {
                             throw new InvalidOperationException(
                                 $"Stage {stageNames[i]} is missing.");
-                        }
 
                         stageId = Convert.ToInt32(result);
                     }
@@ -668,13 +611,13 @@ namespace MottoLaundry.Repository
                         ? employeeIds[i].Value
                         : DBNull.Value;
 
-                    int updatedRows = await progressCommand.ExecuteNonQueryAsync();
+                    int updatedRows =
+                        await progressCommand.ExecuteNonQueryAsync();
+
                     if (updatedRows != 1)
-                    {
                         throw new InvalidOperationException(
                             $"Missing or duplicate progress record for {stageNames[i]}. " +
                             "Verify the four progress rows were initialized.");
-                    }
                 }
 
                 await transaction.CommitAsync();
@@ -686,12 +629,9 @@ namespace MottoLaundry.Repository
             }
         }
 
-        // =====================================================
         // SECTION 6: DISPATCH
-        // =====================================================
 
-        public async Task DispatchOrderAsync(
-            string trackingNumber)
+        public async Task DispatchOrderAsync(string trackingNumber)
         {
             const string sql = @"
                 UPDATE Orders
@@ -699,7 +639,7 @@ namespace MottoLaundry.Repository
                     DispatchedDate = GETDATE()
                 WHERE TrackingNumber = @TrackingNumber
                   AND DispatchedDate IS NULL
-                  AND ServiceStatus IN ('Completed', 'Unclaimed');";
+                  AND ServiceStatus IN ('Completed', 'In Storage');";
 
             using var connection = DatabaseConnection.GetConnection();
             using var command = new SqlCommand(sql, connection);
@@ -713,15 +653,11 @@ namespace MottoLaundry.Repository
             int affected = await command.ExecuteNonQueryAsync();
 
             if (affected != 1)
-            {
                 throw new InvalidOperationException(
                     "Order must be completed and not already dispatched.");
-            }
         }
 
-        // =====================================================
         // SECTION 7: PHOTO UPLOAD
-        // =====================================================
 
         public async Task AddOrderPhotoAsync(
             string trackingNumber,
@@ -758,9 +694,140 @@ namespace MottoLaundry.Repository
             int affected = await command.ExecuteNonQueryAsync();
 
             if (affected != 1)
-            {
                 throw new InvalidOperationException(
                     "Photo could not be saved for this order.");
+        }
+
+        // SECTION 8: CUSTOMER RECORD - UPDATE / PERMANENT DELETE
+
+        public async Task UpdateOrderDetailsAsync(
+            string trackingNumber, string customerName,
+            string serviceCode, double load)
+        {
+            using var connection = DatabaseConnection.GetConnection();
+            await connection.OpenAsync();
+            using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+            try
+            {
+                const string findSql = @"SELECT OrderID, CustomerID
+                    FROM Orders WITH (UPDLOCK, HOLDLOCK)
+                    WHERE TrackingNumber = @TrackingNumber;";
+                int orderId, customerId;
+                using (var command = new SqlCommand(findSql, connection, transaction))
+                {
+                    command.Parameters.Add("@TrackingNumber", SqlDbType.VarChar, 50).Value = trackingNumber;
+                    using var reader = await command.ExecuteReaderAsync();
+                    if (!await reader.ReadAsync())
+                        throw new InvalidOperationException("Order no longer exists.");
+                    orderId = reader.GetInt32(0);
+                    customerId = reader.GetInt32(1);
+                }
+
+                const string serviceSql = "SELECT ServiceID FROM Service WHERE ServiceCode = @ServiceCode;";
+                int serviceId;
+                using (var command = new SqlCommand(serviceSql, connection, transaction))
+                {
+                    command.Parameters.Add("@ServiceCode", SqlDbType.VarChar, 10).Value = serviceCode;
+                    object result = await command.ExecuteScalarAsync();
+                    if (result == null || result == DBNull.Value)
+                        throw new ArgumentException("Service code does not exist.");
+                    serviceId = Convert.ToInt32(result);
+                }
+
+                // If a customer row is shared by multiple orders, give this
+                // order a separate customer row instead of renaming other orders.
+                const string countSql = "SELECT COUNT(1) FROM Orders WHERE CustomerID = @CustomerID;";
+                int linkedOrders;
+                using (var command = new SqlCommand(countSql, connection, transaction))
+                {
+                    command.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                    linkedOrders = Convert.ToInt32(await command.ExecuteScalarAsync());
+                }
+
+                if (linkedOrders > 1)
+                {
+                    const string insertCustomer = @"INSERT INTO Customer(CustomerName)
+                        OUTPUT INSERTED.CustomerID VALUES (@CustomerName);";
+                    using var command = new SqlCommand(insertCustomer, connection, transaction);
+                    command.Parameters.Add("@CustomerName", SqlDbType.VarChar, 100).Value = customerName;
+                    customerId = Convert.ToInt32(await command.ExecuteScalarAsync());
+                }
+                else
+                {
+                    const string updateCustomer = "UPDATE Customer SET CustomerName = @CustomerName WHERE CustomerID = @CustomerID;";
+                    using var command = new SqlCommand(updateCustomer, connection, transaction);
+                    command.Parameters.Add("@CustomerName", SqlDbType.VarChar, 100).Value = customerName;
+                    command.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                    if (await command.ExecuteNonQueryAsync() != 1)
+                        throw new InvalidOperationException("Customer could not be updated.");
+                }
+
+                const string updateSql = @"UPDATE Orders
+                    SET CustomerID = @CustomerID,
+                        ServiceID = @ServiceID,
+                        LoadQuantity = @LoadQuantity
+                    WHERE OrderID = @OrderID;";
+                using (var command = new SqlCommand(updateSql, connection, transaction))
+                {
+                    command.Parameters.Add("@OrderID", SqlDbType.Int).Value = orderId;
+                    command.Parameters.Add("@CustomerID", SqlDbType.Int).Value = customerId;
+                    command.Parameters.Add("@ServiceID", SqlDbType.Int).Value = serviceId;
+                    var quantity = command.Parameters.Add("@LoadQuantity", SqlDbType.Decimal);
+                    quantity.Precision = 10;
+                    quantity.Scale = 2;
+                    quantity.Value = Convert.ToDecimal(load);
+                    if (await command.ExecuteNonQueryAsync() != 1)
+                        throw new InvalidOperationException("Order could not be updated.");
+                }
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task DeleteOrderAsync(string trackingNumber)
+        {
+            using var connection = DatabaseConnection.GetConnection();
+            await connection.OpenAsync();
+            using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+            try
+            {
+                const string findSql = @"SELECT OrderID FROM Orders WITH (UPDLOCK, HOLDLOCK)
+                    WHERE TrackingNumber = @TrackingNumber;";
+                int orderId;
+                using (var command = new SqlCommand(findSql, connection, transaction))
+                {
+                    command.Parameters.Add("@TrackingNumber", SqlDbType.VarChar, 50).Value = trackingNumber;
+                    object result = await command.ExecuteScalarAsync();
+                    if (result == null || result == DBNull.Value)
+                        throw new InvalidOperationException("Order no longer exists.");
+                    orderId = Convert.ToInt32(result);
+                }
+
+                foreach (string sql in new[]
+                {
+                    "DELETE FROM OrderPhoto WHERE OrderID = @OrderID;",
+                    "DELETE FROM OrderProgress WHERE OrderID = @OrderID;",
+                    "DELETE FROM Orders WHERE OrderID = @OrderID;"
+                })
+                {
+                    using var command = new SqlCommand(sql, connection, transaction);
+                    command.Parameters.Add("@OrderID", SqlDbType.Int).Value = orderId;
+                    int affected = await command.ExecuteNonQueryAsync();
+                    if (sql.StartsWith("DELETE FROM Orders", StringComparison.Ordinal) && affected != 1)
+                        throw new InvalidOperationException("Order could not be deleted.");
+                }
+
+                // Customer, Service, Employee and lookup tables are intentionally retained.
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
         }
     }

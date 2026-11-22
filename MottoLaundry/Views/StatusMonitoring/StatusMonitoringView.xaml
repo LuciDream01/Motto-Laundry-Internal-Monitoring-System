@@ -18,7 +18,7 @@
             <Setter Property="CornerRadius" Value="14"/>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect Color="Gray"
+                    <DropShadowEffect Color="#777777"
                                       BlurRadius="5"
                                       ShadowDepth="3"
                                       Opacity="0.3"/>
@@ -329,7 +329,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="110"/>
                 <RowDefinition Height="25"/>
-                <RowDefinition Height="115"/>
+                <RowDefinition Height="145"/>
                 <RowDefinition Height="25"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
@@ -420,7 +420,10 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/IntakeIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
                             <TextBlock Text="Intake"
                                        Style="{StaticResource StatusTitleStyle}"/>
@@ -437,7 +440,7 @@
 
                 <!-- NOT STARTED -->
                 <Border x:Name="cardNotStarted"
-                        Tag="Not Started"
+                        Tag="Queued"
                         Style="{StaticResource CardStyle}"
                         Margin="5"
                         Padding="8"
@@ -446,9 +449,12 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/NotStartedIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
-                            <TextBlock Text="Not Started"
+                            <TextBlock Text="Queued"
                                        Style="{StaticResource StatusTitleStyle}"/>
                         </StackPanel>
 
@@ -456,7 +462,7 @@
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
-                        <TextBlock Text="View Pending"
+                        <TextBlock Text="View Queued"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
                     </StackPanel>
                 </Border>
@@ -472,7 +478,10 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/InProgressIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
                             <TextBlock Text="In Progress"
                                        Style="{StaticResource StatusTitleStyle}"/>
@@ -498,7 +507,10 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/CompletedIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
                             <TextBlock Text="Completed"
                                        Style="{StaticResource StatusTitleStyle}"/>
@@ -515,7 +527,7 @@
 
                 <!-- UNCLAIMED -->
                 <Border x:Name="cardUnclaimed"
-                        Tag="Unclaimed"
+                        Tag="In Storage"
                         Style="{StaticResource CardStyle}"
                         Margin="5"
                         Padding="8"
@@ -524,9 +536,12 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/UnclaimedIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
-                            <TextBlock Text="Unclaimed"
+                            <TextBlock Text="In Storage"
                                        Style="{StaticResource StatusTitleStyle}"/>
                         </StackPanel>
 
@@ -534,7 +549,7 @@
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
-                        <TextBlock Text="View Unclaimed"
+                        <TextBlock Text="View In Storage"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
                     </StackPanel>
                 </Border>
@@ -550,7 +565,10 @@
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Image Style="{StaticResource StatusIconStyle}"
+                            <Image Source="/Resources/Icon/DispatchedIcon.png"
+                                   Width="45"
+                                   Height="45"
+                                   Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
                             <TextBlock Text="Dispatched"
                                        Style="{StaticResource StatusTitleStyle}"/>

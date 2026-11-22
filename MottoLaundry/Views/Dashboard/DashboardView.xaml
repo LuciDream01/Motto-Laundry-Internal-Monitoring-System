@@ -446,24 +446,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Button x:Name="btnAddNewOrder"
-                            Grid.Row="2"
-                            Style="{StaticResource AddOrderButtonStyle}"
-                            FontSize="12">
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Center">
-                            <Image x:Name="imgAddOrder"
-                                   Source="/Resources/Icon/AddOrderIcon.png"
-                                   Width="35"
-                                   Height="35"
-                                   Stretch="Uniform"
-                                   Margin="0,0,8,0"/>
-                            <TextBlock Text="Add New Order"
-                                       FontSize="12"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                    
 
                 </Grid>
             </Grid>
@@ -513,7 +496,7 @@
 
                 <!-- NOT STARTED -->
                 <Border x:Name="cardNotStarted"
-                        Tag="Not Started"
+                        Tag="Queued"
                         Style="{StaticResource CardStyle}"
                         Margin="5"
                         Padding="8"
@@ -532,7 +515,7 @@
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
 
-                            <TextBlock Text="Not Started"
+                            <TextBlock Text="Queued"
                                        Style="{StaticResource StatusTitleStyle}"/>
 
                         </StackPanel>
@@ -542,7 +525,7 @@
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
 
-                        <TextBlock Text="View Pending"
+                        <TextBlock Text="View Queued"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
@@ -624,7 +607,7 @@
 
                 <!-- UNCLAIMED -->
                 <Border x:Name="cardUnclaimed"
-                        Tag="Unclaimed"
+                        Tag="In Storage"
                         Style="{StaticResource CardStyle}"
                         Margin="5"
                         Padding="8"
@@ -643,7 +626,7 @@
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
 
-                            <TextBlock Text="Unclaimed"
+                            <TextBlock Text="In Storage"
                                        Style="{StaticResource StatusTitleStyle}"/>
 
                         </StackPanel>
@@ -653,7 +636,7 @@
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
 
-                        <TextBlock Text="View Unclaimed"
+                        <TextBlock Text="View In Storage"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>

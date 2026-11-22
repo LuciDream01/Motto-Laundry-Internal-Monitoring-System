@@ -4,36 +4,228 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:components="clr-namespace:MottoLaundry.Views.Components"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d"
         Title="Motto Laundry"
+        Icon="/Resources/Icon/MottoLaundryIcon.png"
         Height="700"
         Width="1200"
         MinHeight="600"
         MinWidth="1000"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="White">
 
+    <!-- CUSTOM WINDOW CHROME -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome
+            CaptionHeight="0"
+            ResizeBorderThickness="6"
+            CornerRadius="12"
+            GlassFrameThickness="0"
+            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+
+        <!-- WINDOW CONTROL BUTTON STYLE -->
+        <Style x:Key="WindowControlButtonStyle"
+               TargetType="Button">
+
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ButtonBackground"
+                                Background="{TemplateBinding Background}">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <!-- HOVER -->
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#25237D"/>
+
+                            </Trigger>
+
+                            <!-- PRESSED -->
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#050442"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- CLOSE BUTTON STYLE -->
+        <Style x:Key="CloseWindowButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource WindowControlButtonStyle}">
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ButtonBackground"
+                                Background="Transparent">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#C42B1C"/>
+
+                            </Trigger>
+
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#A12216"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- MAIN ROOT -->
     <Grid Background="White">
 
-        <Grid.ColumnDefinitions>
-            <!-- LEFT SIDEBAR -->
-            <ColumnDefinition Width="300"/>
+        <Grid.RowDefinitions>
+            <!-- CUSTOM TITLE BAR -->
+            <RowDefinition Height="42"/>
 
-            <!-- RIGHT DYNAMIC CONTENT -->
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+            <!-- APPLICATION CONTENT -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <!-- SIDEBAR -->
-        <components:SidebarView
-            x:Name="Sidebar"
-            Grid.Column="0"/>
+        <!-- CUSTOM BLUE TITLE BAR -->
+        <Grid Grid.Row="0"
+              Background="#08065E"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
 
-        <!-- RIGHT CONTENT -->
-        <ContentControl
-            x:Name="MainContent"
-            Grid.Column="1"
-            HorizontalContentAlignment="Stretch"
-            VerticalContentAlignment="Stretch"/>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
+            <!-- LOGO AND APPLICATION NAME -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="15,0,0,0">
+
+                <!-- MOTTO LAUNDRY LOGO -->
+                <Image Source="/Resources/Icon/MottoLaundryIcon.png"
+                       Width="27"
+                       Height="27"
+                       Stretch="Uniform"
+                       Margin="0,0,10,0"/>
+
+                <!-- APPLICATION TITLE -->
+                <TextBlock Text="Motto Laundry"
+                           FontFamily="Segoe UI"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="White"
+                           VerticalAlignment="Center"/>
+
+            </StackPanel>
+
+            <!-- WINDOW CONTROL BUTTONS -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right">
+
+                <!-- MINIMIZE -->
+                <Button x:Name="btnMinimize"
+                        Content="─"
+                        Style="{StaticResource WindowControlButtonStyle}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="btnMinimize_Click"/>
+
+                <!-- MAXIMIZE / RESTORE -->
+                <Button x:Name="btnMaximize"
+                        Content="□"
+                        Style="{StaticResource WindowControlButtonStyle}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="btnMaximize_Click"/>
+
+                <!-- CLOSE -->
+                <Button x:Name="btnClose"
+                        Content="✕"
+                        Style="{StaticResource CloseWindowButtonStyle}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="btnClose_Click"/>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- APPLICATION CONTENT -->
+        <Grid Grid.Row="1">
+
+            <Grid.ColumnDefinitions>
+                <!-- LEFT SIDEBAR -->
+                <ColumnDefinition Width="300"/>
+
+                <!-- RIGHT DYNAMIC CONTENT -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- SIDEBAR -->
+            <components:SidebarView
+                x:Name="Sidebar"
+                Grid.Column="0"
+                Visibility="Collapsed"/>
+
+            <!-- DYNAMIC CONTENT -->
+            <ContentControl
+                x:Name="MainContent"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"/>
+
+        </Grid>
     </Grid>
-
 </Window>
