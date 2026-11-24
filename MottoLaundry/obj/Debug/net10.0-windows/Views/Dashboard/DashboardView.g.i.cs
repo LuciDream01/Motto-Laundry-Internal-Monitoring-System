@@ -236,7 +236,7 @@ namespace MottoLaundry.Views.Dashboard {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/MottoLaundry;component/views/dashboard/dashboardview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/MottoLaundry;V1.0.0.0;component/views/dashboard/dashboardview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\Views\Dashboard\DashboardView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -1,7 +1,7 @@
-﻿
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MottoLaundry.Models;
 using MottoLaundry.Repository;
@@ -37,7 +37,18 @@ namespace MottoLaundry.Services
         }
 
         // =====================================================
-        // SECTION 2: SCHEDULE STATUS
+        // SECTION 2: STORAGE LOCATION LOOKUP
+        // =====================================================
+
+        public async Task<List<StorageModel>>
+            GetActiveStorageLocationsAsync()
+        {
+            return await _repository
+                .GetActiveStorageLocationsAsync();
+        }
+
+        // =====================================================
+        // SECTION 3: SCHEDULE STATUS
         // =====================================================
 
         public string CalculateScheduleStatus(OrderModel order)
@@ -57,7 +68,7 @@ namespace MottoLaundry.Services
         }
 
         // =====================================================
-        // SECTION 3: SERVICE STATUS
+        // SECTION 4: SERVICE STATUS
         // =====================================================
 
         public string CalculateServiceStatus(string[] statuses)
@@ -73,18 +84,21 @@ namespace MottoLaundry.Services
             string folding = statuses[2];
             string packing = statuses[3];
 
-            // All four stages completed:
+            // Packing completed:
             // Overall Service Status = In Storage
+
             if (packing == "Completed")
                 return "In Storage";
 
             // Folding completed or Packing currently active:
             // Overall Service Status = Completed
+
             if (folding == "Completed")
                 return "Completed";
 
             // Laundry processing has begun:
             // Overall Service Status = In Progress
+
             if (washing == "Current" ||
                 washing == "Completed" ||
                 drying == "Current" ||
@@ -96,11 +110,12 @@ namespace MottoLaundry.Services
 
             // No processing has started:
             // Overall Service Status = Queued
+
             return "Queued";
         }
 
         // =====================================================
-        // SECTION 4: STAGE VALIDATION
+        // SECTION 5: STAGE VALIDATION
         // =====================================================
 
         private static void ValidateStages(string[] statuses)
@@ -117,8 +132,6 @@ namespace MottoLaundry.Services
             {
                 string status = statuses[i];
 
-                // Individual progress stages retain
-                // Not Started, Current, and Completed.
                 if (status != "Not Started" &&
                     status != "Current" &&
                     status != "Completed")
@@ -129,6 +142,9 @@ namespace MottoLaundry.Services
 
                 if (status == "Current")
                     currentCount++;
+
+                // Previous stage must be completed
+                // before proceeding to the next stage.
 
                 if (i > 0 &&
                     status != "Not Started" &&
@@ -148,7 +164,128 @@ namespace MottoLaundry.Services
         }
 
         // =====================================================
-        // SECTION 5: EMPLOYEE NAME LOOKUP
+        // SECTION 6: STORAGE DETAILS VALIDATION
+        // =====================================================
+
+        private async Task<StorageModel?> ValidateStorageDetailsAsync(
+            string packingStatus,
+            int? quantityOut,
+            int? bagQuantity,
+            int? storageId)
+        {
+            // ==========================================
+            // STEP 1: VALIDATE QUANTITY OUT
+            // ==========================================
+
+            if (quantityOut.HasValue &&
+                quantityOut.Value < 0)
+            {
+                throw new ArgumentException(
+                    "Quantity Out cannot be negative.");
+            }
+
+            // ==========================================
+            // STEP 2: VALIDATE BAG QUANTITY
+            // ==========================================
+
+            if (bagQuantity.HasValue &&
+                bagQuantity.Value <= 0)
+            {
+                throw new ArgumentException(
+                    "Quantity of Bags must be greater than zero.");
+            }
+
+            // ==========================================
+            // STEP 3: PACKING NOT STARTED
+            // ==========================================
+
+            if (packingStatus == "Not Started")
+            {
+                if (quantityOut.HasValue ||
+                    bagQuantity.HasValue ||
+                    storageId.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "Storage details cannot be entered " +
+                        "before Packing starts.");
+                }
+
+                return null;
+            }
+
+            // ==========================================
+            // STEP 4: PACKING CURRENT
+            // ==========================================
+
+            if (packingStatus == "Current")
+            {
+                if (storageId.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "Complete Packing before assigning " +
+                        "a storage location.");
+                }
+
+                // Quantity Out and Bag Quantity
+                // may be entered while Packing is Current.
+
+                return null;
+            }
+
+            // ==========================================
+            // STEP 5: PACKING COMPLETED
+            // ==========================================
+
+            if (packingStatus == "Completed")
+            {
+                if (!quantityOut.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "Quantity Out is required " +
+                        "before completing Packing.");
+                }
+
+                if (!bagQuantity.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "Quantity of Bags is required " +
+                        "before completing Packing.");
+                }
+
+                if (!storageId.HasValue)
+                {
+                    throw new InvalidOperationException(
+                        "Select a storage location " +
+                        "before completing Packing.");
+                }
+
+                // Retrieve active storage locations.
+
+                List<StorageModel> locations =
+                    await _repository
+                        .GetActiveStorageLocationsAsync();
+
+                StorageModel? selectedStorage =
+                    locations.FirstOrDefault(
+                        storage =>
+                            storage.StorageID == storageId.Value);
+
+                if (selectedStorage == null)
+                {
+                    throw new InvalidOperationException(
+                        "The selected storage location " +
+                        "does not exist or is inactive.");
+                }
+
+                return selectedStorage;
+            }
+
+            throw new ArgumentException(
+                "Invalid Packing status.");
+        }
+
+        // =====================================================
+        // SECTION 7: EMPLOYEE NAME LOOKUP
         // =====================================================
 
         private async Task<int?[]> ResolveEmployeeNamesAsync(
@@ -213,15 +350,22 @@ namespace MottoLaundry.Services
         }
 
         // =====================================================
-        // SECTION 6: UPDATE ORDER
+        // SECTION 8: UPDATE ORDER
         // =====================================================
 
         public async Task UpdateAsync(
             OrderModel order,
             string[] statuses,
             string[] employees,
-            string notes)
+            string notes,
+            int? quantityOut,
+            int? bagQuantity,
+            int? storageId)
         {
+            // ==========================================
+            // STEP 1: VALIDATE SELECTED ORDER
+            // ==========================================
+
             if (order == null)
             {
                 throw new InvalidOperationException(
@@ -234,15 +378,47 @@ namespace MottoLaundry.Services
                     "Dispatched orders cannot be modified.");
             }
 
-            statuses = statuses?
+            // ==========================================
+            // STEP 2: VALIDATE PROGRESS STAGES
+            // ==========================================
+
+            if (statuses == null)
+            {
+                throw new ArgumentNullException(
+                    nameof(statuses));
+            }
+
+            statuses = statuses
                 .Select(x => x?.Trim() ?? "")
                 .ToArray();
 
             ValidateStages(statuses);
 
+            // ==========================================
+            // STEP 3: VALIDATE STORAGE DETAILS
+            // ==========================================
+
+            string packingStatus = statuses[3];
+
+            StorageModel? selectedStorage =
+                await ValidateStorageDetailsAsync(
+                    packingStatus,
+                    quantityOut,
+                    bagQuantity,
+                    storageId);
+
+            // ==========================================
+            // STEP 4: VALIDATE EMPLOYEES
+            // ==========================================
+
             int?[] employeeIds =
                 await ResolveEmployeeNamesAsync(
-                    statuses, employees);
+                    statuses,
+                    employees);
+
+            // ==========================================
+            // STEP 5: VALIDATE NOTES
+            // ==========================================
 
             if ((notes ?? "").Length > 500)
             {
@@ -250,16 +426,30 @@ namespace MottoLaundry.Services
                     "Notes cannot exceed 500 characters.");
             }
 
+            // ==========================================
+            // STEP 6: CALCULATE SERVICE STATUS
+            // ==========================================
+
             string serviceStatus =
                 CalculateServiceStatus(statuses);
 
-            // Save changes to SQL Server.
+            // ==========================================
+            // STEP 7: SAVE CHANGES TO SQL SERVER
+            // ==========================================
+
             await _repository.UpdateOrderStatusAsync(
                 order.TrackingNumber,
                 statuses,
                 employeeIds,
                 serviceStatus,
-                notes ?? "");
+                notes ?? "",
+                quantityOut,
+                bagQuantity,
+                storageId);
+
+            // ==========================================
+            // STEP 8: UPDATE SHARED ORDER MODEL
+            // ==========================================
 
             StageProgress[] stages =
             {
@@ -279,14 +469,29 @@ namespace MottoLaundry.Services
                         : employees[i]?.Trim() ?? "";
             }
 
+            // Update order status and notes.
+
             order.ServiceStatus = serviceStatus;
             order.Notes = notes ?? "";
+
+            // Update storage details.
+
+            order.QuantityOut = quantityOut;
+            order.BagQuantity = bagQuantity;
+            order.StorageID = storageId;
+
+            order.StorageCode =
+                selectedStorage?.StorageCode ?? "";
+
+            // ==========================================
+            // STEP 9: REFRESH DERIVED VALUES
+            // ==========================================
 
             Refresh(order);
         }
 
         // =====================================================
-        // SECTION 7: REFRESH DISPLAY VALUES
+        // SECTION 9: REFRESH DISPLAY VALUES
         // =====================================================
 
         public void Refresh(OrderModel order)
@@ -317,14 +522,15 @@ namespace MottoLaundry.Services
                 packing
             };
 
-            // Calculate the overall Service Status
-            // using the updated status names.
+            // Calculate the overall Service Status.
+
             order.ServiceStatus =
                 CalculateServiceStatus(statuses);
 
             // Packing completed:
             // Service Status = In Storage
             // Progress Stage = Packing
+
             if (packing == "Completed")
             {
                 order.ProgressStage = "Packing";
@@ -334,6 +540,7 @@ namespace MottoLaundry.Services
             // Packing underway:
             // Service Status = Completed
             // Progress Stage = Packing
+
             if (packing == "Current")
             {
                 order.ProgressStage = "Packing";
@@ -343,6 +550,7 @@ namespace MottoLaundry.Services
             // Folding completed:
             // Service Status = Completed
             // Progress Stage = Folding
+
             if (folding == "Completed")
             {
                 order.ProgressStage = "Folding";
@@ -380,15 +588,20 @@ namespace MottoLaundry.Services
             }
 
             // All stages have not started.
+
             order.ProgressStage = "Pending";
         }
 
         // =====================================================
-        // SECTION 8: DISPATCH
+        // SECTION 10: DISPATCH
         // =====================================================
 
         public async Task DispatchAsync(OrderModel order)
         {
+            // ==========================================
+            // STEP 1: VALIDATE SELECTED ORDER
+            // ==========================================
+
             if (order == null)
             {
                 throw new InvalidOperationException(
@@ -401,6 +614,10 @@ namespace MottoLaundry.Services
                     "Order already dispatched.");
             }
 
+            // ==========================================
+            // STEP 2: VALIDATE PROGRESS STAGES
+            // ==========================================
+
             if (!order.Washing.IsCompleted ||
                 !order.Drying.IsCompleted ||
                 !order.Folding.IsCompleted ||
@@ -410,16 +627,66 @@ namespace MottoLaundry.Services
                     "Complete all four stages before dispatch.");
             }
 
+            // ==========================================
+            // STEP 3: VALIDATE QUANTITY OUT
+            // ==========================================
+
+            if (!order.QuantityOut.HasValue ||
+                order.QuantityOut.Value < 0)
+            {
+                throw new InvalidOperationException(
+                    "Enter and save a valid Quantity Out " +
+                    "before dispatching.");
+            }
+
+            // ==========================================
+            // STEP 4: VALIDATE BAG QUANTITY
+            // ==========================================
+
+            if (!order.BagQuantity.HasValue ||
+                order.BagQuantity.Value <= 0)
+            {
+                throw new InvalidOperationException(
+                    "Enter and save the Quantity of Bags " +
+                    "before dispatching.");
+            }
+
+            // ==========================================
+            // STEP 5: VALIDATE STORAGE LOCATION
+            // ==========================================
+
+            if (!order.StorageID.HasValue)
+            {
+                throw new InvalidOperationException(
+                    "Select and save a storage location " +
+                    "before dispatching.");
+            }
+
+            // Calculate the schedule status before
+            // marking the order as dispatched.
+
+            string finalScheduleStatus =
+                CalculateScheduleStatus(order);
+
+            // ==========================================
+            // STEP 6: DISPATCH IN SQL SERVER
+            // ==========================================
+
             await _repository.DispatchOrderAsync(
                 order.TrackingNumber);
 
+            // ==========================================
+            // STEP 7: UPDATE SHARED ORDER MODEL
+            // ==========================================
+
+            order.ScheduleStatus = finalScheduleStatus;
             order.IsDispatched = true;
             order.ServiceStatus = "Dispatched";
             order.ProgressStage = "Dispatched";
         }
 
         // =====================================================
-        // SECTION 9: PHOTO UPLOAD
+        // SECTION 11: PHOTO UPLOAD
         // =====================================================
 
         public async Task UploadPhotoAsync(
@@ -489,6 +756,50 @@ namespace MottoLaundry.Services
 
                 throw;
             }
+        }
+
+        // =====================================================
+        // SECTION 12: RETRIEVE ORDER PHOTOS
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        public async Task<List<OrderPhotoModel>>
+            GetOrderPhotosAsync(OrderModel order)
+        {
+            // ==========================================
+            // STEP 1: VALIDATE SELECTED ORDER
+            // ==========================================
+
+            if (order == null)
+            {
+                throw new InvalidOperationException(
+                    "Select an order first.");
+            }
+
+            if (string.IsNullOrWhiteSpace(
+                order.TrackingNumber))
+            {
+                throw new InvalidOperationException(
+                    "The selected order has no tracking number.");
+            }
+
+            // ==========================================
+            // STEP 2: RETRIEVE ALL ORDER PHOTOS
+            // ==========================================
+
+            // Dispatched orders are intentionally allowed.
+            // Employees must still be able to view
+            // previously uploaded photographic records.
+
+            List<OrderPhotoModel> photos =
+                await _repository.GetOrderPhotosAsync(
+                    order.TrackingNumber);
+
+            // ==========================================
+            // STEP 3: RETURN PHOTO COLLECTION
+            // ==========================================
+
+            return photos;
         }
     }
 }

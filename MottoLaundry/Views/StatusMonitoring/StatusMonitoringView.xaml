@@ -9,8 +9,10 @@
 
     <UserControl.Resources>
 
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
         <!-- ============================================== -->
-        <!-- ORIGINAL STATUS MONITORING CARD STYLES -->
+        <!-- STATUS MONITORING CARD STYLES -->
         <!-- ============================================== -->
 
         <Style x:Key="CardStyle" TargetType="Border">
@@ -57,21 +59,50 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
+        <!-- PRIMARY BUTTON -->
+
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#08065E"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="12,8"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
+
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
                                 CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
                         </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.85"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled"
+                                     Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#B8B8B8"/>
+                                <Setter Property="Foreground"
+                                        Value="#EEEEEE"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -91,6 +122,7 @@
 
         <Style x:Key="TableHeaderStyle"
                TargetType="DataGridColumnHeader">
+
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="FontSize" Value="12"/>
@@ -99,13 +131,15 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="4"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridColumnHeader">
                         <Border Background="White"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -122,14 +156,17 @@
         </Style>
 
         <Style x:Key="TableRowStyle" TargetType="DataGridRow">
+
             <Setter Property="Height" Value="44"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Margin" Value="4,3,4,4"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
+
                         <Border x:Name="RowOutline"
                                 Background="White"
                                 BorderBrush="#777777"
@@ -145,44 +182,60 @@
                             </Border.Effect>
 
                             <DataGridCellsPresenter/>
+
                         </Border>
 
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
+
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+
                                 <Setter TargetName="RowOutline"
                                         Property="Background"
                                         Value="#F1F3FF"/>
+
                                 <Setter TargetName="RowOutline"
                                         Property="BorderBrush"
                                         Value="#08065E"/>
+
                             </Trigger>
 
-                            <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
                                 <Setter TargetName="RowOutline"
                                         Property="BorderBrush"
                                         Value="#008CFF"/>
+
                             </Trigger>
+
                         </ControlTemplate.Triggers>
+
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
         </Style>
 
         <Style x:Key="TableCellStyle" TargetType="DataGridCell">
+
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="Transparent"/>
                     <Setter Property="Foreground" Value="#08065E"/>
                 </Trigger>
             </Style.Triggers>
+
         </Style>
 
-        <!-- SERVICE STATUS: SAME COLOR FOR ALL STATUSES -->
+        <!-- SERVICE STATUS BADGE -->
+
         <Style x:Key="ServiceStatusBadgeStyle" TargetType="Border">
             <Setter Property="Background" Value="#DCE8FF"/>
             <Setter Property="CornerRadius" Value="6"/>
@@ -200,8 +253,10 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- SCHEDULE STATUS: GREEN OR RED -->
+        <!-- SCHEDULE STATUS BADGE -->
+
         <Style x:Key="ScheduleBadgeStyle" TargetType="Border">
+
             <Setter Property="Background" Value="#D5F5DF"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="8,3"/>
@@ -209,29 +264,38 @@
             <Setter Property="Height" Value="24"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+
             <Style.Triggers>
+
                 <DataTrigger Binding="{Binding ScheduleStatus}"
                              Value="Delayed">
                     <Setter Property="Background" Value="#FFD9DC"/>
                 </DataTrigger>
+
             </Style.Triggers>
+
         </Style>
 
         <Style x:Key="ScheduleTextStyle" TargetType="TextBlock">
+
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="Foreground" Value="#239D57"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+
             <Style.Triggers>
+
                 <DataTrigger Binding="{Binding ScheduleStatus}"
                              Value="Delayed">
                     <Setter Property="Foreground" Value="#C52936"/>
                 </DataTrigger>
+
             </Style.Triggers>
+
         </Style>
 
         <!-- ============================================== -->
-        <!-- ORIGINAL UPDATE PANEL STYLES -->
+        <!-- UPDATE PANEL STYLES -->
         <!-- ============================================== -->
 
         <Style x:Key="StageComboStyle" TargetType="ComboBox">
@@ -253,6 +317,213 @@
             <Setter Property="Margin" Value="3"/>
         </Style>
 
+        <!-- SECTION TITLE -->
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="Margin" Value="4,0,0,10"/>
+        </Style>
+
+        <!-- FIELD LABEL -->
+
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- STORAGE TEXTBOX -->
+
+        <Style x:Key="StorageTextBoxStyle" TargetType="TextBox">
+
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#888888"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+
+            <Style.Triggers>
+
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#EEEEEE"/>
+                    <Setter Property="Foreground" Value="#777777"/>
+                    <Setter Property="BorderBrush" Value="#CCCCCC"/>
+                </Trigger>
+
+            </Style.Triggers>
+
+        </Style>
+
+        <!-- STORAGE COMBOBOX -->
+
+        <Style x:Key="StorageComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#888888"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+
+        <!-- CUSTOMER HEADER LABEL -->
+
+        <Style x:Key="CustomerHeaderLabelStyle"
+               TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#DCE8FF"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+
+        <!-- CUSTOMER HEADER VALUE -->
+
+        <Style x:Key="CustomerHeaderValueStyle"
+               TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- ============================================== -->
+        <!-- NEW: EDITABLE ACTION BUTTON STYLE -->
+        <!-- ============================================== -->
+
+        <Style x:Key="EditableActionButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+
+            <Style.Triggers>
+
+                <DataTrigger Binding="{Binding IsSelectedOrderDispatched}"
+                             Value="True">
+
+                    <Setter Property="Visibility"
+                            Value="Collapsed"/>
+
+                </DataTrigger>
+
+            </Style.Triggers>
+
+        </Style>
+
+        <!-- ============================================== -->
+        <!-- NEW: PHOTO THUMBNAIL BUTTON STYLE -->
+        <!-- ============================================== -->
+
+        <Style x:Key="PhotoThumbnailButtonStyle"
+               TargetType="Button">
+
+            <Setter Property="Width" Value="92"/>
+            <Setter Property="Height" Value="92"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="Background" Value="#F4F5FA"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ThumbnailBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+
+                            <Grid>
+
+                                <ContentPresenter
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"/>
+
+                                <!-- HOVER PREVIEW INDICATOR -->
+
+                                <Border x:Name="PreviewIndicator"
+                                        Background="#CC08065E"
+                                        CornerRadius="4"
+                                        VerticalAlignment="Bottom"
+                                        Margin="3"
+                                        Padding="3"
+                                        Visibility="Collapsed">
+
+                                    <TextBlock Text="View Photo"
+                                               FontSize="10"
+                                               Foreground="White"
+                                               TextAlignment="Center"/>
+
+                                </Border>
+
+                            </Grid>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter TargetName="ThumbnailBorder"
+                                        Property="BorderBrush"
+                                        Value="#08065E"/>
+
+                                <Setter TargetName="ThumbnailBorder"
+                                        Property="BorderThickness"
+                                        Value="2"/>
+
+                                <Setter TargetName="PreviewIndicator"
+                                        Property="Visibility"
+                                        Value="Visible"/>
+
+                            </Trigger>
+
+                            <Trigger Property="IsKeyboardFocused"
+                                     Value="True">
+
+                                <Setter TargetName="ThumbnailBorder"
+                                        Property="BorderBrush"
+                                        Value="#08065E"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+        <!-- ============================================== -->
+        <!-- NEW: READ-ONLY NOTES BOX STYLE -->
+        <!-- ============================================== -->
+
+        <Style x:Key="ReadOnlyNotesBoxStyle"
+               TargetType="Border">
+
+            <Setter Property="Background" Value="#F4F5FA"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="MinHeight" Value="90"/>
+
+        </Style>
+
     </UserControl.Resources>
 
     <!-- ============================================== -->
@@ -267,12 +538,14 @@
         </Grid.RowDefinitions>
 
         <!-- TOP HEADER -->
+
         <Border Grid.Row="0"
                 Background="White"
                 BorderBrush="#DDDDDD"
                 BorderThickness="0,0,0,1">
 
             <Grid Margin="18,0">
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -293,6 +566,7 @@
                              FontSize="13"
                              VerticalContentAlignment="Center"
                              TextChanged="txtSearch_TextChanged"/>
+
                 </Border>
 
                 <StackPanel Grid.Column="1"
@@ -304,11 +578,13 @@
                             Background="#08065E"
                             CornerRadius="14"
                             Margin="0,0,6,0">
+
                         <TextBlock Text="♙"
                                    Foreground="White"
                                    FontSize="20"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
+
                     </Border>
 
                     <TextBlock Text="ADMIN"
@@ -316,8 +592,11 @@
                                FontSize="12"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
+
                 </StackPanel>
+
             </Grid>
+
         </Border>
 
         <!-- ============================================== -->
@@ -335,7 +614,9 @@
             </Grid.RowDefinitions>
 
             <!-- TITLE AND DATE -->
+
             <Grid Grid.Row="0">
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="15"/>
@@ -348,6 +629,7 @@
 
                     <StackPanel VerticalAlignment="Center"
                                 HorizontalAlignment="Center">
+
                         <TextBlock Text="Status Monitoring"
                                    FontSize="24"
                                    FontWeight="Bold"
@@ -357,12 +639,12 @@
                                    FontSize="16"
                                    Foreground="#08065E"
                                    Margin="0,4,0,0"/>
+
                     </StackPanel>
+
                 </Border>
 
-                <!-- ============================================== -->
-                <!-- UPDATED CALENDAR CARD ONLY -->
-                <!-- ============================================== -->
+                <!-- CALENDAR CARD -->
 
                 <Border Grid.Column="2"
                         Background="White"
@@ -381,7 +663,6 @@
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
-                        <!-- EMPTY IMAGE PLACEHOLDER -->
                         <Image x:Name="imgCalendar"
                                Source="/Resources/Icon/CalendarIcon.png"
                                Width="35"
@@ -390,6 +671,7 @@
                                Margin="2,0,10,0"/>
 
                         <StackPanel VerticalAlignment="Center">
+
                             <TextBlock Text="Today"
                                        FontSize="10"
                                        Foreground="#08065E"/>
@@ -397,8 +679,11 @@
                             <TextBlock x:Name="txtCurrentDate"
                                        FontSize="10"
                                        Foreground="#08065E"/>
+
                         </StackPanel>
+
                     </StackPanel>
+
                 </Border>
 
             </Grid>
@@ -410,6 +695,7 @@
             <UniformGrid Grid.Row="2" Columns="6">
 
                 <!-- INTAKE -->
+
                 <Border x:Name="cardIntake"
                         Tag="All"
                         Style="{StaticResource CardStyle}"
@@ -417,28 +703,37 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/IntakeIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="Intake"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtIntakeCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View Intake"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
-                <!-- NOT STARTED -->
+                <!-- QUEUED -->
+
                 <Border x:Name="cardNotStarted"
                         Tag="Queued"
                         Style="{StaticResource CardStyle}"
@@ -446,28 +741,37 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/NotStartedIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="Queued"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtNotStartedCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View Queued"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
                 <!-- IN PROGRESS -->
+
                 <Border x:Name="cardInProgress"
                         Tag="In Progress"
                         Style="{StaticResource CardStyle}"
@@ -475,28 +779,37 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/InProgressIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="In Progress"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtInProgressCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View In Progress"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
                 <!-- COMPLETED -->
+
                 <Border x:Name="cardCompleted"
                         Tag="Completed"
                         Style="{StaticResource CardStyle}"
@@ -504,28 +817,37 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/CompletedIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="Completed"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtCompletedCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View Completed"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
-                <!-- UNCLAIMED -->
+                <!-- IN STORAGE -->
+
                 <Border x:Name="cardUnclaimed"
                         Tag="In Storage"
                         Style="{StaticResource CardStyle}"
@@ -533,28 +855,37 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/UnclaimedIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="In Storage"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtUnclaimedCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View In Storage"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
                 <!-- DISPATCHED -->
+
                 <Border x:Name="cardDispatched"
                         Tag="Dispatched"
                         Style="{StaticResource CardStyle}"
@@ -562,25 +893,33 @@
                         Padding="8"
                         Cursor="Hand"
                         MouseLeftButtonUp="StatusCard_Click">
+
                     <StackPanel VerticalAlignment="Center">
+
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
+
                             <Image Source="/Resources/Icon/DispatchedIcon.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
+
                             <TextBlock Text="Dispatched"
                                        Style="{StaticResource StatusTitleStyle}"/>
+
                         </StackPanel>
 
                         <TextBlock x:Name="txtDispatchedCount"
                                    Text="0"
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
+
                         <TextBlock Text="View Dispatched"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
+
                     </StackPanel>
+
                 </Border>
 
             </UniformGrid>
@@ -592,17 +931,21 @@
             <Grid Grid.Row="4" x:Name="OrderWorkspace">
 
                 <Grid.ColumnDefinitions>
+
                     <ColumnDefinition x:Name="OrdersColumn"
                                       Width="*"
                                       MinWidth="0"/>
+
                     <ColumnDefinition x:Name="DetailsGapColumn"
                                       Width="0"/>
+
                     <ColumnDefinition x:Name="DetailsColumn"
                                       Width="0"/>
+
                 </Grid.ColumnDefinitions>
 
                 <!-- ============================================== -->
-                <!-- REFINED ORDER DATAGRID -->
+                <!-- ORDER DATAGRID -->
                 <!-- ============================================== -->
 
                 <Border Grid.Column="0"
@@ -632,75 +975,104 @@
                         <DataGrid.Columns>
 
                             <!-- TRACKING NUMBER -->
-                            <DataGridTextColumn Header="Tracking #"
-                                                Binding="{Binding TrackingNumber}"
-                                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="90"
-                                                Width="*"/>
+
+                            <DataGridTextColumn
+                                Header="Tracking #"
+                                Binding="{Binding TrackingNumber}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                MinWidth="90"
+                                Width="*"/>
 
                             <!-- CUSTOMER NAME -->
-                            <DataGridTextColumn Header="Name"
-                                                Binding="{Binding CustomerName}"
-                                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="130"
-                                                Width="1.2*"/>
+
+                            <DataGridTextColumn
+                                Header="Name"
+                                Binding="{Binding CustomerName}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                MinWidth="130"
+                                Width="1.2*"/>
 
                             <!-- SERVICE CODE -->
-                            <DataGridTextColumn Header="Service Code"
-                                                Binding="{Binding ServiceCode}"
-                                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="100"
-                                                Width="*"/>
+
+                            <DataGridTextColumn
+                                Header="Service Code"
+                                Binding="{Binding ServiceCode}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                MinWidth="100"
+                                Width="*"/>
 
                             <!-- SERVICE STATUS -->
-                            <DataGridTemplateColumn Header="Service Status"
-                                                    MinWidth="110"
-                                                    Width="*">
+
+                            <DataGridTemplateColumn
+                                Header="Service Status"
+                                MinWidth="110"
+                                Width="*">
+
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
+
                                         <Border Style="{StaticResource ServiceStatusBadgeStyle}">
-                                            <TextBlock Text="{Binding ServiceStatus}"
-                                                       Style="{StaticResource ServiceStatusTextStyle}"/>
+
+                                            <TextBlock
+                                                Text="{Binding ServiceStatus}"
+                                                Style="{StaticResource ServiceStatusTextStyle}"/>
+
                                         </Border>
+
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
+
                             </DataGridTemplateColumn>
 
                             <!-- PROGRESS STAGE -->
-                            <DataGridTextColumn Header="Progress Stage"
-                                                Binding="{Binding ProgressStage}"
-                                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="110"
-                                                Width="*"/>
+
+                            <DataGridTextColumn
+                                Header="Progress Stage"
+                                Binding="{Binding ProgressStage}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                MinWidth="110"
+                                Width="*"/>
 
                             <!-- TURNAROUND TIME -->
-                            <DataGridTextColumn Header="Turnaround Time"
-                                                Binding="{Binding TurnaroundTime, StringFormat={}{0} Hours}"
-                                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="110"
-                                                Width="*"/>
+
+                            <DataGridTextColumn
+                                Header="Turnaround Time"
+                                Binding="{Binding TurnaroundTime, StringFormat={}{0} Hours}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                MinWidth="110"
+                                Width="*"/>
 
                             <!-- SCHEDULE STATUS -->
-                            <DataGridTemplateColumn Header="Schedule Status"
-                                                    MinWidth="110"
-                                                    Width="*">
+
+                            <DataGridTemplateColumn
+                                Header="Schedule Status"
+                                MinWidth="110"
+                                Width="*">
+
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
+
                                         <Border Style="{StaticResource ScheduleBadgeStyle}">
-                                            <TextBlock Text="{Binding ScheduleStatus}"
-                                                       Style="{StaticResource ScheduleTextStyle}"/>
+
+                                            <TextBlock
+                                                Text="{Binding ScheduleStatus}"
+                                                Style="{StaticResource ScheduleTextStyle}"/>
+
                                         </Border>
+
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
+
                             </DataGridTemplateColumn>
 
                         </DataGrid.Columns>
+
                     </DataGrid>
+
                 </Border>
 
                 <!-- ============================================== -->
-                <!-- ORIGINAL UPDATE STATUS PANEL -->
-                <!-- UNCHANGED -->
+                <!-- UPDATED STATUS MONITORING PANEL -->
                 <!-- ============================================== -->
 
                 <Border x:Name="UpdateStatusPanel"
@@ -716,48 +1088,131 @@
 
                         <StackPanel Margin="6,6,6,12">
 
-                            <!-- SELECTED ORDER -->
-                            <Border Background="#D0D0D0"
+                            <!-- ============================================== -->
+                            <!-- CUSTOMER INFORMATION -->
+                            <!-- ============================================== -->
+
+                            <Border Background="#08065E"
                                     CornerRadius="10"
                                     Padding="16"
                                     Margin="0,0,0,15">
 
                                 <Grid>
+
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel>
+                                    <StackPanel Grid.Column="0">
+
+                                        <TextBlock Text="Customer Information"
+                                                   FontSize="11"
+                                                   Foreground="#DCE8FF"
+                                                   Margin="0,0,0,8"/>
+
+                                        <!-- TRACKING NUMBER -->
+
                                         <TextBlock x:Name="txtSelectedTracking"
-                                                   FontSize="14"
-                                                   FontWeight="Bold"/>
+                                                   FontSize="18"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"/>
+
+                                        <!-- CUSTOMER NAME -->
 
                                         <TextBlock x:Name="txtSelectedCustomer"
-                                                   FontSize="12"
+                                                   FontSize="14"
+                                                   Foreground="White"
+                                                   TextWrapping="Wrap"
                                                    Margin="0,5,0,0"/>
 
-                                        <TextBlock x:Name="txtSelectedService"
-                                                   FontSize="12"
-                                                   Margin="0,5,0,0"/>
+                                        <Separator Background="#6872B5"
+                                                   Margin="0,12,0,12"/>
+
+                                        <Grid>
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- SERVICE CODE -->
+
+                                            <StackPanel Grid.Row="0"
+                                                        Grid.Column="0"
+                                                        Margin="0,0,8,12">
+
+                                                <TextBlock Text="Service Code"
+                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
+
+                                                <TextBlock x:Name="txtSelectedService"
+                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
+
+                                            </StackPanel>
+
+                                            <!-- LOAD QUANTITY -->
+
+                                            <StackPanel Grid.Row="0"
+                                                        Grid.Column="1"
+                                                        Margin="0,0,0,12">
+
+                                                <TextBlock Text="Load Quantity"
+                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
+
+                                                <TextBlock x:Name="txtSelectedLoad"
+                                                           Text="—"
+                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
+
+                                            </StackPanel>
+
+                                            <!-- QUANTITY IN -->
+
+                                            <StackPanel Grid.Row="1"
+                                                        Grid.Column="0"
+                                                        Grid.ColumnSpan="2">
+
+                                                <TextBlock Text="Quantity In"
+                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
+
+                                                <TextBlock x:Name="txtSelectedQuantityIn"
+                                                           Text="—"
+                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
+
+                                            </StackPanel>
+
+                                        </Grid>
+
                                     </StackPanel>
+
+                                    <!-- CLOSE DETAILS -->
 
                                     <Button Grid.Column="1"
                                             Content="✕"
                                             Width="27"
                                             Height="27"
+                                            FontSize="13"
+                                            Foreground="White"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            VerticalAlignment="Top"
                                             Click="btnCloseDetails_Click"/>
+
                                 </Grid>
+
                             </Border>
 
-                            <Separator Background="#666666"
-                                       Margin="0,0,0,12"/>
-
+                            <!-- ============================================== -->
                             <!-- STATUS INFORMATION -->
+                            <!-- ============================================== -->
+
                             <TextBlock Text="Status Information"
-                                       FontWeight="Bold"
-                                       FontSize="15"
-                                       Margin="4,0,0,10"/>
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
                             <Grid Margin="4,0,0,15">
 
@@ -771,20 +1226,27 @@
                                     <RowDefinition Height="36"/>
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Text="Service Status"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                <!-- SERVICE STATUS -->
+
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="0"
+                                           Text="Service Status"
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <TextBlock x:Name="txtServiceStatus"
+                                           Grid.Row="0"
                                            Grid.Column="1"
                                            VerticalAlignment="Center"
                                            FontWeight="SemiBold"
+                                           Foreground="#08065E"
                                            FontSize="12"/>
 
+                                <!-- SCHEDULE STATUS -->
+
                                 <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
                                            Text="Schedule Status"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <TextBlock x:Name="txtScheduleStatus"
                                            Grid.Row="1"
@@ -793,23 +1255,30 @@
                                            FontWeight="SemiBold"
                                            FontSize="12"
                                            Foreground="#08065E"/>
+
                             </Grid>
 
-                            <!-- PROGRESS STAGES -->
-                            <TextBlock Text="Progress Stage"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Margin="4,0,0,6"/>
+                            <Separator Background="#DDDDDD"
+                                       Margin="0,0,0,14"/>
 
-                            <TextBlock Text="Employee Name / ID"
+                            <!-- ============================================== -->
+                            <!-- PROGRESS STAGES -->
+                            <!-- ============================================== -->
+
+                            <TextBlock Text="Progress Stage"
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <TextBlock Text="Employee Name"
                                        HorizontalAlignment="Right"
                                        FontSize="11"
+                                       Foreground="#08065E"
                                        Margin="0,0,4,6"/>
 
                             <Grid>
+
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="25"/>
-                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="65"/>
                                     <ColumnDefinition Width="110"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
@@ -822,6 +1291,7 @@
                                 </Grid.RowDefinitions>
 
                                 <!-- WASHING -->
+
                                 <CheckBox x:Name="chkWashing"
                                           Grid.Row="0"
                                           Grid.Column="0"
@@ -831,17 +1301,18 @@
                                 <TextBlock Grid.Row="0"
                                            Grid.Column="1"
                                            Text="Washing"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <ComboBox x:Name="cmbWashing"
                                           Grid.Row="0"
                                           Grid.Column="2"
                                           Style="{StaticResource StageComboStyle}"
                                           SelectionChanged="StageCombo_SelectionChanged">
+
                                     <ComboBoxItem Content="Not Started"/>
                                     <ComboBoxItem Content="Current"/>
                                     <ComboBoxItem Content="Completed"/>
+
                                 </ComboBox>
 
                                 <TextBox x:Name="txtWashingEmployee"
@@ -850,6 +1321,7 @@
                                          Style="{StaticResource EmployeeTextBoxStyle}"/>
 
                                 <!-- DRYING -->
+
                                 <CheckBox x:Name="chkDrying"
                                           Grid.Row="1"
                                           Grid.Column="0"
@@ -859,17 +1331,18 @@
                                 <TextBlock Grid.Row="1"
                                            Grid.Column="1"
                                            Text="Drying"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <ComboBox x:Name="cmbDrying"
                                           Grid.Row="1"
                                           Grid.Column="2"
                                           Style="{StaticResource StageComboStyle}"
                                           SelectionChanged="StageCombo_SelectionChanged">
+
                                     <ComboBoxItem Content="Not Started"/>
                                     <ComboBoxItem Content="Current"/>
                                     <ComboBoxItem Content="Completed"/>
+
                                 </ComboBox>
 
                                 <TextBox x:Name="txtDryingEmployee"
@@ -878,6 +1351,7 @@
                                          Style="{StaticResource EmployeeTextBoxStyle}"/>
 
                                 <!-- FOLDING -->
+
                                 <CheckBox x:Name="chkFolding"
                                           Grid.Row="2"
                                           Grid.Column="0"
@@ -887,17 +1361,18 @@
                                 <TextBlock Grid.Row="2"
                                            Grid.Column="1"
                                            Text="Folding"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <ComboBox x:Name="cmbFolding"
                                           Grid.Row="2"
                                           Grid.Column="2"
                                           Style="{StaticResource StageComboStyle}"
                                           SelectionChanged="StageCombo_SelectionChanged">
+
                                     <ComboBoxItem Content="Not Started"/>
                                     <ComboBoxItem Content="Current"/>
                                     <ComboBoxItem Content="Completed"/>
+
                                 </ComboBox>
 
                                 <TextBox x:Name="txtFoldingEmployee"
@@ -906,6 +1381,7 @@
                                          Style="{StaticResource EmployeeTextBoxStyle}"/>
 
                                 <!-- PACKING -->
+
                                 <CheckBox x:Name="chkPacking"
                                           Grid.Row="3"
                                           Grid.Column="0"
@@ -915,29 +1391,114 @@
                                 <TextBlock Grid.Row="3"
                                            Grid.Column="1"
                                            Text="Packing"
-                                           VerticalAlignment="Center"
-                                           FontSize="12"/>
+                                           Style="{StaticResource FieldLabelStyle}"/>
 
                                 <ComboBox x:Name="cmbPacking"
                                           Grid.Row="3"
                                           Grid.Column="2"
                                           Style="{StaticResource StageComboStyle}"
                                           SelectionChanged="StageCombo_SelectionChanged">
+
                                     <ComboBoxItem Content="Not Started"/>
                                     <ComboBoxItem Content="Current"/>
                                     <ComboBoxItem Content="Completed"/>
+
                                 </ComboBox>
 
                                 <TextBox x:Name="txtPackingEmployee"
                                          Grid.Row="3"
                                          Grid.Column="3"
                                          Style="{StaticResource EmployeeTextBoxStyle}"/>
+
                             </Grid>
 
-                            <!-- UPDATE BUTTON -->
+                            <Separator Background="#DDDDDD"
+                                       Margin="0,14,0,14"/>
+
+                            <!-- ============================================== -->
+                            <!-- STORAGE DETAILS SECTION -->
+                            <!-- ============================================== -->
+
+                            <TextBlock Text="Storage Details"
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <Grid Margin="4,0,0,5">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="44"/>
+                                    <RowDefinition Height="44"/>
+                                    <RowDefinition Height="44"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- QUANTITY OUT -->
+
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="0"
+                                           Text="Quantity Out"
+                                           Style="{StaticResource FieldLabelStyle}"/>
+
+                                <TextBox x:Name="txtQuantityOut"
+                                         Grid.Row="0"
+                                         Grid.Column="1"
+                                         Style="{StaticResource StorageTextBoxStyle}"
+                                         IsEnabled="False"
+                                         ToolTip="Actual number of laundry items after processing."/>
+
+                                <!-- QUANTITY OF BAGS -->
+
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
+                                           Text="Quantity of Bags"
+                                           Style="{StaticResource FieldLabelStyle}"/>
+
+                                <TextBox x:Name="txtBagQuantity"
+                                         Grid.Row="1"
+                                         Grid.Column="1"
+                                         Style="{StaticResource StorageTextBoxStyle}"
+                                         IsEnabled="False"
+                                         ToolTip="Total number of bags used for this order."/>
+
+                                <!-- STORAGE LOCATION -->
+
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Text="Storage Location"
+                                           Style="{StaticResource FieldLabelStyle}"/>
+
+                                <ComboBox x:Name="cmbStorageLocation"
+                                          Grid.Row="2"
+                                          Grid.Column="1"
+                                          Style="{StaticResource StorageComboBoxStyle}"
+                                          ItemsSource="{Binding StorageLocations}"
+                                          DisplayMemberPath="StorageName"
+                                          SelectedValuePath="StorageID"
+                                          IsEditable="False"
+                                          IsEnabled="False"
+                                          ToolTip="Select the assigned storage location."/>
+
+                            </Grid>
+
+                            <!-- STORAGE INSTRUCTIONS -->
+
+                            <TextBlock x:Name="txtStorageHelper"
+                                       Text="Quantity Out and Quantity of Bags become available when Packing starts."
+                                       FontSize="10"
+                                       Foreground="#777777"
+                                       TextWrapping="Wrap"
+                                       Margin="4,4,0,6"/>
+
+                            <!-- ============================================== -->
+                            <!-- UPDATE STATUS BUTTON -->
+                            <!-- ============================================== -->
+
                             <Button x:Name="btnUpdateStatus"
                                     Content="Update Status"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Style="{StaticResource EditableActionButtonStyle}"
                                     HorizontalAlignment="Right"
                                     MinWidth="125"
                                     Height="38"
@@ -947,8 +1508,268 @@
                             <Separator Background="#777777"
                                        Margin="0,0,0,14"/>
 
-                            <!-- PHOTO AND DISPATCH -->
-                            <Grid Margin="0,0,0,12">
+                            <!-- ============================================== -->
+                            <!-- NEW: UPLOADED PHOTOS SECTION -->
+                            <!-- ============================================== -->
+
+                            <Grid Margin="4,0,0,10">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Uploaded Photos"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="#08065E"
+                                           VerticalAlignment="Center"/>
+
+                                <!-- PHOTO COUNTER -->
+
+                                <Border Grid.Column="1"
+                                        Background="#DCE8FF"
+                                        CornerRadius="5"
+                                        Padding="8,4">
+
+                                    <TextBlock Text="{Binding PhotoCount, StringFormat={}{0} Photos}"
+                                               Foreground="#08065E"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"/>
+
+                                </Border>
+
+                            </Grid>
+
+                            <!-- ============================================== -->
+                            <!-- PHOTO LOADING INDICATOR -->
+                            <!-- ============================================== -->
+
+                            <StackPanel Margin="4,0,4,10"
+                                        Visibility="{Binding IsLoadingPhotos, Converter={StaticResource BoolToVisibility}}">
+
+                                <TextBlock Text="Loading photos..."
+                                           FontSize="11"
+                                           Foreground="#777777"
+                                           Margin="0,0,0,6"/>
+
+                                <ProgressBar Height="4"
+                                             IsIndeterminate="True"
+                                             Foreground="#08065E"
+                                             Background="#DCE8FF"/>
+
+                            </StackPanel>
+
+                            <!-- ============================================== -->
+                            <!-- PHOTO LOAD ERROR -->
+                            <!-- ============================================== -->
+
+                            <Border Background="#FFF2F2"
+                                    BorderBrush="#F2B8B8"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Margin="4,0,4,10"
+                                    Visibility="{Binding HasPhotoLoadError, Converter={StaticResource BoolToVisibility}}">
+
+                                <StackPanel>
+
+                                    <TextBlock Text="{Binding PhotoLoadError}"
+                                               Foreground="#C52936"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"/>
+
+                                    <Button Content="Retry"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,8,0,0"
+                                            Click="btnRetryPhotos_Click"/>
+
+                                </StackPanel>
+
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- EMPTY PHOTO STATE -->
+                            <!-- ============================================== -->
+
+                            <Border Background="#F7F8FC"
+                                    BorderBrush="#DDDDDD"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="16"
+                                    Margin="4,0,4,10"
+                                    Visibility="{Binding HasNoPhotos, Converter={StaticResource BoolToVisibility}}">
+
+                                <StackPanel HorizontalAlignment="Center">
+
+                                    <!-- IMAGE PLACEHOLDER ICON -->
+
+                                    <Viewbox Width="30"
+                                             Height="30"
+                                             Margin="0,0,0,8">
+
+                                        <Canvas Width="32"
+                                                Height="32">
+
+                                            <Rectangle Width="28"
+                                                       Height="24"
+                                                       Canvas.Left="2"
+                                                       Canvas.Top="4"
+                                                       RadiusX="3"
+                                                       RadiusY="3"
+                                                       Stroke="#999999"
+                                                       StrokeThickness="1.5"/>
+
+                                            <Ellipse Width="5"
+                                                     Height="5"
+                                                     Canvas.Left="20"
+                                                     Canvas.Top="8"
+                                                     Fill="#999999"/>
+
+                                            <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
+                                                  Stroke="#999999"
+                                                  StrokeThickness="1.5"
+                                                  StrokeLineJoin="Round"/>
+
+                                        </Canvas>
+
+                                    </Viewbox>
+
+                                    <TextBlock Text="No photos uploaded."
+                                               Foreground="#777777"
+                                               FontSize="12"
+                                               TextAlignment="Center"/>
+
+                                </StackPanel>
+
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- PHOTO THUMBNAIL COLLECTION -->
+                            <!-- ============================================== -->
+
+                            <ItemsControl x:Name="itemsOrderPhotos"
+                                          ItemsSource="{Binding OrderPhotos}"
+                                          Margin="4,0,0,0"
+                                          Visibility="{Binding HasPhotos, Converter={StaticResource BoolToVisibility}}">
+
+                                <ItemsControl.ItemsPanel>
+
+                                    <ItemsPanelTemplate>
+
+                                        <WrapPanel Orientation="Horizontal"/>
+
+                                    </ItemsPanelTemplate>
+
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Button Style="{StaticResource PhotoThumbnailButtonStyle}"
+                                                Tag="{Binding}"
+                                                Click="PhotoThumbnail_Click"
+                                                ToolTip="Click to enlarge photo">
+
+                                            <Grid ClipToBounds="True">
+
+                                                <!-- FALLBACK WHEN PHOTO IS UNAVAILABLE -->
+
+                                                <StackPanel HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+
+                                                    <Viewbox Width="26"
+                                                             Height="26"
+                                                             Margin="0,0,0,4">
+
+                                                        <Canvas Width="32"
+                                                                Height="32">
+
+                                                            <Rectangle Width="28"
+                                                                       Height="24"
+                                                                       Canvas.Left="2"
+                                                                       Canvas.Top="4"
+                                                                       RadiusX="3"
+                                                                       RadiusY="3"
+                                                                       Stroke="#999999"
+                                                                       StrokeThickness="1.5"/>
+
+                                                            <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
+                                                                  Stroke="#999999"
+                                                                  StrokeThickness="1.5"/>
+
+                                                        </Canvas>
+
+                                                    </Viewbox>
+
+                                                    <TextBlock Text="Unavailable"
+                                                               Foreground="#777777"
+                                                               FontSize="9"
+                                                               TextAlignment="Center"/>
+
+                                                </StackPanel>
+
+                                                <!-- THUMBNAIL IMAGE -->
+                                                <!-- Loaded safely in code-behind -->
+
+                                                <Image Stretch="UniformToFill"
+                                                       HorizontalAlignment="Stretch"
+                                                       VerticalAlignment="Stretch"
+                                                       Loaded="PhotoThumbnail_Loaded"
+                                                       DataContextChanged="PhotoThumbnail_DataContextChanged"
+                                                       SnapsToDevicePixels="True"/>
+
+                                            </Grid>
+
+                                        </Button>
+
+                                    </DataTemplate>
+
+                                </ItemsControl.ItemTemplate>
+
+                            </ItemsControl>
+
+                            <!-- PHOTO VIEWING INSTRUCTIONS -->
+
+                            <TextBlock Text="Click a photo to view its full size."
+                                       FontSize="10"
+                                       Foreground="#777777"
+                                       TextWrapping="Wrap"
+                                       Margin="4,0,0,12"
+                                       Visibility="{Binding HasPhotos, Converter={StaticResource BoolToVisibility}}"/>
+
+                            <!-- ============================================== -->
+                            <!-- PHOTO UPLOAD AND DISPATCH BUTTONS -->
+                            <!-- ============================================== -->
+
+                            <Grid>
+
+                                <Grid.Style>
+
+                                    <Style TargetType="Grid">
+
+                                        <Setter Property="Margin"
+                                                Value="0,0,0,12"/>
+
+                                        <Style.Triggers>
+
+                                            <DataTrigger Binding="{Binding IsSelectedOrderDispatched}"
+                                                         Value="True">
+
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed"/>
+
+                                            </DataTrigger>
+
+                                        </Style.Triggers>
+
+                                    </Style>
+
+                                </Grid.Style>
+
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="10"/>
@@ -970,26 +1791,148 @@
                                         HorizontalAlignment="Stretch"
                                         Style="{StaticResource PrimaryButtonStyle}"
                                         Click="btnDispatchOrder_Click"/>
+
                             </Grid>
 
-                            <!-- NOTES -->
+                            <Separator Background="#DDDDDD"
+                                       Margin="0,8,0,14"/>
+
+                            <!-- ============================================== -->
+                            <!-- NOTES SECTION -->
+                            <!-- ============================================== -->
+
                             <TextBlock Text="Note:"
                                        FontSize="12"
                                        Foreground="#08065E"
                                        Margin="0,0,0,5"/>
 
+                            <!-- ============================================== -->
+                            <!-- EDITABLE NOTES: BEFORE DISPATCH -->
+                            <!-- ============================================== -->
+
                             <TextBox x:Name="txtNotes"
                                      Height="115"
+                                     FontSize="12"
                                      TextWrapping="Wrap"
                                      AcceptsReturn="True"
                                      Padding="8"
-                                     VerticalScrollBarVisibility="Auto"/>
+                                     VerticalScrollBarVisibility="Auto"
+                                     Visibility="{Binding ShowEditableNotes, Converter={StaticResource BoolToVisibility}}"/>
+
+                            <!-- ============================================== -->
+                            <!-- READ-ONLY NOTES: AFTER DISPATCH -->
+                            <!-- ============================================== -->
+
+                            <Border x:Name="ReadOnlyNotesPanel"
+                                    Style="{StaticResource ReadOnlyNotesBoxStyle}"
+                                    Visibility="{Binding ShowReadOnlyNotes, Converter={StaticResource BoolToVisibility}}">
+
+                                <StackPanel>
+
+                                    <TextBlock x:Name="txtSavedNotes"
+                                               Text="{Binding DisplayNotes}"
+                                               Foreground="#08065E"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               LineHeight="19"/>
+
+                                    <Separator Background="#DDDDDD"
+                                               Margin="0,12,0,8"/>
+
+                                    <StackPanel Orientation="Horizontal">
+
+                                        <!-- LOCK ICON -->
+
+                                        <Viewbox Width="13"
+                                                 Height="13"
+                                                 Margin="0,0,5,0">
+
+                                            <Canvas Width="16"
+                                                    Height="16">
+
+                                                <Rectangle Width="12"
+                                                           Height="9"
+                                                           Canvas.Left="2"
+                                                           Canvas.Top="6"
+                                                           RadiusX="2"
+                                                           RadiusY="2"
+                                                           Fill="#777777"/>
+
+                                                <Path Data="M 5,6 L 5,4 A 3,3 0 0 1 11,4 L 11,6"
+                                                      Stroke="#777777"
+                                                      StrokeThickness="1.5"/>
+
+                                                <Ellipse Width="2"
+                                                         Height="2"
+                                                         Canvas.Left="7"
+                                                         Canvas.Top="9"
+                                                         Fill="White"/>
+
+                                            </Canvas>
+
+                                        </Viewbox>
+
+                                        <TextBlock Text="Read-only"
+                                                   FontSize="10"
+                                                   Foreground="#777777"
+                                                   VerticalAlignment="Center"/>
+
+                                    </StackPanel>
+
+                                </StackPanel>
+
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- DISPATCHED ORDER CONFIRMATION -->
+                            <!-- ============================================== -->
+
+                            <Border Background="#E8F7EE"
+                                    BorderBrush="#B8E2C7"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Margin="0,14,0,0"
+                                    Visibility="{Binding IsSelectedOrderDispatched, Converter={StaticResource BoolToVisibility}}">
+
+                                <StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+
+                                        <TextBlock Text="✓"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="#239D57"
+                                                   Margin="0,0,7,0"/>
+
+                                        <TextBlock Text="Order Dispatched"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#239D57"
+                                                   VerticalAlignment="Center"/>
+
+                                    </StackPanel>
+
+                                    <TextBlock Text="This order is finalized. Saved photos and notes remain available for viewing."
+                                               FontSize="10"
+                                               Foreground="#477D5C"
+                                               TextWrapping="Wrap"
+                                               Margin="0,5,0,0"/>
+
+                                </StackPanel>
+
+                            </Border>
 
                         </StackPanel>
+
                     </ScrollViewer>
+
                 </Border>
 
             </Grid>
+
         </Grid>
+
     </Grid>
+
 </UserControl>

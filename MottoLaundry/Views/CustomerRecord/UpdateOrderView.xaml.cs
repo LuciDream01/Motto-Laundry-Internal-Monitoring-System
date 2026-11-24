@@ -1,40 +1,49 @@
-﻿
-using System;
+﻿using System;
 using System.Globalization;
+using System.Net.Mail;
 using System.Windows;
 using System.Windows.Controls;
 using MottoLaundry.Models;
 
 namespace MottoLaundry.Views.CustomerRecord
 {
-    /// <summary>
-    /// Interaction logic for UpdateOrderView.xaml
-    /// </summary>
     public partial class UpdateOrderView : UserControl
     {
-        // The original order being edited
+        // ==========================================
+        // FIELDS
+        // ==========================================
+
         private OrderModel? _originalOrder;
 
-        // Indicates whether the user modified any fields
         private bool _hasUnsavedChanges;
+        private bool _isLoading;
+        private bool _isSaving;
 
-        // Navigation event for returning to Customer Records
+        // ==========================================
+        // EVENTS
+        // ==========================================
+
         public event EventHandler? NavigateBackRequested;
 
-        // Event raised after an update is validated
-        public event EventHandler<OrderUpdateEventArgs>? OrderUpdateRequested;
+        public event EventHandler<OrderUpdateEventArgs>?
+            OrderUpdateRequested;
+
+        // ==========================================
+        // CONSTRUCTOR
+        // ==========================================
 
         public UpdateOrderView()
         {
             InitializeComponent();
 
             InitializeDate();
+
             InitializeEvents();
         }
 
-        // ============================================
-        // INITIALIZE CURRENT DATE
-        // ============================================
+        // ==========================================
+        // INITIALIZE DATE
+        // ==========================================
 
         private void InitializeDate()
         {
@@ -42,23 +51,38 @@ namespace MottoLaundry.Views.CustomerRecord
                 DateTime.Now.ToString("MMM dd, yyyy");
         }
 
-        // ============================================
-        // INITIALIZE TEXTBOX EVENTS
-        // ============================================
+        // ==========================================
+        // INITIALIZE EVENTS
+        // ==========================================
 
         private void InitializeEvents()
         {
-            txtCustomerName.TextChanged += Input_TextChanged;
-            txtServiceCode.TextChanged += Input_TextChanged;
-            txtLoadQuantity.TextChanged += Input_TextChanged;
+            txtCustomerName.TextChanged +=
+                OnInputChanged;
+
+            txtCustomerEmail.TextChanged +=
+                OnInputChanged;
+
+            txtServiceCode.TextChanged +=
+                OnInputChanged;
+
+            txtLoadQuantity.TextChanged +=
+                OnInputChanged;
+
+            txtQuantityIn.TextChanged +=
+                OnInputChanged;
+
+            txtTurnaroundTime.TextChanged +=
+                OnInputChanged;
 
             btnBack.Click += btnBack_Click;
+
             btnCancel.Click += btnCancel_Click;
         }
 
-        // ============================================
-        // LOAD SELECTED ORDER
-        // ============================================
+        // ==========================================
+        // LOAD EXISTING ORDER
+        // ==========================================
 
         public void LoadOrder(OrderModel order)
         {
@@ -73,105 +97,321 @@ namespace MottoLaundry.Views.CustomerRecord
                 return;
             }
 
-            _originalOrder = order;
+            _isLoading = true;
 
-            // Populate the existing XAML controls
-            txtTrackingNumber.Text = order.TrackingNumber;
-            txtCustomerName.Text = order.CustomerName;
-            txtServiceCode.Text = order.ServiceCode;
+            try
+            {
+                _originalOrder = order;
 
-            txtLoadQuantity.Text =
-                order.Load.ToString(CultureInfo.CurrentCulture);
+                // ==================================
+                // RETRIEVE EXISTING VALUES
+                // ==================================
 
-            // Display order information
-            txtOrderTrackingBadge.Text =
-                order.TrackingNumber;
+                txtTrackingNumber.Text =
+                    order.TrackingNumber;
 
-            txtOrderStatusBadge.Text =
-                order.ServiceStatus;
+                txtCustomerName.Text =
+                    order.CustomerName;
 
-            _hasUnsavedChanges = false;
+                txtCustomerEmail.Text =
+                    order.CustomerEmail ?? string.Empty;
+
+                txtServiceCode.Text =
+                    order.ServiceCode;
+
+                txtLoadQuantity.Text =
+                    order.Load.ToString(
+                        "0.##",
+                        CultureInfo.CurrentCulture);
+
+                txtQuantityIn.Text =
+                    order.QuantityIn.ToString();
+
+                txtTurnaroundTime.Text =
+                    order.TurnaroundTime.ToString();
+
+                // ==================================
+                // UPDATE HEADER BADGES
+                // ==================================
+
+                txtOrderTrackingBadge.Text =
+                    order.TrackingNumber;
+
+                txtOrderStatusBadge.Text =
+                    order.ServiceStatus;
+
+                // ==================================
+                // TRACKING NUMBER IS ALWAYS LOCKED
+                // ==================================
+
+                txtTrackingNumber.IsReadOnly = true;
+
+                // ==================================
+                // APPLY EDITING RESTRICTIONS
+                // ==================================
+
+                ApplyEditingRestrictions();
+
+                // ==================================
+                // RESET CHANGE TRACKING
+                // ==================================
+
+                _hasUnsavedChanges = false;
+            }
+            finally
+            {
+                _isLoading = false;
+            }
 
             UpdateUnsavedChangesText();
+
             UpdateQuantityChangeText();
         }
 
-        // ============================================
-        // DETECT INPUT CHANGES
-        // ============================================
+        // ==========================================
+        // CHECK IF PROCESSING HAS STARTED
+        // ==========================================
 
-        private void Input_TextChanged(
+        private bool HasProcessingStarted()
+        {
+            if (_originalOrder == null)
+                return false;
+
+            return
+
+                !string.Equals(
+                    _originalOrder.Washing.Status,
+                    "Not Started",
+                    StringComparison.OrdinalIgnoreCase)
+
+                ||
+
+                !string.Equals(
+                    _originalOrder.Drying.Status,
+                    "Not Started",
+                    StringComparison.OrdinalIgnoreCase)
+
+                ||
+
+                !string.Equals(
+                    _originalOrder.Folding.Status,
+                    "Not Started",
+                    StringComparison.OrdinalIgnoreCase)
+
+                ||
+
+                !string.Equals(
+                    _originalOrder.Packing.Status,
+                    "Not Started",
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
+        // ==========================================
+        // APPLY EDITING RESTRICTIONS
+        // ==========================================
+
+        private void ApplyEditingRestrictions()
+        {
+            if (_originalOrder == null)
+                return;
+
+            bool isDispatched =
+                _originalOrder.IsDispatched
+
+                ||
+
+                string.Equals(
+                    _originalOrder.ServiceStatus,
+                    "Dispatched",
+                    StringComparison.OrdinalIgnoreCase);
+
+            bool processingStarted =
+                HasProcessingStarted();
+
+            // Dispatched orders cannot be edited.
+
+            txtCustomerName.IsReadOnly =
+                isDispatched || _isSaving;
+
+            txtCustomerEmail.IsReadOnly =
+                isDispatched || _isSaving;
+
+            txtServiceCode.IsReadOnly =
+                isDispatched || _isSaving;
+
+            txtLoadQuantity.IsReadOnly =
+                isDispatched || _isSaving;
+
+            txtTurnaroundTime.IsReadOnly =
+                isDispatched || _isSaving;
+
+            // Quantity In cannot be changed once
+            // any processing stage has started.
+
+            txtQuantityIn.IsReadOnly =
+                isDispatched
+                || processingStarted
+                || _isSaving;
+
+            if (isDispatched)
+            {
+                txtQuantityInHelper.Text =
+                    "Locked. This order has already been dispatched.";
+            }
+            else if (processingStarted)
+            {
+                txtQuantityInHelper.Text =
+                    "Locked. Laundry processing has already started.";
+            }
+            else
+            {
+                txtQuantityInHelper.Text =
+                    "Enter the total number of items received.";
+            }
+
+            btnUpdate.IsEnabled =
+                !isDispatched && !_isSaving;
+
+            btnBack.IsEnabled = !_isSaving;
+
+            btnCancel.IsEnabled = !_isSaving;
+        }
+
+        // ==========================================
+        // INPUT CHANGE EVENT
+        // ==========================================
+
+        private void OnInputChanged(
             object sender,
             TextChangedEventArgs e)
         {
-            if (_originalOrder == null)
-            {
+            if (_isLoading || _originalOrder == null)
                 return;
-            }
 
             _hasUnsavedChanges = HasOrderChanges();
 
             UpdateUnsavedChangesText();
+
             UpdateQuantityChangeText();
         }
 
-        // ============================================
-        // CHECK WHETHER VALUES CHANGED
-        // ============================================
+        // ==========================================
+        // DETECT UNSAVED CHANGES
+        // ==========================================
 
         private bool HasOrderChanges()
         {
             if (_originalOrder == null)
-            {
                 return false;
-            }
 
-            bool customerChanged =
-                txtCustomerName.Text.Trim() !=
-                (_originalOrder.CustomerName ?? "").Trim();
+            string customerName =
+                txtCustomerName.Text.Trim();
+
+            string customerEmail =
+                txtCustomerEmail.Text.Trim();
+
+            string serviceCode =
+                txtServiceCode.Text.Trim();
+
+            bool nameChanged =
+                !string.Equals(
+                    customerName,
+                    _originalOrder.CustomerName,
+                    StringComparison.Ordinal);
+
+            bool emailChanged =
+                !string.Equals(
+                    customerEmail,
+                    _originalOrder.CustomerEmail ?? "",
+                    StringComparison.Ordinal);
 
             bool serviceChanged =
-                txtServiceCode.Text.Trim() !=
-                (_originalOrder.ServiceCode ?? "").Trim();
+                !string.Equals(
+                    serviceCode,
+                    _originalOrder.ServiceCode,
+                    StringComparison.OrdinalIgnoreCase);
+
+            // ======================================
+            // CHECK LOAD QUANTITY
+            // ======================================
 
             bool loadChanged = true;
 
             if (double.TryParse(
-                txtLoadQuantity.Text,
+                txtLoadQuantity.Text.Trim(),
                 NumberStyles.Float,
                 CultureInfo.CurrentCulture,
-                out double newLoad))
+                out double currentLoad))
             {
                 loadChanged =
-                    newLoad != _originalOrder.Load;
+                    Math.Abs(
+                        currentLoad -
+                        _originalOrder.Load) > 0.000001;
             }
 
-            return customerChanged ||
-                   serviceChanged ||
-                   loadChanged;
+            // ======================================
+            // CHECK QUANTITY IN
+            // ======================================
+
+            bool quantityInChanged = true;
+
+            if (int.TryParse(
+                txtQuantityIn.Text.Trim(),
+                out int currentQuantityIn))
+            {
+                quantityInChanged =
+                    currentQuantityIn !=
+                    _originalOrder.QuantityIn;
+            }
+
+            // ======================================
+            // CHECK TURNAROUND TIME
+            // ======================================
+
+            bool turnaroundChanged = true;
+
+            if (int.TryParse(
+                txtTurnaroundTime.Text.Trim(),
+                out int currentTurnaround))
+            {
+                turnaroundChanged =
+                    currentTurnaround !=
+                    _originalOrder.TurnaroundTime;
+            }
+
+            return nameChanged
+                || emailChanged
+                || serviceChanged
+                || loadChanged
+                || quantityInChanged
+                || turnaroundChanged;
         }
 
-        // ============================================
-        // UPDATE UNSAVED CHANGES MESSAGE
-        // ============================================
+        // ==========================================
+        // UPDATE UNSAVED CHANGES INDICATOR
+        // ==========================================
 
         private void UpdateUnsavedChangesText()
         {
-            if (_originalOrder == null)
+            if (_isSaving)
             {
-                txtUnsavedChanges.Text = "";
+                txtUnsavedChanges.Text =
+                    "Saving changes...";
+
                 return;
             }
 
             txtUnsavedChanges.Text =
                 _hasUnsavedChanges
+
                     ? "You have unsaved changes."
-                    : "";
+
+                    : "No unsaved changes.";
         }
 
-        // ============================================
+        // ==========================================
         // DISPLAY LOAD QUANTITY DIFFERENCE
-        // ============================================
+        // ==========================================
 
         private void UpdateQuantityChangeText()
         {
@@ -182,125 +422,354 @@ namespace MottoLaundry.Views.CustomerRecord
             }
 
             if (!double.TryParse(
-                txtLoadQuantity.Text,
+                txtLoadQuantity.Text.Trim(),
                 NumberStyles.Float,
                 CultureInfo.CurrentCulture,
-                out double newLoad))
+                out double currentLoad)
+
+                || double.IsNaN(currentLoad)
+
+                || double.IsInfinity(currentLoad))
             {
-                txtQuantityChange.Text = "";
+                txtQuantityChange.Text =
+                    "Enter a valid load quantity.";
+
                 return;
             }
 
             double difference =
-                newLoad - _originalOrder.Load;
+                currentLoad - _originalOrder.Load;
 
-            if (difference > 0)
+            if (Math.Abs(difference) < 0.000001)
             {
                 txtQuantityChange.Text =
-                    $"+{difference:0.##} from original load";
+                    $"Original load: {_originalOrder.Load:0.##}";
+
+                return;
             }
-            else if (difference < 0)
-            {
-                txtQuantityChange.Text =
-                    $"{difference:0.##} from original load";
-            }
-            else
-            {
-                txtQuantityChange.Text = "";
-            }
+
+            string sign =
+                difference > 0 ? "+" : "";
+
+            txtQuantityChange.Text =
+                $"Original load: {_originalOrder.Load:0.##}" +
+                $" | Change: {sign}{difference:0.##}";
         }
 
-        // ============================================
+        // ==========================================
         // VALIDATE USER INPUT
-        // ============================================
+        // ==========================================
 
         private bool ValidateInputs(
-            out double validLoad)
+            out OrderModel? updatedOrder)
         {
-            validLoad = 0;
+            updatedOrder = null;
 
             if (_originalOrder == null)
             {
-                MessageBox.Show(
-                    "Please select an order first.",
-                    "Update Order",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowValidationMessage(
+                    "No order was selected.");
 
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(
-                txtCustomerName.Text))
+            // ======================================
+            // CHECK DISPATCHED STATUS
+            // ======================================
+
+            if (_originalOrder.IsDispatched
+
+                ||
+
+                string.Equals(
+                    _originalOrder.ServiceStatus,
+                    "Dispatched",
+                    StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show(
-                    "Customer name is required.",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowValidationMessage(
+                    "Dispatched orders cannot be updated.");
+
+                return false;
+            }
+
+            // ======================================
+            // CUSTOMER NAME
+            // ======================================
+
+            string customerName =
+                txtCustomerName.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(customerName))
+            {
+                ShowValidationMessage(
+                    "Customer name is required.");
 
                 txtCustomerName.Focus();
+
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(
-                txtServiceCode.Text))
+            if (customerName.Length > 100)
             {
-                MessageBox.Show(
-                    "Service code is required.",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowValidationMessage(
+                    "Customer name cannot exceed 100 characters.");
+
+                txtCustomerName.Focus();
+
+                return false;
+            }
+
+            // ======================================
+            // CUSTOMER EMAIL (OPTIONAL)
+            // ======================================
+
+            string customerEmail =
+                txtCustomerEmail.Text.Trim();
+
+            if (!string.IsNullOrWhiteSpace(customerEmail))
+            {
+                if (customerEmail.Length > 254
+
+                    ||
+
+                    !MailAddress.TryCreate(
+                        customerEmail,
+                        out var emailAddress)
+
+                    ||
+
+                    !string.Equals(
+                        emailAddress.Address,
+                        customerEmail,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    ShowValidationMessage(
+                        "Please enter a valid email address.");
+
+                    txtCustomerEmail.Focus();
+
+                    return false;
+                }
+            }
+
+            // ======================================
+            // SERVICE CODE
+            // ======================================
+
+            string serviceCode =
+                txtServiceCode.Text
+                    .Trim()
+                    .ToUpperInvariant();
+
+            if (string.IsNullOrWhiteSpace(serviceCode))
+            {
+                ShowValidationMessage(
+                    "Service code is required.");
 
                 txtServiceCode.Focus();
+
                 return false;
             }
+
+            if (serviceCode.Length > 10)
+            {
+                ShowValidationMessage(
+                    "Service code cannot exceed 10 characters.");
+
+                txtServiceCode.Focus();
+
+                return false;
+            }
+
+            // ======================================
+            // LOAD QUANTITY
+            // ======================================
 
             if (!double.TryParse(
-                txtLoadQuantity.Text,
+                txtLoadQuantity.Text.Trim(),
                 NumberStyles.Float,
                 CultureInfo.CurrentCulture,
-                out validLoad))
+                out double load)
+
+                || double.IsNaN(load)
+
+                || double.IsInfinity(load)
+
+                || load <= 0
+
+                || load > 99999999.99)
             {
-                MessageBox.Show(
-                    "Please enter a valid load quantity.",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowValidationMessage(
+                    "Please enter a valid load quantity greater than zero.");
 
                 txtLoadQuantity.Focus();
+
                 return false;
             }
 
-            if (validLoad <= 0)
+            decimal decimalLoad =
+                Convert.ToDecimal(load);
+
+            if (decimal.Round(decimalLoad, 2) != decimalLoad)
             {
-                MessageBox.Show(
-                    "Load quantity must be greater than zero.",
-                    "Validation Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                ShowValidationMessage(
+                    "Load quantity can only have up to two decimal places.");
 
                 txtLoadQuantity.Focus();
+
                 return false;
             }
+
+            // ======================================
+            // QUANTITY IN
+            // ======================================
+
+            if (!int.TryParse(
+                txtQuantityIn.Text.Trim(),
+                out int quantityIn)
+
+                || quantityIn <= 0)
+            {
+                ShowValidationMessage(
+                    "Quantity In must be a positive whole number.");
+
+                txtQuantityIn.Focus();
+
+                return false;
+            }
+
+            // Prevent changes once processing starts.
+
+            if (HasProcessingStarted()
+
+                && quantityIn != _originalOrder.QuantityIn)
+            {
+                ShowValidationMessage(
+                    "Quantity In cannot be changed after " +
+                    "laundry processing has started.");
+
+                return false;
+            }
+
+            // ======================================
+            // TURNAROUND TIME
+            // ======================================
+
+            if (!int.TryParse(
+                txtTurnaroundTime.Text.Trim(),
+                out int turnaroundTime)
+
+                || turnaroundTime <= 0)
+            {
+                ShowValidationMessage(
+                    "Turnaround Time must be a positive " +
+                    "whole number of hours.");
+
+                txtTurnaroundTime.Focus();
+
+                return false;
+            }
+
+            // ======================================
+            // CREATE UPDATED ORDER MODEL
+            // ======================================
+
+            updatedOrder = new OrderModel
+            {
+                TrackingNumber =
+                    _originalOrder.TrackingNumber,
+
+                CustomerName =
+                    customerName,
+
+                CustomerEmail =
+                    customerEmail,
+
+                ServiceCode =
+                    serviceCode,
+
+                Load =
+                    load,
+
+                QuantityIn =
+                    quantityIn,
+
+                TurnaroundTime =
+                    turnaroundTime,
+
+                // Preserve existing order information.
+
+                CreatedAt =
+                    _originalOrder.CreatedAt,
+
+                ServiceStatus =
+                    _originalOrder.ServiceStatus,
+
+                ScheduleStatus =
+                    _originalOrder.ScheduleStatus,
+
+                ProgressStage =
+                    _originalOrder.ProgressStage,
+
+                IsDispatched =
+                    _originalOrder.IsDispatched,
+
+                QuantityOut =
+                    _originalOrder.QuantityOut,
+
+                StorageID =
+                    _originalOrder.StorageID,
+
+                StorageCode =
+                    _originalOrder.StorageCode,
+
+                Notes =
+                    _originalOrder.Notes,
+
+                PhotoPath =
+                    _originalOrder.PhotoPath
+            };
 
             return true;
         }
 
-        // ============================================
-        // UPDATE ORDER BUTTON
-        // ============================================
+        // ==========================================
+        // VALIDATION MESSAGE
+        // ==========================================
+
+        private void ShowValidationMessage(
+            string message)
+        {
+            MessageBox.Show(
+                message,
+                "Validation",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
+        // ==========================================
+        // UPDATE BUTTON
+        // ==========================================
 
         private void btnUpdate_Click(
             object sender,
             RoutedEventArgs e)
         {
-            if (!ValidateInputs(out double validLoad))
+            if (_isSaving)
+                return;
+
+            if (!ValidateInputs(out OrderModel? updatedOrder)
+
+                || updatedOrder == null)
             {
                 return;
             }
 
-            if (!_hasUnsavedChanges)
+            // ======================================
+            // CHECK IF THERE ARE CHANGES
+            // ======================================
+
+            if (!HasOrderChanges())
             {
                 MessageBox.Show(
                     "No changes were made to this order.",
@@ -311,85 +780,133 @@ namespace MottoLaundry.Views.CustomerRecord
                 return;
             }
 
-            MessageBoxResult confirmation =
+            // ======================================
+            // CONFIRM UPDATE
+            // ======================================
+
+            MessageBoxResult result =
                 MessageBox.Show(
-                    "Are you sure you want to update this order?",
+                    $"Are you sure you want to update " +
+                    $"order {updatedOrder.TrackingNumber}?",
                     "Confirm Update",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
 
-            if (confirmation != MessageBoxResult.Yes)
-            {
+            if (result != MessageBoxResult.Yes)
                 return;
-            }
 
-            // Prepare the validated update.
-            // The parent ViewModel/service will be responsible
-            // for saving these values to SQL Server.
-
-            var updateArgs = new OrderUpdateEventArgs(
-                _originalOrder!.TrackingNumber,
-                txtCustomerName.Text.Trim(),
-                txtServiceCode.Text.Trim(),
-                validLoad);
+            // ======================================
+            // CHECK EVENT SUBSCRIBER
+            // ======================================
 
             if (OrderUpdateRequested == null)
             {
                 MessageBox.Show(
-                    "The update service is not connected yet. " +
-                    "No changes have been saved.",
-                    "Update Order",
+                    "The update operation is not connected.",
+                    "Update Error",
                     MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    MessageBoxImage.Error);
 
                 return;
             }
 
-            OrderUpdateRequested.Invoke(this, updateArgs);
+            // ======================================
+            // PASS UPDATED ORDER TO MAIN WINDOW
+            // ======================================
+
+            SetSaving(true);
+
+            try
+            {
+                OrderUpdateRequested.Invoke(
+                    this,
+                    new OrderUpdateEventArgs(updatedOrder));
+            }
+            catch (Exception ex)
+            {
+                SetSaving(false);
+
+                MessageBox.Show(
+                    $"Unable to update order:\n{ex.Message}",
+                    "Update Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
 
-        // ============================================
+        // ==========================================
+        // CONTROL SAVING STATE
+        // ==========================================
+
+        public void SetSaving(bool isSaving)
+        {
+            _isSaving = isSaving;
+
+            btnUpdate.Content =
+                isSaving
+                    ? "Updating..."
+                    : "Update order";
+
+            ApplyEditingRestrictions();
+
+            UpdateUnsavedChangesText();
+        }
+
+        // ==========================================
+        // MARK SUCCESSFUL UPDATE
+        // ==========================================
+
+        public void MarkAsSaved()
+        {
+            _hasUnsavedChanges = false;
+
+            UpdateUnsavedChangesText();
+        }
+
+        // ==========================================
         // BACK BUTTON
-        // ============================================
+        // ==========================================
 
         private void btnBack_Click(
             object sender,
             RoutedEventArgs e)
         {
-            NavigateBack();
+            RequestNavigationBack();
         }
 
-        // ============================================
+        // ==========================================
         // CANCEL BUTTON
-        // ============================================
+        // ==========================================
 
         private void btnCancel_Click(
             object sender,
             RoutedEventArgs e)
         {
-            NavigateBack();
+            RequestNavigationBack();
         }
 
-        // ============================================
-        // NAVIGATION WITH UNSAVED CHANGES CHECK
-        // ============================================
+        // ==========================================
+        // HANDLE NAVIGATION
+        // ==========================================
 
-        private void NavigateBack()
+        private void RequestNavigationBack()
         {
+            if (_isSaving)
+                return;
+
             if (_hasUnsavedChanges)
             {
                 MessageBoxResult result =
                     MessageBox.Show(
-                        "You have unsaved changes. " +
-                        "Are you sure you want to leave?",
+                        "You have unsaved changes.\n\n" +
+                        "Are you sure you want to leave " +
+                        "without saving?",
                         "Unsaved Changes",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
 
                 if (result != MessageBoxResult.Yes)
-                {
                     return;
-                }
             }
 
             NavigateBackRequested?.Invoke(
@@ -398,27 +915,19 @@ namespace MottoLaundry.Views.CustomerRecord
         }
     }
 
-    // ============================================
-    // ORDER UPDATE EVENT DATA
-    // ============================================
+    // ==============================================
+    // ORDER UPDATE EVENT ARGUMENTS
+    // ==============================================
 
     public class OrderUpdateEventArgs : EventArgs
     {
-        public string TrackingNumber { get; }
-        public string CustomerName { get; }
-        public string ServiceCode { get; }
-        public double Load { get; }
+        public OrderModel Order { get; }
 
-        public OrderUpdateEventArgs(
-            string trackingNumber,
-            string customerName,
-            string serviceCode,
-            double load)
+        public OrderUpdateEventArgs(OrderModel order)
         {
-            TrackingNumber = trackingNumber;
-            CustomerName = customerName;
-            ServiceCode = serviceCode;
-            Load = load;
+            Order = order
+                ?? throw new ArgumentNullException(
+                    nameof(order));
         }
     }
 }

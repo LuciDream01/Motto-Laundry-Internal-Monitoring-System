@@ -6,13 +6,16 @@
              xmlns:local="clr-namespace:MottoLaundry.Views.CustomerRecord"
              mc:Ignorable="d"
              d:DesignHeight="700"
-             d:DesignWidth="900">
+             d:DesignWidth="900"
+             Background="White"
+             FontFamily="Segoe UI">
 
     <UserControl.Resources>
 
         <!-- SAVE BUTTON STYLE -->
         <Style x:Key="SaveButtonStyle"
                TargetType="Button">
+
             <Setter Property="Background" Value="#08065E"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -21,48 +24,74 @@
 
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="9"
-                                Padding="10,8">
 
-                            <Border.Effect>
-                                <DropShadowEffect Color="#444444"
-                                                  BlurRadius="5"
-                                                  ShadowDepth="4"
-                                                  Opacity="0.55"/>
-                            </Border.Effect>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="10,8">
 
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
+
                         </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsEnabled" Value="False">
+
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
+
+                                <Setter Property="Cursor"
+                                        Value="Arrow"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
                     </ControlTemplate>
+
                 </Setter.Value>
             </Setter>
+
         </Style>
 
         <!-- INPUT TEXTBOX STYLE -->
-        <Style x:Key="InputTextBoxStyle"
+        <Style x:Key="FormTextBoxStyle"
                TargetType="TextBox">
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="FontSize" Value="17"/>
+
+            <Setter Property="Height" Value="39"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="11,6"/>
             <Setter Property="Foreground" Value="#08065E"/>
-            <Setter Property="Padding" Value="14,6"/>
-            <Setter Property="BorderBrush" Value="#777777"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#C7CBDF"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+
         </Style>
 
         <!-- FORM LABEL STYLE -->
         <Style x:Key="FormLabelStyle"
                TargetType="TextBlock">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+
+            <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#08065E"/>
-            <Setter Property="TextAlignment" Value="Right"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+
+        </Style>
+
+        <!-- HELPER TEXT STYLE -->
+        <Style x:Key="HelperTextStyle"
+               TargetType="TextBlock">
+
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#526080"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+
         </Style>
 
     </UserControl.Resources>
@@ -104,6 +133,7 @@
                              Padding="10,5"
                              FontSize="13"
                              VerticalContentAlignment="Center"/>
+
                 </Border>
 
                 <!-- ADMIN PROFILE -->
@@ -122,6 +152,7 @@
                                    FontSize="20"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
+
                     </Border>
 
                     <TextBlock Text="ADMIN"
@@ -129,8 +160,11 @@
                                FontSize="12"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
+
                 </StackPanel>
+
             </Grid>
+
         </Border>
 
         <!-- MAIN CONTENT -->
@@ -160,10 +194,12 @@
                         Padding="20">
 
                     <Border.Effect>
+
                         <DropShadowEffect Color="#777777"
                                           BlurRadius="5"
                                           ShadowDepth="3"
                                           Opacity="0.3"/>
+
                     </Border.Effect>
 
                     <StackPanel VerticalAlignment="Center"
@@ -184,7 +220,9 @@
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"
                                    Margin="0,4,0,0"/>
+
                     </StackPanel>
+
                 </Border>
 
                 <!-- CALENDAR CARD -->
@@ -196,10 +234,12 @@
                         Padding="8">
 
                     <Border.Effect>
+
                         <DropShadowEffect Color="#444444"
                                           BlurRadius="5"
                                           ShadowDepth="4"
                                           Opacity="0.55"/>
+
                     </Border.Effect>
 
                     <StackPanel Orientation="Horizontal"
@@ -221,9 +261,13 @@
                             <TextBlock x:Name="txtCurrentDate"
                                        FontSize="10"
                                        Foreground="#08065E"/>
+
                         </StackPanel>
+
                     </StackPanel>
+
                 </Border>
+
             </Grid>
 
             <!-- CUSTOMER DETAILS CARD -->
@@ -232,52 +276,60 @@
                     CornerRadius="20"
                     BorderBrush="#303030"
                     BorderThickness="1"
-                    Padding="30,18"
+                    Padding="20"
                     Margin="0,25,0,0"
                     VerticalAlignment="Stretch"
                     MinHeight="0">
 
                 <Border.Effect>
+
                     <DropShadowEffect Color="#777777"
                                       BlurRadius="5"
                                       ShadowDepth="3"
                                       Opacity="0.3"/>
+
                 </Border.Effect>
 
                 <!-- FIXED HEADER AND FOOTER -->
                 <Grid MinHeight="0">
 
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="65"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="75"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <!-- CUSTOMER DETAILS HEADER -->
                     <Border Grid.Row="0"
                             Background="White"
-                            CornerRadius="12"
-                            Padding="16,6">
+                            CornerRadius="10"
+                            Padding="14,10"
+                            Margin="0,0,0,20">
 
                         <Border.Effect>
-                            <DropShadowEffect Color="#777777"
-                                              BlurRadius="5"
-                                              ShadowDepth="3"
+
+                            <DropShadowEffect Color="Gray"
+                                              BlurRadius="4"
+                                              ShadowDepth="2"
                                               Opacity="0.3"/>
+
                         </Border.Effect>
 
                         <StackPanel VerticalAlignment="Center">
 
                             <TextBlock Text="Customer Details"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       FontWeight="Bold"
                                        Foreground="#08065E"/>
 
-                            <TextBlock Text="Enter Customer Information to add new order"
-                                       FontSize="12"
-                                       Foreground="#08065E"
+                            <TextBlock Text="Enter customer information to add a new order"
+                                       FontSize="11"
+                                       Foreground="#526080"
+                                       Margin="0,2,0,0"
                                        TextWrapping="Wrap"/>
+
                         </StackPanel>
+
                     </Border>
 
                     <!-- SCROLLABLE CUSTOMER FORM -->
@@ -288,74 +340,144 @@
                                   MinHeight="0">
 
                         <Grid HorizontalAlignment="Stretch"
-                              MaxWidth="745"
-                              Margin="10,25">
+                              Margin="10,5,10,15">
 
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="205"/>
+                                <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="20"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="64"/>
-                                <RowDefinition Height="24"/>
-                                <RowDefinition Height="64"/>
-                                <RowDefinition Height="24"/>
-                                <RowDefinition Height="64"/>
-                                <RowDefinition Height="24"/>
-                                <RowDefinition Height="64"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <!-- TRACKING NUMBER -->
-                            <TextBlock Grid.Row="0"
-                                       Grid.Column="0"
-                                       Text="Tracking Number: *"
-                                       Style="{StaticResource FormLabelStyle}"/>
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="0">
 
-                            <TextBox x:Name="txtTrackingNumber"
-                                     Grid.Row="0"
-                                     Grid.Column="2"
-                                     Text="{Binding TrackingNumber, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputTextBoxStyle}"/>
+                                <TextBlock Text="Tracking number *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtTrackingNumber"
+                                         Text="{Binding TrackingNumber,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                            </StackPanel>
 
                             <!-- CUSTOMER NAME -->
-                            <TextBlock Grid.Row="2"
-                                       Grid.Column="0"
-                                       Text="Customer Name: *"
-                                       Style="{StaticResource FormLabelStyle}"/>
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="2">
 
-                            <TextBox x:Name="txtCustomerName"
-                                     Grid.Row="2"
-                                     Grid.Column="2"
-                                     Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputTextBoxStyle}"/>
+                                <TextBlock Text="Customer name *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtCustomerName"
+                                         Text="{Binding CustomerName,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                            </StackPanel>
+
+                            <!-- CUSTOMER EMAIL -->
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="3">
+
+                                <TextBlock Text="Email (Optional)"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtEmail"
+                                         Text="{Binding CustomerEmail,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                                <TextBlock Text="Enter the customer's email address, if available."
+                                           Style="{StaticResource HelperTextStyle}"/>
+
+                            </StackPanel>
 
                             <!-- SERVICE CODE -->
-                            <TextBlock Grid.Row="4"
-                                       Grid.Column="0"
-                                       Text="Service Code: *"
-                                       Style="{StaticResource FormLabelStyle}"/>
+                            <StackPanel Grid.Row="4"
+                                        Grid.Column="0">
 
-                            <TextBox x:Name="txtServiceCode"
-                                     Grid.Row="4"
-                                     Grid.Column="2"
-                                     Text="{Binding ServiceCode, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputTextBoxStyle}"/>
+                                <TextBlock Text="Service code *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtServiceCode"
+                                         Text="{Binding ServiceCode,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                            </StackPanel>
+
+                            <!-- TURNAROUND TIME -->
+                            <StackPanel Grid.Row="4"
+                                        Grid.Column="2">
+
+                                <TextBlock Text="Turnaround time *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtTurnaroundTime"
+                                         Text="{Binding TurnaroundTime,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                                <TextBlock Text="Enter hours only (e.g. 24, 48, 72)."
+                                           Style="{StaticResource HelperTextStyle}"/>
+
+                            </StackPanel>
 
                             <!-- LOAD QUANTITY -->
-                            <TextBlock Grid.Row="6"
-                                       Grid.Column="0"
-                                       Text="Load Quantity: *"
-                                       Style="{StaticResource FormLabelStyle}"/>
+                            <StackPanel Grid.Row="6"
+                                        Grid.Column="0">
 
-                            <TextBox x:Name="txtLoadQuantity"
-                                     Grid.Row="6"
-                                     Grid.Column="2"
-                                     Text="{Binding Load, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource InputTextBoxStyle}"/>
+                                <TextBlock Text="Load quantity *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtLoadQuantity"
+                                         Text="{Binding LoadInput,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                                <TextBlock Text="Number of loads to wash."
+                                           Style="{StaticResource HelperTextStyle}"/>
+
+                            </StackPanel>
+
+                            <!-- QUANTITY IN -->
+                            <StackPanel Grid.Row="6"
+                                        Grid.Column="2">
+
+                                <TextBlock Text="Quantity In *"
+                                           Style="{StaticResource FormLabelStyle}"/>
+
+                                <TextBox x:Name="txtItemsReceived"
+                                         Text="{Binding QuantityIn,
+                                                Mode=TwoWay,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+
+                                <TextBlock Text="Total pieces counted at drop-off."
+                                           Style="{StaticResource HelperTextStyle}"/>
+
+                            </StackPanel>
 
                         </Grid>
+
                     </ScrollViewer>
 
                     <!-- FIXED SAVE BUTTON FOOTER -->
@@ -363,19 +485,24 @@
                           Background="White">
 
                         <Button x:Name="btnSave"
-                                Width="160"
-                                Height="48"
+                                Width="125"
+                                Height="39"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
-                                Margin="0,0,0,5"
+                                Margin="0,10,0,0"
                                 Command="{Binding SaveCommand}"
                                 Style="{StaticResource SaveButtonStyle}"
-                                Content="Save"
-                                FontSize="15"/>
+                                Content="Save order"
+                                FontSize="13"/>
+
                     </Grid>
 
                 </Grid>
+
             </Border>
+
         </Grid>
+
     </Grid>
+
 </UserControl>

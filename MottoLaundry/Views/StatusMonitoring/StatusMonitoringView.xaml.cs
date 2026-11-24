@@ -1,14 +1,15 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using MottoLaundry.Models;
@@ -31,7 +32,7 @@ namespace MottoLaundry.Views.StatusMonitoring
         private readonly HashSet<OrderModel> _subscribedOrders =
             new HashSet<OrderModel>();
 
-        private OrderModel _selectedOrder;
+        private OrderModel? _selectedOrder;
         private string _selectedStatus = "All";
 
         private bool _loading;
@@ -41,11 +42,15 @@ namespace MottoLaundry.Views.StatusMonitoring
         private bool _suppressOrderNotifications;
         private bool _operationInProgress;
 
+        private bool _storageLocationsLoaded;
+        private bool _subscriptionsAttached;
+
         // =====================================================
         // SECTION 1: INITIALIZATION
         // =====================================================
 
-        public StatusMonitoringView(CustomerRecordViewModel viewModel)
+        public StatusMonitoringView(
+            CustomerRecordViewModel viewModel)
         {
             InitializeComponent();
 
@@ -57,11 +62,11 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             _statusService = new StatusMonitoringService();
 
+            DataContext = _statusViewModel;
+
             txtCurrentDate.Text =
                 DateTime.Now.ToString("MMMM dd, yyyy");
 
-            // Prepare order statuses without triggering
-            // unnecessary DataGrid notifications.
             _suppressOrderNotifications = true;
 
             try
@@ -76,9 +81,10 @@ namespace MottoLaundry.Views.StatusMonitoring
                 _suppressOrderNotifications = false;
             }
 
-            // FIX: Create an independent collection view.
+            // Independent collection view.
             // Dashboard and Status Monitoring must not
             // share the same filtering state.
+
             _ordersView = new ListCollectionView(
                 _statusViewModel.Orders);
 
@@ -86,14 +92,9 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             dgOrders.ItemsSource = _ordersView;
 
-            _statusViewModel.Orders.CollectionChanged +=
-                Orders_CollectionChanged;
+            AttachSubscriptions();
 
-            foreach (OrderModel order in _statusViewModel.Orders)
-            {
-                SubscribeOrder(order);
-            }
-
+            Loaded += StatusMonitoringView_Loaded;
             Unloaded += StatusMonitoringView_Unloaded;
 
             UpdateCounts();
@@ -101,7 +102,62 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 2: FILTER ORDERS
+        // SECTION 2: LOAD STORAGE LOCATIONS
+        // =====================================================
+
+        private async void StatusMonitoringView_Loaded(
+            object sender,
+            RoutedEventArgs e)
+        {
+            AttachSubscriptions();
+
+            if (_selectedOrder != null &&
+                _statusViewModel.SelectedOrder != _selectedOrder)
+            {
+                _statusViewModel.SelectedOrder = _selectedOrder;
+            }
+
+            UpdateCounts();
+            ScheduleGridRefresh();
+
+            if (_storageLocationsLoaded ||
+                _operationInProgress)
+            {
+                return;
+            }
+
+            SetOperationState(true);
+
+            try
+            {
+                await _statusViewModel.LoadStorageLocationsAsync();
+
+                _storageLocationsLoaded = true;
+
+                if (_selectedOrder != null)
+                {
+                    LoadSelectedStorageLocation();
+                }
+            }
+            catch (Exception ex)
+            {
+                _storageLocationsLoaded = false;
+
+                MessageBox.Show(
+                    "Unable to load storage locations.\n\n" +
+                    ex.Message,
+                    "Storage Loading Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            finally
+            {
+                SetOperationState(false);
+            }
+        }
+
+        // =====================================================
+        // SECTION 3: FILTER ORDERS
         // =====================================================
 
         private bool FilterOrder(object item)
@@ -109,8 +165,6 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (item is not OrderModel order)
                 return false;
 
-            // Compare the card Tag with the actual
-            // ServiceStatus of the order.
             bool matchesStatus =
                 _selectedStatus == "All" ||
                 string.Equals(
@@ -118,13 +172,16 @@ namespace MottoLaundry.Views.StatusMonitoring
                     _selectedStatus.Trim(),
                     StringComparison.OrdinalIgnoreCase);
 
-            string search = txtSearch?.Text?.Trim() ?? "";
+            string search =
+                txtSearch?.Text?.Trim() ?? "";
 
             bool matchesSearch =
                 string.IsNullOrWhiteSpace(search) ||
+
                 (order.CustomerName ?? "").Contains(
                     search,
                     StringComparison.OrdinalIgnoreCase) ||
+
                 (order.TrackingNumber ?? "").Contains(
                     search,
                     StringComparison.OrdinalIgnoreCase);
@@ -133,20 +190,25 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 3: STATUS CARD CLICK
+        // SECTION 4: STATUS CARD CLICK
         // =====================================================
 
         private void StatusCard_Click(
             object sender,
             MouseButtonEventArgs e)
         {
+            if (_operationInProgress)
+                return;
+
             if (sender is not Border card)
                 return;
 
-            string status = card.Tag?.ToString()?.Trim() ?? "All";
+            string status =
+                card.Tag?.ToString()?.Trim() ?? "All";
 
             // Clicking an already selected status
             // resets the filter to Intake / All.
+
             _selectedStatus =
                 _selectedStatus == status && status != "All"
                     ? "All"
@@ -154,12 +216,11 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             UpdateSelectedCardAppearance();
 
-            // Apply the selected filter immediately.
             RefreshGrid();
         }
 
         // =====================================================
-        // SECTION 4: CARD HIGHLIGHT
+        // SECTION 5: CARD HIGHLIGHT
         // =====================================================
 
         private void UpdateSelectedCardAppearance()
@@ -193,8 +254,24 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 5: PROPERTY SUBSCRIPTIONS
+        // SECTION 6: PROPERTY SUBSCRIPTIONS
         // =====================================================
+
+        private void AttachSubscriptions()
+        {
+            if (_subscriptionsAttached)
+                return;
+
+            _statusViewModel.Orders.CollectionChanged +=
+                Orders_CollectionChanged;
+
+            foreach (OrderModel order in _statusViewModel.Orders)
+            {
+                SubscribeOrder(order);
+            }
+
+            _subscriptionsAttached = true;
+        }
 
         private void SubscribeOrder(OrderModel order)
         {
@@ -219,11 +296,11 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 6: COLLECTION CHANGES
+        // SECTION 7: COLLECTION CHANGES
         // =====================================================
 
         private void Orders_CollectionChanged(
-            object sender,
+            object? sender,
             NotifyCollectionChangedEventArgs e)
         {
             if (e.OldItems != null)
@@ -250,7 +327,8 @@ namespace MottoLaundry.Views.StatusMonitoring
                     UnsubscribeOrder(oldOrder);
                 }
 
-                foreach (OrderModel order in _statusViewModel.Orders)
+                foreach (OrderModel order in
+                    _statusViewModel.Orders)
                 {
                     SubscribeOrder(order);
                 }
@@ -261,17 +339,17 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 7: PROPERTY CHANGES
+        // SECTION 8: PROPERTY CHANGES
         // =====================================================
 
         private void Order_PropertyChanged(
-            object sender,
+            object? sender,
             PropertyChangedEventArgs e)
         {
             if (_suppressOrderNotifications)
                 return;
 
-            string property = e.PropertyName;
+            string? property = e.PropertyName;
 
             if (string.IsNullOrEmpty(property) ||
                 property == nameof(OrderModel.ServiceStatus))
@@ -285,13 +363,10 @@ namespace MottoLaundry.Views.StatusMonitoring
             {
                 ScheduleGridRefresh();
             }
-
-            // ProgressStage, ScheduleStatus, and Notes
-            // are updated through their existing bindings.
         }
 
         // =====================================================
-        // SECTION 8: COALESCED GRID REFRESH
+        // SECTION 9: COALESCED GRID REFRESH
         // =====================================================
 
         private void ScheduleGridRefresh()
@@ -309,6 +384,9 @@ namespace MottoLaundry.Views.StatusMonitoring
                     if (!IsLoaded)
                         return;
 
+                    if (_operationInProgress)
+                        return;
+
                     RefreshGrid();
                 }),
                 DispatcherPriority.Background);
@@ -316,8 +394,12 @@ namespace MottoLaundry.Views.StatusMonitoring
 
         private void RefreshGrid()
         {
-            if (_ordersView == null || _refreshingGrid)
+            if (_ordersView == null ||
+                _refreshingGrid ||
+                _operationInProgress)
+            {
                 return;
+            }
 
             _refreshingGrid = true;
 
@@ -330,33 +412,38 @@ namespace MottoLaundry.Views.StatusMonitoring
                 _refreshingGrid = false;
             }
 
-            // Close the details panel if the selected order
-            // no longer belongs to the active filter.
+            // Close details if the selected order no longer
+            // belongs to the active filter or collection.
+
             if (_selectedOrder != null &&
-                !FilterOrder(_selectedOrder))
+                (!FilterOrder(_selectedOrder) ||
+                 !_statusViewModel.Orders.Contains(_selectedOrder)))
             {
                 CloseDetailsPanel();
             }
         }
 
         // =====================================================
-        // SECTION 9: SELECT ORDER
+        // SECTION 10: SELECT ORDER
         // =====================================================
 
         private void dgOrders_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (_closingDetails || _refreshingGrid)
+            if (_closingDetails ||
+                _refreshingGrid ||
+                _operationInProgress)
+            {
                 return;
+            }
 
-            OrderModel selected =
+            OrderModel? selected =
                 dgOrders.SelectedItem as OrderModel;
 
             if (selected == null)
             {
-                if (_selectedOrder != null &&
-                    !_operationInProgress)
+                if (_selectedOrder != null)
                 {
                     CloseDetailsPanel();
                 }
@@ -365,6 +452,10 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
 
             _selectedOrder = selected;
+
+            // Assigning the selected order automatically
+            // retrieves its photos through the ViewModel.
+
             _statusViewModel.SelectedOrder = selected;
 
             OrdersColumn.Width =
@@ -383,7 +474,7 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 10: LOAD SELECTED ORDER
+        // SECTION 11: LOAD SELECTED ORDER DETAILS
         // =====================================================
 
         private void LoadSelectedOrderDetails()
@@ -398,6 +489,8 @@ namespace MottoLaundry.Views.StatusMonitoring
             {
                 _statusViewModel.RefreshOrder(_selectedOrder);
 
+                // CUSTOMER INFORMATION
+
                 txtSelectedTracking.Text =
                     _selectedOrder.TrackingNumber;
 
@@ -407,14 +500,30 @@ namespace MottoLaundry.Views.StatusMonitoring
                 txtSelectedService.Text =
                     _selectedOrder.ServiceCode;
 
+                txtSelectedLoad.Text =
+                    $"{_selectedOrder.Load:0.##} kg";
+
+                txtSelectedQuantityIn.Text =
+                    $"{_selectedOrder.QuantityIn} pcs";
+
+                // STATUS INFORMATION
+
                 txtServiceStatus.Text =
                     _selectedOrder.ServiceStatus;
 
                 txtScheduleStatus.Text =
                     _selectedOrder.ScheduleStatus;
 
+                UpdateScheduleStatusColor();
+
+                // NOTES
+                // The ViewModel controls whether the editable
+                // TextBox or read-only notes box is visible.
+
                 txtNotes.Text =
-                    _selectedOrder.Notes;
+                    _selectedOrder.Notes ?? "";
+
+                // PROGRESS STAGES
 
                 SetComboBoxSelectedValue(
                     cmbWashing,
@@ -432,6 +541,8 @@ namespace MottoLaundry.Views.StatusMonitoring
                     cmbPacking,
                     _selectedOrder.Packing.Status);
 
+                // EMPLOYEE NAMES
+
                 txtWashingEmployee.Text =
                     _selectedOrder.Washing.EmployeeNameOrId;
 
@@ -444,17 +555,19 @@ namespace MottoLaundry.Views.StatusMonitoring
                 txtPackingEmployee.Text =
                     _selectedOrder.Packing.EmployeeNameOrId;
 
-                bool editable = !_selectedOrder.IsDispatched;
+                // QUANTITY OUT
 
-                txtWashingEmployee.IsReadOnly = !editable;
-                txtDryingEmployee.IsReadOnly = !editable;
-                txtFoldingEmployee.IsReadOnly = !editable;
-                txtPackingEmployee.IsReadOnly = !editable;
-                txtNotes.IsReadOnly = !editable;
+                txtQuantityOut.Text =
+                    _selectedOrder.QuantityOut?.ToString() ?? "";
 
-                btnUpdateStatus.IsEnabled = editable;
-                btnDispatchOrder.IsEnabled = editable;
-                btnUploadPhoto.IsEnabled = editable;
+                // QUANTITY OF BAGS
+
+                txtBagQuantity.Text =
+                    _selectedOrder.BagQuantity?.ToString() ?? "";
+
+                // STORAGE LOCATION
+
+                LoadSelectedStorageLocation();
             }
             finally
             {
@@ -463,10 +576,88 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
 
             RefreshStageStates();
+            RefreshStorageStates();
+            RefreshActionStates();
         }
 
         // =====================================================
-        // SECTION 11: COMBOBOX HELPERS
+        // SECTION 12: LOAD SAVED STORAGE LOCATION
+        // =====================================================
+
+        private void LoadSelectedStorageLocation()
+        {
+            if (_selectedOrder == null)
+                return;
+
+            // Restore the normal active storage list.
+
+            cmbStorageLocation.ItemsSource =
+                _statusViewModel.StorageLocations;
+
+            cmbStorageLocation.SelectedIndex = -1;
+
+            cmbStorageLocation.ToolTip =
+                "Select the assigned storage location.";
+
+            if (!_selectedOrder.StorageID.HasValue)
+                return;
+
+            int storageId =
+                _selectedOrder.StorageID.Value;
+
+            StorageModel? selectedStorage =
+                _statusViewModel.StorageLocations
+                    .FirstOrDefault(
+                        storage => storage.StorageID == storageId);
+
+            if (selectedStorage != null)
+            {
+                cmbStorageLocation.SelectedValue = storageId;
+
+                return;
+            }
+
+            // Previously assigned storage might no longer
+            // be active. Preserve its historical display
+            // for dispatched orders only.
+
+            if (_selectedOrder.IsDispatched)
+            {
+                var historicalLocations =
+                    _statusViewModel.StorageLocations.ToList();
+
+                string historicalCode =
+                    _selectedOrder.StorageCode ?? "";
+
+                historicalLocations.Add(
+                    new StorageModel
+                    {
+                        StorageID = storageId,
+
+                        StorageCode = historicalCode,
+
+                        StorageName =
+                            string.IsNullOrWhiteSpace(historicalCode)
+                                ? $"Storage #{storageId} (Unavailable)"
+                                : $"{historicalCode} (Unavailable)"
+                    });
+
+                cmbStorageLocation.ItemsSource =
+                    historicalLocations;
+
+                cmbStorageLocation.SelectedValue =
+                    storageId;
+            }
+            else
+            {
+                cmbStorageLocation.ToolTip =
+                    "The previously assigned storage location " +
+                    "is unavailable. Select an active location.";
+            }
+        }
+
+        // =====================================================
+        // SECTION 13: COMBOBOX HELPERS
         // =====================================================
 
         private static void SetComboBoxSelectedValue(
@@ -478,6 +669,7 @@ namespace MottoLaundry.Views.StatusMonitoring
                 if (item.Content?.ToString() == value)
                 {
                     comboBox.SelectedItem = item;
+
                     return;
                 }
             }
@@ -488,8 +680,6 @@ namespace MottoLaundry.Views.StatusMonitoring
         private static string GetComboBoxValue(
             ComboBox comboBox)
         {
-            // This refers to an individual laundry stage.
-            // Do not change it to Queued.
             return (comboBox.SelectedItem as ComboBoxItem)?
                 .Content?.ToString() ?? "Not Started";
         }
@@ -506,19 +696,32 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 12: STAGE CHANGE
+        // SECTION 14: STAGE CHANGE
         // =====================================================
 
         private void StageCombo_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (_loading || _selectedOrder == null)
+            if (_loading ||
+                _selectedOrder == null ||
+                _operationInProgress)
+            {
                 return;
+            }
 
             RefreshStageStates();
+
+            RefreshStorageStates();
+
             UpdateServiceStatusPreview();
+
+            RefreshActionStates();
         }
+
+        // =====================================================
+        // SECTION 15: SERVICE STATUS PREVIEW
+        // =====================================================
 
         private void UpdateServiceStatusPreview()
         {
@@ -528,6 +731,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (_selectedOrder.IsDispatched)
             {
                 txtServiceStatus.Text = "Dispatched";
+
                 return;
             }
 
@@ -537,7 +741,27 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 13: STAGE STATES
+        // SECTION 16: SCHEDULE STATUS COLOR
+        // =====================================================
+
+        private void UpdateScheduleStatusColor()
+        {
+            if (txtScheduleStatus.Text == "Delayed")
+            {
+                txtScheduleStatus.Foreground =
+                    new SolidColorBrush(
+                        Color.FromRgb(197, 41, 54));
+            }
+            else
+            {
+                txtScheduleStatus.Foreground =
+                    new SolidColorBrush(
+                        Color.FromRgb(35, 157, 87));
+            }
+        }
+
+        // =====================================================
+        // SECTION 17: STAGE STATES
         // =====================================================
 
         private void RefreshStageStates()
@@ -561,6 +785,18 @@ namespace MottoLaundry.Views.StatusMonitoring
                 chkPacking
             };
 
+            TextBox[] employees =
+            {
+                txtWashingEmployee,
+                txtDryingEmployee,
+                txtFoldingEmployee,
+                txtPackingEmployee
+            };
+
+            bool editable =
+                !_selectedOrder.IsDispatched &&
+                !_operationInProgress;
+
             for (int i = 0; i < 4; i++)
             {
                 string previousStatus =
@@ -568,31 +804,530 @@ namespace MottoLaundry.Views.StatusMonitoring
                         ? "Completed"
                         : GetComboBoxValue(boxes[i - 1]);
 
+                string currentStatus =
+                    GetComboBoxValue(boxes[i]);
+
                 bool unlocked =
-                    !_selectedOrder.IsDispatched &&
+                    editable &&
                     (i == 0 || previousStatus == "Completed");
 
-                boxes[i].IsEnabled = unlocked;
+                // Allow an invalid later-stage selection
+                // to be corrected if an earlier stage
+                // was changed back.
+
+                bool canCorrect =
+                    editable &&
+                    currentStatus != "Not Started";
+
+                boxes[i].IsEnabled =
+                    unlocked || canCorrect;
 
                 checks[i].IsChecked =
-                    GetComboBoxValue(boxes[i]) == "Completed";
+                    currentStatus == "Completed";
+
+                employees[i].IsReadOnly = !editable;
+
+                ApplyStageColor(
+                    boxes[i],
+                    currentStatus);
+            }
+
+            txtNotes.IsReadOnly = !editable;
+        }
+
+        // =====================================================
+        // SECTION 18: PROGRESS STAGE COLORS
+        // =====================================================
+
+        private static void ApplyStageColor(
+            ComboBox comboBox,
+            string status)
+        {
+            switch (status)
+            {
+                // GREEN: COMPLETED
+
+                case "Completed":
+
+                    comboBox.Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(187, 247, 208));
+
+                    comboBox.Foreground =
+                        new SolidColorBrush(
+                            Color.FromRgb(22, 101, 52));
+
+                    break;
+
+                // ORANGE: CURRENT
+
+                case "Current":
+
+                    comboBox.Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(254, 215, 170));
+
+                    comboBox.Foreground =
+                        new SolidColorBrush(
+                            Color.FromRgb(154, 52, 18));
+
+                    break;
+
+                // RED: NOT STARTED
+
+                default:
+
+                    comboBox.Background =
+                        new SolidColorBrush(
+                            Color.FromRgb(252, 165, 165));
+
+                    comboBox.Foreground =
+                        new SolidColorBrush(
+                            Color.FromRgb(153, 27, 27));
+
+                    break;
             }
         }
 
         // =====================================================
-        // SECTION 14: UPDATE STATUS
+        // SECTION 19: STORAGE FIELD STATES
+        // =====================================================
+
+        private void RefreshStorageStates()
+        {
+            if (_selectedOrder == null)
+            {
+                txtQuantityOut.IsEnabled = false;
+                txtBagQuantity.IsEnabled = false;
+                cmbStorageLocation.IsEnabled = false;
+
+                return;
+            }
+
+            bool editable =
+                !_selectedOrder.IsDispatched &&
+                !_operationInProgress;
+
+            string[] statuses =
+                GetSelectedStatuses();
+
+            string packingStatus =
+                statuses[3];
+
+            bool previousStagesCompleted =
+                statuses[0] == "Completed" &&
+                statuses[1] == "Completed" &&
+                statuses[2] == "Completed";
+
+            // QUANTITY OUT AND BAG QUANTITY
+
+            bool canEditQuantities =
+                editable &&
+                previousStagesCompleted &&
+                (packingStatus == "Current" ||
+                 packingStatus == "Completed");
+
+            txtQuantityOut.IsEnabled =
+                canEditQuantities;
+
+            txtBagQuantity.IsEnabled =
+                canEditQuantities;
+
+            // STORAGE LOCATION
+
+            bool canEditStorage =
+                editable &&
+                previousStagesCompleted &&
+                packingStatus == "Completed" &&
+                _storageLocationsLoaded;
+
+            cmbStorageLocation.IsEnabled =
+                canEditStorage;
+
+            // STORAGE HELPER TEXT
+
+            if (_selectedOrder.IsDispatched)
+            {
+                txtStorageHelper.Text =
+                    "This order has already been dispatched. " +
+                    "Storage details cannot be modified.";
+
+                return;
+            }
+
+            if (!_storageLocationsLoaded)
+            {
+                txtStorageHelper.Text =
+                    "Storage locations are not loaded. " +
+                    "Reopen Status Monitoring to retry.";
+
+                return;
+            }
+
+            if (!previousStagesCompleted ||
+                packingStatus == "Not Started")
+            {
+                txtStorageHelper.Text =
+                    "Quantity Out and Quantity of Bags become " +
+                    "available when Packing starts.";
+
+                return;
+            }
+
+            if (packingStatus == "Current")
+            {
+                txtStorageHelper.Text =
+                    "Enter Quantity Out and Quantity of Bags. " +
+                    "Complete Packing to assign a storage location.";
+
+                return;
+            }
+
+            if (packingStatus == "Completed")
+            {
+                txtStorageHelper.Text =
+                    "Enter Quantity Out, Quantity of Bags " +
+                    "and select a Storage Location before saving.";
+            }
+        }
+
+        // =====================================================
+        // SECTION 20: READ QUANTITY INPUT
+        // =====================================================
+
+        private static int? ReadOptionalQuantity(
+            TextBox textBox,
+            string fieldName,
+            bool mustBePositive)
+        {
+            string input =
+                textBox.Text?.Trim() ?? "";
+
+            // Empty values remain NULL in SQL Server.
+
+            if (string.IsNullOrWhiteSpace(input))
+                return null;
+
+            if (!int.TryParse(input, out int quantity))
+            {
+                throw new ArgumentException(
+                    $"{fieldName} must be a valid whole number.");
+            }
+
+            if (mustBePositive && quantity <= 0)
+            {
+                throw new ArgumentException(
+                    $"{fieldName} must be greater than zero.");
+            }
+
+            if (!mustBePositive && quantity < 0)
+            {
+                throw new ArgumentException(
+                    $"{fieldName} cannot be negative.");
+            }
+
+            return quantity;
+        }
+
+        // =====================================================
+        // SECTION 21: READ SELECTED STORAGE ID
+        // =====================================================
+
+        private int? GetSelectedStorageID()
+        {
+            if (cmbStorageLocation.SelectedValue is int storageId)
+            {
+                return storageId;
+            }
+
+            return null;
+        }
+
+        // =====================================================
+        // SECTION 22: READ STORAGE DETAILS
+        // =====================================================
+
+        private void ReadStorageDetails(
+            string packingStatus,
+            out int? quantityOut,
+            out int? bagQuantity,
+            out int? storageId)
+        {
+            quantityOut = null;
+            bagQuantity = null;
+            storageId = null;
+
+            OrderModel order = _selectedOrder ??
+                throw new InvalidOperationException(
+                    "Select an order first.");
+
+            // PACKING NOT STARTED
+
+            if (packingStatus == "Not Started")
+            {
+                // Do not silently delete previously saved
+                // storage information.
+
+                if (order.QuantityOut.HasValue ||
+                    order.BagQuantity.HasValue ||
+                    order.StorageID.HasValue)
+                {
+                    MessageBoxResult confirmation =
+                        MessageBox.Show(
+                            "Returning Packing to Not Started " +
+                            "will clear the saved storage details.\n\n" +
+                            "Do you want to continue?",
+                            "Clear Storage Details",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning);
+
+                    if (confirmation != MessageBoxResult.Yes)
+                    {
+                        throw new OperationCanceledException();
+                    }
+                }
+
+                return;
+            }
+
+            // PACKING CURRENT OR COMPLETED
+
+            quantityOut =
+                ReadOptionalQuantity(
+                    txtQuantityOut,
+                    "Quantity Out",
+                    false);
+
+            bagQuantity =
+                ReadOptionalQuantity(
+                    txtBagQuantity,
+                    "Quantity of Bags",
+                    true);
+
+            // PACKING CURRENT
+
+            if (packingStatus == "Current")
+            {
+                if (order.StorageID.HasValue)
+                {
+                    MessageBoxResult confirmation =
+                        MessageBox.Show(
+                            "Returning Packing to Current " +
+                            "will remove the assigned storage location.\n\n" +
+                            "Do you want to continue?",
+                            "Remove Storage Location",
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning);
+
+                    if (confirmation != MessageBoxResult.Yes)
+                    {
+                        throw new OperationCanceledException();
+                    }
+                }
+
+                return;
+            }
+
+            // PACKING COMPLETED
+
+            if (packingStatus == "Completed")
+            {
+                if (!_storageLocationsLoaded)
+                {
+                    throw new InvalidOperationException(
+                        "Storage locations could not be loaded. " +
+                        "Reopen Status Monitoring and try again.");
+                }
+
+                storageId =
+                    GetSelectedStorageID();
+            }
+        }
+
+        // =====================================================
+        // SECTION 23: CHECK SAVED DISPATCH REQUIREMENTS
+        // =====================================================
+
+        private bool CanDispatchSelectedOrder()
+        {
+            if (_selectedOrder == null ||
+                _selectedOrder.IsDispatched)
+            {
+                return false;
+            }
+
+            bool allStagesCompleted =
+                _selectedOrder.Washing.IsCompleted &&
+                _selectedOrder.Drying.IsCompleted &&
+                _selectedOrder.Folding.IsCompleted &&
+                _selectedOrder.Packing.IsCompleted;
+
+            bool hasQuantityOut =
+                _selectedOrder.QuantityOut.HasValue &&
+                _selectedOrder.QuantityOut.Value >= 0;
+
+            bool hasBagQuantity =
+                _selectedOrder.BagQuantity.HasValue &&
+                _selectedOrder.BagQuantity.Value > 0;
+
+            bool hasStorage =
+                _selectedOrder.StorageID.HasValue;
+
+            return allStagesCompleted &&
+                   hasQuantityOut &&
+                   hasBagQuantity &&
+                   hasStorage;
+        }
+
+        // =====================================================
+        // SECTION 24: CHECK UNSAVED CHANGES
+        // =====================================================
+
+        private bool HasUnsavedChanges()
+        {
+            if (_selectedOrder == null ||
+                _selectedOrder.IsDispatched)
+            {
+                return false;
+            }
+
+            string[] selectedStatuses =
+                GetSelectedStatuses();
+
+            string[] savedStatuses =
+            {
+                _selectedOrder.Washing.Status,
+                _selectedOrder.Drying.Status,
+                _selectedOrder.Folding.Status,
+                _selectedOrder.Packing.Status
+            };
+
+            if (!selectedStatuses.SequenceEqual(savedStatuses))
+                return true;
+
+            string[] selectedEmployees =
+            {
+                txtWashingEmployee.Text.Trim(),
+                txtDryingEmployee.Text.Trim(),
+                txtFoldingEmployee.Text.Trim(),
+                txtPackingEmployee.Text.Trim()
+            };
+
+            string[] savedEmployees =
+            {
+                _selectedOrder.Washing.EmployeeNameOrId?.Trim() ?? "",
+                _selectedOrder.Drying.EmployeeNameOrId?.Trim() ?? "",
+                _selectedOrder.Folding.EmployeeNameOrId?.Trim() ?? "",
+                _selectedOrder.Packing.EmployeeNameOrId?.Trim() ?? ""
+            };
+
+            if (!selectedEmployees.SequenceEqual(savedEmployees))
+                return true;
+
+            if (txtNotes.Text != (_selectedOrder.Notes ?? ""))
+                return true;
+
+            if (txtQuantityOut.Text.Trim() !=
+                (_selectedOrder.QuantityOut?.ToString() ?? ""))
+            {
+                return true;
+            }
+
+            if (txtBagQuantity.Text.Trim() !=
+                (_selectedOrder.BagQuantity?.ToString() ?? ""))
+            {
+                return true;
+            }
+
+            if (GetSelectedStorageID() !=
+                _selectedOrder.StorageID)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        // =====================================================
+        // SECTION 25: ACTION BUTTON STATES
+        // =====================================================
+
+        private void RefreshActionStates()
+        {
+            bool editable =
+                _selectedOrder != null &&
+                !_selectedOrder.IsDispatched &&
+                !_operationInProgress;
+
+            btnUpdateStatus.IsEnabled =
+                editable;
+
+            btnUploadPhoto.IsEnabled =
+                editable;
+
+            btnDispatchOrder.IsEnabled =
+                editable &&
+                CanDispatchSelectedOrder();
+
+            // Button visibility is handled by the
+            // IsSelectedOrderDispatched XAML bindings.
+            //
+            // Photo thumbnails remain available
+            // regardless of dispatch status.
+        }
+
+        // =====================================================
+        // SECTION 26: OPERATION PROTECTION
+        // =====================================================
+
+        private void SetOperationState(bool isBusy)
+        {
+            _operationInProgress = isBusy;
+
+            // Prevent changing orders while an
+            // asynchronous database operation is running.
+
+            dgOrders.IsEnabled = !isBusy;
+
+            txtSearch.IsEnabled = !isBusy;
+
+            cardIntake.IsEnabled = !isBusy;
+            cardNotStarted.IsEnabled = !isBusy;
+            cardInProgress.IsEnabled = !isBusy;
+            cardCompleted.IsEnabled = !isBusy;
+            cardUnclaimed.IsEnabled = !isBusy;
+            cardDispatched.IsEnabled = !isBusy;
+
+            RefreshStageStates();
+            RefreshStorageStates();
+            RefreshActionStates();
+
+            if (!isBusy)
+            {
+                ScheduleGridRefresh();
+            }
+        }
+
+        // =====================================================
+        // SECTION 27: UPDATE STATUS
         // =====================================================
 
         private async void btnUpdateStatus_Click(
             object sender,
             RoutedEventArgs e)
         {
-            if (_selectedOrder == null || _operationInProgress)
+            if (_selectedOrder == null ||
+                _selectedOrder.IsDispatched ||
+                _operationInProgress)
+            {
                 return;
+            }
 
-            OrderModel orderBeingUpdated = _selectedOrder;
+            OrderModel orderBeingUpdated =
+                _selectedOrder;
 
-            string[] statuses = GetSelectedStatuses();
+            string[] statuses =
+                GetSelectedStatuses();
 
             string[] employees =
             {
@@ -602,28 +1337,53 @@ namespace MottoLaundry.Views.StatusMonitoring
                 txtPackingEmployee.Text
             };
 
-            _operationInProgress = true;
-            btnUpdateStatus.IsEnabled = false;
+            string notes =
+                txtNotes.Text;
+
+            SetOperationState(true);
 
             try
             {
+                // STEP 1: RETRIEVE STORAGE INPUT
+
+                ReadStorageDetails(
+                    statuses[3],
+                    out int? quantityOut,
+                    out int? bagQuantity,
+                    out int? storageId);
+
+                // STEP 2: PASS VALUES TO VIEWMODEL
+
                 await _statusViewModel.UpdateAsync(
                     statuses,
                     employees,
-                    txtNotes.Text);
+                    notes,
+                    quantityOut,
+                    bagQuantity,
+                    storageId);
+
+                // STEP 3: RELOAD SAVED VALUES
 
                 if (_selectedOrder == orderBeingUpdated)
                 {
                     LoadSelectedOrderDetails();
                 }
 
+                // STEP 4: UPDATE STATUS COUNTS
+
                 UpdateCounts();
 
                 MessageBox.Show(
-                    "Order status saved to database successfully!",
+                    "Order status and storage details " +
+                    "saved to database successfully!",
                     "Success",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
+            }
+            catch (OperationCanceledException)
+            {
+                // User cancelled the storage changes.
+                // No database update was performed.
             }
             catch (Exception ex)
             {
@@ -635,35 +1395,86 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
             finally
             {
-                _operationInProgress = false;
-
-                btnUpdateStatus.IsEnabled =
-                    _selectedOrder != null &&
-                    !_selectedOrder.IsDispatched;
-
-                ScheduleGridRefresh();
+                SetOperationState(false);
             }
         }
 
         // =====================================================
-        // SECTION 15: DISPATCH
+        // SECTION 28: DISPATCH ORDER
         // =====================================================
 
         private async void btnDispatchOrder_Click(
             object sender,
             RoutedEventArgs e)
         {
-            if (_selectedOrder == null || _operationInProgress)
+            if (_selectedOrder == null ||
+                _selectedOrder.IsDispatched ||
+                _operationInProgress)
+            {
+                return;
+            }
+
+            // STEP 1: CHECK UNSAVED CHANGES
+
+            if (HasUnsavedChanges())
+            {
+                MessageBox.Show(
+                    "You have unsaved changes.\n\n" +
+                    "Click Update Status before dispatching.",
+                    "Unsaved Changes",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            // STEP 2: CHECK SAVED REQUIREMENTS
+
+            if (!CanDispatchSelectedOrder())
+            {
+                MessageBox.Show(
+                    "Complete and save all progress stages " +
+                    "and storage details before dispatching.",
+                    "Cannot Dispatch",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            // STEP 3: CONFIRM DISPATCH
+
+            MessageBoxResult confirmation =
+                MessageBox.Show(
+                    $"Dispatch order {_selectedOrder.TrackingNumber}?\n\n" +
+                    "The order will become read-only after dispatching.\n\n" +
+                    "Saved photos and notes will remain available " +
+                    "for viewing.",
+                    "Confirm Dispatch",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+            if (confirmation != MessageBoxResult.Yes)
                 return;
 
-            OrderModel orderBeingDispatched = _selectedOrder;
+            OrderModel orderBeingDispatched =
+                _selectedOrder;
 
-            _operationInProgress = true;
-            btnDispatchOrder.IsEnabled = false;
+            SetOperationState(true);
 
             try
             {
+                // STEP 4: DISPATCH THROUGH VIEWMODEL
+
                 await _statusViewModel.DispatchAsync();
+
+                // STEP 5: RELOAD ORDER
+                //
+                // ViewModel notifications automatically:
+                // - Hide editable notes.
+                // - Display saved notes.
+                // - Hide modification buttons.
+                // - Retain the photo collection.
 
                 if (_selectedOrder == orderBeingDispatched)
                 {
@@ -688,41 +1499,48 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
             finally
             {
-                _operationInProgress = false;
-
-                btnDispatchOrder.IsEnabled =
-                    _selectedOrder != null &&
-                    !_selectedOrder.IsDispatched;
-
-                ScheduleGridRefresh();
+                SetOperationState(false);
             }
         }
 
         // =====================================================
-        // SECTION 16: UPLOAD PHOTO
+        // SECTION 29: UPLOAD PHOTO
         // =====================================================
 
         private async void btnUploadPhoto_Click(
             object sender,
             RoutedEventArgs e)
         {
-            if (_selectedOrder == null || _operationInProgress)
-                return;
-
-            OpenFileDialog dialog = new OpenFileDialog
+            if (_selectedOrder == null ||
+                _selectedOrder.IsDispatched ||
+                _operationInProgress)
             {
-                Title = "Select Order Photo",
-                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp"
-            };
+                return;
+            }
+
+            OpenFileDialog dialog =
+                new OpenFileDialog
+                {
+                    Title = "Select Order Photo",
+
+                    Filter =
+                        "Image Files|*.jpg;*.jpeg;*.png;*.bmp",
+
+                    CheckFileExists = true,
+
+                    Multiselect = false
+                };
 
             if (dialog.ShowDialog() != true)
                 return;
 
-            _operationInProgress = true;
-            btnUploadPhoto.IsEnabled = false;
+            SetOperationState(true);
 
             try
             {
+                // UploadPhotoAsync automatically refreshes
+                // the ViewModel's OrderPhotos collection.
+
                 await _statusViewModel.UploadPhotoAsync(
                     dialog.FileName);
 
@@ -742,16 +1560,12 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
             finally
             {
-                _operationInProgress = false;
-
-                btnUploadPhoto.IsEnabled =
-                    _selectedOrder != null &&
-                    !_selectedOrder.IsDispatched;
+                SetOperationState(false);
             }
         }
 
         // =====================================================
-        // SECTION 17: CLOSE DETAILS
+        // SECTION 30: CLOSE DETAILS
         // =====================================================
 
         private void btnCloseDetails_Click(
@@ -761,13 +1575,32 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (_operationInProgress)
                 return;
 
+            if (_selectedOrder != null &&
+                !_selectedOrder.IsDispatched &&
+                HasUnsavedChanges())
+            {
+                MessageBoxResult confirmation =
+                    MessageBox.Show(
+                        "You have unsaved changes.\n\n" +
+                        "Close without saving?",
+                        "Unsaved Changes",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+
+                if (confirmation != MessageBoxResult.Yes)
+                    return;
+            }
+
             CloseDetailsPanel();
         }
 
         private void CloseDetailsPanel()
         {
-            if (_closingDetails)
+            if (_closingDetails ||
+                _operationInProgress)
+            {
                 return;
+            }
 
             _closingDetails = true;
 
@@ -776,16 +1609,37 @@ namespace MottoLaundry.Views.StatusMonitoring
                 UpdateStatusPanel.Visibility =
                     Visibility.Collapsed;
 
-                DetailsGapColumn.Width = new GridLength(0);
-                DetailsColumn.Width = new GridLength(0);
+                DetailsGapColumn.Width =
+                    new GridLength(0);
+
+                DetailsColumn.Width =
+                    new GridLength(0);
 
                 OrdersColumn.Width =
                     new GridLength(1, GridUnitType.Star);
 
                 _selectedOrder = null;
+
+                // Clearing the selected order also clears
+                // its photo collection and notes bindings.
+
                 _statusViewModel.SelectedOrder = null;
 
                 dgOrders.SelectedItem = null;
+
+                txtQuantityOut.Clear();
+
+                txtBagQuantity.Clear();
+
+                txtNotes.Clear();
+
+                cmbStorageLocation.ItemsSource =
+                    _statusViewModel.StorageLocations;
+
+                cmbStorageLocation.SelectedIndex = -1;
+
+                RefreshStorageStates();
+                RefreshActionStates();
             }
             finally
             {
@@ -794,7 +1648,7 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 18: SEARCH
+        // SECTION 31: SEARCH
         // =====================================================
 
         private void txtSearch_TextChanged(
@@ -805,7 +1659,7 @@ namespace MottoLaundry.Views.StatusMonitoring
         }
 
         // =====================================================
-        // SECTION 19: UPDATE COUNTS
+        // SECTION 32: UPDATE STATUS COUNTS
         // =====================================================
 
         private void UpdateCounts()
@@ -813,7 +1667,8 @@ namespace MottoLaundry.Views.StatusMonitoring
             if (_statusViewModel == null)
                 return;
 
-            var orders = _statusViewModel.Orders;
+            var orders =
+                _statusViewModel.Orders;
 
             int intake = 0;
             int queued = 0;
@@ -831,7 +1686,6 @@ namespace MottoLaundry.Views.StatusMonitoring
 
                 switch (status)
                 {
-                    // Updated overall order status
                     case "Queued":
                         queued++;
                         break;
@@ -844,7 +1698,6 @@ namespace MottoLaundry.Views.StatusMonitoring
                         completed++;
                         break;
 
-                    // Updated overall order status
                     case "In Storage":
                         inStorage++;
                         break;
@@ -855,31 +1708,280 @@ namespace MottoLaundry.Views.StatusMonitoring
                 }
             }
 
-            txtIntakeCount.Text = intake.ToString();
-            txtNotStartedCount.Text = queued.ToString();
-            txtInProgressCount.Text = inProgress.ToString();
-            txtCompletedCount.Text = completed.ToString();
-            txtUnclaimedCount.Text = inStorage.ToString();
-            txtDispatchedCount.Text = dispatched.ToString();
+            txtIntakeCount.Text =
+                intake.ToString();
+
+            txtNotStartedCount.Text =
+                queued.ToString();
+
+            txtInProgressCount.Text =
+                inProgress.ToString();
+
+            txtCompletedCount.Text =
+                completed.ToString();
+
+            txtUnclaimedCount.Text =
+                inStorage.ToString();
+
+            txtDispatchedCount.Text =
+                dispatched.ToString();
         }
 
         // =====================================================
-        // SECTION 20: CLEANUP
+        // SECTION 33: CLEANUP
         // =====================================================
 
         private void StatusMonitoringView_Unloaded(
             object sender,
             RoutedEventArgs e)
         {
-            _statusViewModel.Orders.CollectionChanged -=
-                Orders_CollectionChanged;
-
-            foreach (OrderModel order in _subscribedOrders.ToArray())
+            if (_subscriptionsAttached)
             {
-                UnsubscribeOrder(order);
+                _statusViewModel.Orders.CollectionChanged -=
+                    Orders_CollectionChanged;
+
+                foreach (OrderModel order in
+                    _subscribedOrders.ToArray())
+                {
+                    UnsubscribeOrder(order);
+                }
+
+                _subscriptionsAttached = false;
             }
 
-            Unloaded -= StatusMonitoringView_Unloaded;
+            // Unsubscribe the ViewModel from the selected
+            // order and invalidate pending photo requests.
+
+            _statusViewModel.SelectedOrder = null;
+        }
+
+        // =====================================================
+        // SECTION 34: SAFE IMAGE LOADING
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        /// <summary>
+        /// Loads an image from a saved file path.
+        /// OnLoad allows the file stream to close immediately.
+        /// </summary>
+        private static BitmapImage LoadPhotoImage(
+            string photoPath,
+            int decodePixelWidth = 0)
+        {
+            if (string.IsNullOrWhiteSpace(photoPath))
+            {
+                throw new ArgumentException(
+                    "The photo path is empty.");
+            }
+
+            if (!File.Exists(photoPath))
+            {
+                throw new FileNotFoundException(
+                    "The saved photo could not be found " +
+                    "or accessed.",
+                    photoPath);
+            }
+
+            using var stream = new FileStream(
+                photoPath,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read);
+
+            BitmapImage bitmap = new BitmapImage();
+
+            bitmap.BeginInit();
+
+            bitmap.CacheOption =
+                BitmapCacheOption.OnLoad;
+
+            bitmap.StreamSource =
+                stream;
+
+            // Decode smaller images for thumbnails.
+            // This reduces memory consumption.
+
+            if (decodePixelWidth > 0)
+            {
+                bitmap.DecodePixelWidth =
+                    decodePixelWidth;
+            }
+
+            bitmap.EndInit();
+
+            if (bitmap.CanFreeze)
+            {
+                bitmap.Freeze();
+            }
+
+            return bitmap;
+        }
+
+        // =====================================================
+        // SECTION 35: LOAD PHOTO THUMBNAIL
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        private void PhotoThumbnail_Loaded(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (sender is not Image image)
+                return;
+
+            LoadPhotoThumbnail(image);
+        }
+
+        // =====================================================
+        // SECTION 36: PHOTO DATACONTEXT CHANGED
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        private void PhotoThumbnail_DataContextChanged(
+            object sender,
+            DependencyPropertyChangedEventArgs e)
+        {
+            if (sender is not Image image)
+                return;
+
+            // Prevent displaying the previous photo
+            // when a thumbnail is reused.
+
+            image.Source = null;
+
+            if (!image.IsLoaded)
+                return;
+
+            LoadPhotoThumbnail(image);
+        }
+
+        // =====================================================
+        // SECTION 37: THUMBNAIL DISPLAY
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        private void LoadPhotoThumbnail(Image image)
+        {
+            image.Source = null;
+
+            image.ToolTip = null;
+
+            if (image.DataContext is not OrderPhotoModel photo)
+                return;
+
+            try
+            {
+                // Load a smaller decoded image rather than
+                // the full-resolution original.
+
+                image.Source =
+                    LoadPhotoImage(
+                        photo.PhotoPath,
+                        180);
+
+                image.ToolTip =
+                    $"Uploaded: {photo.UploadedAt:MMMM dd, yyyy hh:mm tt}";
+            }
+            catch (Exception)
+            {
+                // Keep the thumbnail empty.
+                // The XAML fallback placeholder becomes visible.
+
+                image.Source = null;
+
+                image.ToolTip =
+                    "This photo is missing, inaccessible, " +
+                    "or could not be opened.";
+            }
+        }
+
+        // =====================================================
+        // SECTION 38: OPEN ENLARGED PHOTO
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        private void PhotoThumbnail_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (_operationInProgress)
+                return;
+
+            if (_selectedOrder == null)
+                return;
+
+            if (sender is not Button button)
+                return;
+
+            if (button.Tag is not OrderPhotoModel photo)
+                return;
+
+            // Verify that the photo belongs to the
+            // currently displayed photo collection.
+
+            if (!_statusViewModel.OrderPhotos.Contains(photo))
+                return;
+
+            try
+            {
+                // Load the original image without reducing
+                // its resolution.
+
+                BitmapImage fullImage =
+                    LoadPhotoImage(photo.PhotoPath);
+
+                // Open the dedicated photo preview window.
+                // This window will be created in Phase 8 and 9.
+
+                PhotoPreviewWindow preview =
+                    new PhotoPreviewWindow(
+                        fullImage,
+                        _selectedOrder.TrackingNumber,
+                        photo.UploadedAt);
+
+                Window? owner =
+                    Window.GetWindow(this);
+
+                if (owner != null)
+                {
+                    preview.Owner = owner;
+                }
+
+                preview.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to open the selected photo.\n\n" +
+                    "The image may have been moved, deleted, " +
+                    "corrupted, or stored on another computer.\n\n" +
+                    ex.Message,
+                    "Photo Unavailable",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        // =====================================================
+        // SECTION 39: RETRY PHOTO RETRIEVAL
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        private async void btnRetryPhotos_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (_selectedOrder == null ||
+                _operationInProgress ||
+                _statusViewModel.IsLoadingPhotos)
+            {
+                return;
+            }
+
+            // The ViewModel handles database retrieval errors
+            // and protects against outdated photo results.
+
+            await _statusViewModel.LoadOrderPhotosAsync();
         }
     }
 }

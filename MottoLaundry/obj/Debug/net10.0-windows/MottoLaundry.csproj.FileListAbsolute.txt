@@ -81,3 +81,5 @@ C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\UpdateOrderView.g.cs
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\DeleteOrderView.baml
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\CustomerRecord\UpdateOrderView.baml
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\StatusMonitoring\PhotoPreviewWindow.baml
+C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\obj\Debug\net10.0-windows\Views\StatusMonitoring\PhotoPreviewWindow.g.cs

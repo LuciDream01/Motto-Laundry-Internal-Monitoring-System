@@ -5,12 +5,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:MottoLaundry.Views.CustomerRecord"
              mc:Ignorable="d"
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="600"
+             d:DesignWidth="800">
 
     <!-- ============================================== -->
-    <!-- DELETE CONFIRMATION POP-UP                       -->
-    <!-- Place on top of the page (same Grid cell as the  -->
-    <!-- content, declared last). Hidden until Show().    -->
+    <!-- DELETE CONFIRMATION POP-UP                     -->
     <!-- ============================================== -->
 
     <Grid x:Name="Overlay" Background="Transparent">
@@ -19,33 +18,48 @@
 
             <!-- DELETE ORDER (RED) -->
             <Style x:Key="DangerButtonStyle" TargetType="Button">
+
                 <Setter Property="Background" Value="#C52936"/>
                 <Setter Property="Foreground" Value="White"/>
                 <Setter Property="FontSize" Value="14"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Cursor" Value="Hand"/>
+
                 <Setter Property="Template">
                     <Setter.Value>
+
                         <ControlTemplate TargetType="Button">
+
                             <Border x:Name="Bg"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="10">
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="10">
+
                                 <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+                                                  VerticalAlignment="Center"/>
+
                             </Border>
+
                             <ControlTemplate.Triggers>
+
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="#A81F2B"/>
+                                    <Setter TargetName="Bg"
+                                            Property="Background"
+                                            Value="#A81F2B"/>
                                 </Trigger>
+
                             </ControlTemplate.Triggers>
+
                         </ControlTemplate>
+
                     </Setter.Value>
                 </Setter>
+
             </Style>
 
             <!-- CANCEL (OUTLINED) -->
             <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+
                 <Setter Property="Background" Value="White"/>
                 <Setter Property="Foreground" Value="#08065E"/>
                 <Setter Property="FontSize" Value="14"/>
@@ -53,77 +67,119 @@
                 <Setter Property="BorderBrush" Value="#08065E"/>
                 <Setter Property="BorderThickness" Value="1.5"/>
                 <Setter Property="Cursor" Value="Hand"/>
+
                 <Setter Property="Template">
                     <Setter.Value>
+
                         <ControlTemplate TargetType="Button">
+
                             <Border x:Name="Bg"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10">
+
                                 <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
+                                                  VerticalAlignment="Center"/>
+
                             </Border>
+
                             <ControlTemplate.Triggers>
+
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="#F1F3FF"/>
+                                    <Setter TargetName="Bg"
+                                            Property="Background"
+                                            Value="#F1F3FF"/>
                                 </Trigger>
+
                             </ControlTemplate.Triggers>
+
                         </ControlTemplate>
+
                     </Setter.Value>
                 </Setter>
+
             </Style>
 
             <!-- CLOSE (X) -->
             <Style x:Key="CloseButtonStyle" TargetType="Button">
+
                 <Setter Property="Width" Value="44"/>
                 <Setter Property="Height" Value="44"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
+
                 <Setter Property="Template">
                     <Setter.Value>
+
                         <ControlTemplate TargetType="Button">
+
                             <Border x:Name="Bg"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="10">
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="10">
+
                                 <Viewbox Width="16" Height="16">
+
                                     <Canvas Width="24" Height="24">
+
                                         <Path Data="M5,5 L19,19 M19,5 L5,19"
-                                          Stroke="#4A4F6A"
-                                          StrokeThickness="2.5"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"/>
+                                              Stroke="#4A4F6A"
+                                              StrokeThickness="2.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"/>
+
                                     </Canvas>
+
                                 </Viewbox>
+
                             </Border>
+
                             <ControlTemplate.Triggers>
+
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="#F1F3FF"/>
+                                    <Setter TargetName="Bg"
+                                            Property="Background"
+                                            Value="#F1F3FF"/>
                                 </Trigger>
+
                             </ControlTemplate.Triggers>
+
                         </ControlTemplate>
+
                     </Setter.Value>
                 </Setter>
+
             </Style>
 
-            <!-- SUMMARY ROW LABEL / VALUE -->
-            <Style x:Key="SummaryLabelStyle" TargetType="TextBlock">
+            <!-- SUMMARY ROW LABEL -->
+            <Style x:Key="SummaryLabelStyle"
+                   TargetType="TextBlock">
+
                 <Setter Property="FontSize" Value="12"/>
                 <Setter Property="Foreground" Value="#4A4F6A"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
+
             </Style>
 
-            <Style x:Key="SummaryValueStyle" TargetType="TextBlock">
+            <!-- SUMMARY ROW VALUE -->
+            <Style x:Key="SummaryValueStyle"
+                   TargetType="TextBlock">
+
                 <Setter Property="FontSize" Value="12"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="Foreground" Value="#08065E"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="HorizontalAlignment" Value="Right"/>
                 <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+
             </Style>
 
         </Grid.Resources>
+
+        <!-- ========================================== -->
+        <!-- CONFIRMATION CARD                          -->
+        <!-- ========================================== -->
 
         <Border Width="420"
                 Background="White"
@@ -133,13 +189,262 @@
                 VerticalAlignment="Center">
 
             <Border.Effect>
+
                 <DropShadowEffect Color="Black"
                                   BlurRadius="24"
                                   ShadowDepth="6"
                                   Opacity="0.35"/>
+
             </Border.Effect>
 
             <Grid>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+
+                    <StackPanel>
+
+                        <!-- TRASH ICON -->
+                        <Border Width="60"
+                                Height="60"
+                                CornerRadius="30"
+                                Background="#FFD9DC"
+                                HorizontalAlignment="Center">
+
+                            <Viewbox Width="28" Height="28">
+
+                                <Canvas Width="24" Height="24">
+
+                                    <Path Data="M3,6 H21 M8,6 V4 H16 V6 M6,6 L7,20 H17 L18,6 M10,10 V17 M14,10 V17"
+                                          Stroke="#C52936"
+                                          StrokeThickness="2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"/>
+
+                                </Canvas>
+
+                            </Viewbox>
+
+                        </Border>
+
+                        <!-- TITLE -->
+                        <TextBlock Text="Delete this order?"
+                                   FontSize="21"
+                                   FontWeight="Bold"
+                                   Foreground="#08065E"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,16,0,6"/>
+
+                        <!-- WARNING MESSAGE -->
+                        <TextBlock Text="This permanently removes the order and its progress history. You can’t undo this."
+                                   FontSize="13"
+                                   Foreground="#4A4F6A"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   MaxWidth="320"
+                                   HorizontalAlignment="Center"/>
+
+                        <!-- ================================== -->
+                        <!-- ORDER SUMMARY                      -->
+                        <!-- ================================== -->
+
+                        <Border Background="#F5F6FB"
+                                CornerRadius="10"
+                                Padding="16,6"
+                                Margin="0,18,0,0">
+
+                            <StackPanel>
+
+                                <!-- TRACKING NUMBER -->
+                                <Grid Height="34">
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Tracking #"
+                                               Style="{StaticResource SummaryLabelStyle}"/>
+
+                                    <TextBlock x:Name="txtTrackingNumber"
+                                               Grid.Column="1"
+                                               Style="{StaticResource SummaryValueStyle}"/>
+
+                                </Grid>
+
+                                <!-- CUSTOMER NAME -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Customer"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtCustomerName"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- CUSTOMER EMAIL -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Customer email"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtCustomerEmail"
+                                                   Grid.Column="1"
+                                                   Margin="10,0,0,0"
+                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- SERVICE CODE -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Service code"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtServiceCode"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- LOAD QUANTITY -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Load quantity"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtLoadQuantity"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- QUANTITY IN -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Quantity In"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtQuantityIn"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- TURNAROUND TIME -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Turnaround time"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtTurnaroundTime"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                            </StackPanel>
+
+                        </Border>
+
+                        <!-- ================================== -->
+                        <!-- ACTION BUTTONS                     -->
+                        <!-- ================================== -->
+
+                        <Grid Margin="0,22,0,0">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- CANCEL BUTTON -->
+                            <Button x:Name="btnCancel"
+                                    Grid.Column="0"
+                                    Content="Cancel"
+                                    Height="44"
+                                    IsCancel="True"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Click="btnCancel_Click"/>
+
+                            <!-- DELETE BUTTON -->
+                            <Button x:Name="btnDelete"
+                                    Grid.Column="2"
+                                    Content="Delete order"
+                                    Height="44"
+                                    Style="{StaticResource DangerButtonStyle}"
+                                    Click="btnDelete_Click"/>
+
+                        </Grid>
+
+                    </StackPanel>
+
+                </ScrollViewer>
 
                 <!-- CLOSE BUTTON -->
                 <Button x:Name="btnClose"
@@ -150,120 +455,10 @@
                         ToolTip="Close"
                         Click="btnCancel_Click"/>
 
-                <StackPanel>
-
-                    <!-- TRASH ICON -->
-                    <Border Width="60"
-                            Height="60"
-                            CornerRadius="30"
-                            Background="#FFD9DC"
-                            HorizontalAlignment="Center">
-                        <Viewbox Width="28" Height="28">
-                            <Canvas Width="24" Height="24">
-                                <Path Data="M3,6 H21 M8,6 V4 H16 V6 M6,6 L7,20 H17 L18,6 M10,10 V17 M14,10 V17"
-                                      Stroke="#C52936"
-                                      StrokeThickness="2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"/>
-                            </Canvas>
-                        </Viewbox>
-                    </Border>
-
-                    <!-- TITLE AND MESSAGE -->
-                    <TextBlock Text="Delete this order?"
-                               FontSize="21"
-                               FontWeight="Bold"
-                               Foreground="#08065E"
-                               HorizontalAlignment="Center"
-                               Margin="0,16,0,6"/>
-
-                    <TextBlock Text="This permanently removes the order and its progress history. You can’t undo this."
-                               FontSize="13"
-                               Foreground="#4A4F6A"
-                               TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               MaxWidth="320"
-                               HorizontalAlignment="Center"/>
-
-                    <!-- ORDER SUMMARY -->
-                    <Border Background="#F5F6FB"
-                            CornerRadius="10"
-                            Padding="16,6"
-                            Margin="0,18,0,0">
-                        <StackPanel>
-
-                            <Grid Height="34">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Tracking #" Style="{StaticResource SummaryLabelStyle}"/>
-                                <TextBlock x:Name="txtTrackingNumber" Grid.Column="1" Style="{StaticResource SummaryValueStyle}"/>
-                            </Grid>
-
-                            <Border BorderBrush="#E3E5EE" BorderThickness="0,1,0,0">
-                                <Grid Height="33">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Customer" Style="{StaticResource SummaryLabelStyle}"/>
-                                    <TextBlock x:Name="txtCustomerName" Grid.Column="1" Style="{StaticResource SummaryValueStyle}"/>
-                                </Grid>
-                            </Border>
-
-                            <Border BorderBrush="#E3E5EE" BorderThickness="0,1,0,0">
-                                <Grid Height="33">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Service code" Style="{StaticResource SummaryLabelStyle}"/>
-                                    <TextBlock x:Name="txtServiceCode" Grid.Column="1" Style="{StaticResource SummaryValueStyle}"/>
-                                </Grid>
-                            </Border>
-
-                            <Border BorderBrush="#E3E5EE" BorderThickness="0,1,0,0">
-                                <Grid Height="33">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Load quantity" Style="{StaticResource SummaryLabelStyle}"/>
-                                    <TextBlock x:Name="txtLoadQuantity" Grid.Column="1" Style="{StaticResource SummaryValueStyle}"/>
-                                </Grid>
-                            </Border>
-
-                        </StackPanel>
-                    </Border>
-
-                    <!-- BUTTONS -->
-                    <Grid Margin="0,22,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Button x:Name="btnCancel"
-                                Grid.Column="0"
-                                Content="Cancel"
-                                Height="44"
-                                IsCancel="True"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Click="btnCancel_Click"/>
-
-                        <Button x:Name="btnDelete"
-                                Grid.Column="2"
-                                Content="Delete order"
-                                Height="44"
-                                Style="{StaticResource DangerButtonStyle}"
-                                Click="btnDelete_Click"/>
-                    </Grid>
-
-                </StackPanel>
             </Grid>
+
         </Border>
+
     </Grid>
+
 </UserControl>

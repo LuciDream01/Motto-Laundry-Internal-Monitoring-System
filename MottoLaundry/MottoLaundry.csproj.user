@@ -35,7 +35,7 @@
     <Compile Update="Views\Report\ReportView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\StatusMonitoring\StatusMonitoringView.xaml.cs">
+    <Compile Update="Views\StatusMonitoring\PhotoPreviewWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>

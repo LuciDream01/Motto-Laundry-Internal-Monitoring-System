@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -14,20 +13,37 @@ namespace MottoLaundry.ViewModel
 {
     public class CustomerRecordViewModel : INotifyPropertyChanged
     {
-        // Dependencies
+        // ==========================================
+        // DEPENDENCIES
+        // ==========================================
+
         private readonly OrderService _orderService;
         private readonly IOrderRepository _repository;
 
+        // ==========================================
+        // INPUT FIELDS
+        // ==========================================
+
         private string _trackingNumber = string.Empty;
         private string _customerName = string.Empty;
+        private string _customerEmail = string.Empty;
         private string _serviceCode = string.Empty;
-        private double _load;
+
+        private string _loadInput = string.Empty;
+        private string _quantityIn = string.Empty;
+        private string _turnaroundTime = string.Empty;
+
         private bool _isSaving;
+        private bool _isUpdating;
 
         public ObservableCollection<OrderModel> Orders { get; }
             = new ObservableCollection<OrderModel>();
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        // ==========================================
+        // PROPERTIES
+        // ==========================================
 
         public string TrackingNumber
         {
@@ -57,6 +73,20 @@ namespace MottoLaundry.ViewModel
             }
         }
 
+        public string CustomerEmail
+        {
+            get => _customerEmail;
+            set
+            {
+                if (_customerEmail != value)
+                {
+                    _customerEmail = value;
+                    OnPropertyChanged();
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+
         public string ServiceCode
         {
             get => _serviceCode;
@@ -71,14 +101,68 @@ namespace MottoLaundry.ViewModel
             }
         }
 
-        public double Load
+        public string LoadInput
         {
-            get => _load;
+            get => _loadInput;
             set
             {
-                if (_load != value)
+                if (_loadInput != value)
                 {
-                    _load = value;
+                    _loadInput = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(Load));
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+
+        // Preserve compatibility with existing views.
+
+        public double Load
+        {
+            get => double.TryParse(
+                LoadInput, out double load)
+                    ? load : 0;
+
+            set => LoadInput = value.ToString();
+        }
+
+        public string QuantityIn
+        {
+            get => _quantityIn;
+            set
+            {
+                if (_quantityIn != value)
+                {
+                    _quantityIn = value;
+                    OnPropertyChanged();
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+
+        public string TurnaroundTime
+        {
+            get => _turnaroundTime;
+            set
+            {
+                if (_turnaroundTime != value)
+                {
+                    _turnaroundTime = value;
+                    OnPropertyChanged();
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+
+        public bool IsUpdating
+        {
+            get => _isUpdating;
+            private set
+            {
+                if (_isUpdating != value)
+                {
+                    _isUpdating = value;
                     OnPropertyChanged();
                     CommandManager.InvalidateRequerySuggested();
                 }
@@ -87,13 +171,19 @@ namespace MottoLaundry.ViewModel
 
         public ICommand SaveCommand { get; }
 
-        // Existing parameterless constructor preserved
+        // ==========================================
+        // CONSTRUCTOR
+        // ==========================================
+
         public CustomerRecordViewModel()
         {
             _repository = new OrderRepository();
 
-            var trackingService = new TrackingNumberService();
-            var serviceCodeService = new ServiceCodeService();
+            var trackingService =
+                new TrackingNumberService();
+
+            var serviceCodeService =
+                new ServiceCodeService();
 
             _orderService = new OrderService(
                 _repository,
@@ -104,9 +194,12 @@ namespace MottoLaundry.ViewModel
                 async () => await ExecuteSaveAsync(),
                 CanSave);
 
-            // Load existing orders asynchronously
             _ = LoadOrdersAsync();
         }
+
+        // ==========================================
+        // LOAD EXISTING ORDERS
+        // ==========================================
 
         public async Task LoadOrdersAsync()
         {
@@ -132,41 +225,43 @@ namespace MottoLaundry.ViewModel
             }
         }
 
+        // ==========================================
+        // SAVE NEW ORDER
+        // ==========================================
+
         private async Task ExecuteSaveAsync()
         {
-            if (_isSaving)
+            if (_isSaving || !CanSave())
                 return;
 
             _isSaving = true;
+
             CommandManager.InvalidateRequerySuggested();
 
             try
             {
-                // STEP 1: Create order from user input
                 var newOrder = new OrderModel
                 {
                     TrackingNumber = TrackingNumber,
+
                     CustomerName = CustomerName,
+
+                    CustomerEmail = CustomerEmail,
+
                     ServiceCode = ServiceCode,
-                    Load = Load
+
+                    Load = double.Parse(LoadInput),
+
+                    QuantityIn = int.Parse(QuantityIn),
+
+                    TurnaroundTime =
+                        int.Parse(TurnaroundTime)
                 };
 
-                // STEP 2: Validate and save to SQL Server
                 int orderId =
-                    await _orderService.AddOrderAsync(newOrder);
+                    await _orderService.AddOrderAsync(
+                        newOrder);
 
-                // STEP 3: Refresh records from database
-                var savedOrders =
-                    await _repository.GetOrdersAsync();
-
-                Orders.Clear();
-
-                foreach (var order in savedOrders)
-                {
-                    Orders.Add(order);
-                }
-
-                // STEP 4: Notify user
                 MessageBox.Show(
                     $"Order successfully saved!\n" +
                     $"Order ID: {orderId}\n" +
@@ -175,11 +270,9 @@ namespace MottoLaundry.ViewModel
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
 
-                // STEP 5: Reset form
-                TrackingNumber = string.Empty;
-                CustomerName = string.Empty;
-                ServiceCode = string.Empty;
-                Load = 0;
+                ResetForm();
+
+                await LoadOrdersAsync();
             }
             catch (Exception ex)
             {
@@ -192,44 +285,138 @@ namespace MottoLaundry.ViewModel
             finally
             {
                 _isSaving = false;
+
                 CommandManager.InvalidateRequerySuggested();
             }
         }
 
-        public async Task UpdateOrderAsync(string trackingNumber, string customerName,
-            string serviceCode, double load)
+        // ==========================================
+        // RESET FORM
+        // ==========================================
+
+        private void ResetForm()
         {
-            await _orderService.UpdateOrderAsync(trackingNumber, customerName, serviceCode, load);
+            TrackingNumber = string.Empty;
+            CustomerName = string.Empty;
+            CustomerEmail = string.Empty;
+            ServiceCode = string.Empty;
+            LoadInput = string.Empty;
+            QuantityIn = string.Empty;
+            TurnaroundTime = string.Empty;
+        }
+
+        // ==========================================
+        // UPDATE EXISTING ORDER
+        // ==========================================
+
+        public async Task UpdateOrderAsync(
+            OrderModel updatedOrder)
+        {
+            if (updatedOrder == null)
+            {
+                throw new ArgumentNullException(
+                    nameof(updatedOrder));
+            }
+
+            if (IsUpdating || _isSaving)
+            {
+                throw new InvalidOperationException(
+                    "Another order operation is in progress.");
+            }
+
+            IsUpdating = true;
+
+            try
+            {
+                // Pass the updated order to OrderService.
+                // OrderService validates the information
+                // before sending it to OrderRepository.
+
+                await _orderService.UpdateOrderAsync(
+                    updatedOrder);
+
+                // Refresh the shared collection after
+                // the database update succeeds.
+
+                await LoadOrdersAsync();
+            }
+            finally
+            {
+                IsUpdating = false;
+            }
+        }
+
+        // ==========================================
+        // DELETE EXISTING ORDER
+        // ==========================================
+
+        public async Task DeleteOrderAsync(
+            string trackingNumber)
+        {
+            await _orderService.DeleteOrderAsync(
+                trackingNumber);
+
             await LoadOrdersAsync();
         }
 
-        public async Task DeleteOrderAsync(string trackingNumber)
-        {
-            await _orderService.DeleteOrderAsync(trackingNumber);
-            await LoadOrdersAsync();
-        }
+        // ==========================================
+        // SAVE COMMAND VALIDATION
+        // ==========================================
 
         private bool CanSave()
         {
             return !_isSaving
-                && !string.IsNullOrWhiteSpace(TrackingNumber)
-                && !string.IsNullOrWhiteSpace(CustomerName)
-                && !string.IsNullOrWhiteSpace(ServiceCode)
-                && Load > 0
-                && !double.IsNaN(Load)
-                && !double.IsInfinity(Load);
+
+                && !IsUpdating
+
+                && !string.IsNullOrWhiteSpace(
+                    TrackingNumber)
+
+                && !string.IsNullOrWhiteSpace(
+                    CustomerName)
+
+                && !string.IsNullOrWhiteSpace(
+                    ServiceCode)
+
+                && double.TryParse(
+                    LoadInput, out double load)
+
+                && load > 0
+
+                && !double.IsNaN(load)
+
+                && !double.IsInfinity(load)
+
+                && int.TryParse(
+                    QuantityIn, out int quantity)
+
+                && quantity > 0
+
+                && int.TryParse(
+                    TurnaroundTime, out int hours)
+
+                && hours > 0;
         }
 
+        // ==========================================
+        // PROPERTY CHANGE NOTIFICATION
+        // ==========================================
+
         protected void OnPropertyChanged(
-            [CallerMemberName] string? propertyName = null)
+            [CallerMemberName]
+            string? propertyName = null)
         {
             PropertyChanged?.Invoke(
                 this,
-                new PropertyChangedEventArgs(propertyName));
+                new PropertyChangedEventArgs(
+                    propertyName));
         }
     }
 
-    // Existing RelayCommand preserved
+    // ==========================================
+    // RELAY COMMAND
+    // ==========================================
+
     public class RelayCommand : ICommand
     {
         private readonly Action _execute;
@@ -240,20 +427,25 @@ namespace MottoLaundry.ViewModel
             Func<bool>? canExecute = null)
         {
             _execute = execute
-                ?? throw new ArgumentNullException(nameof(execute));
+                ?? throw new ArgumentNullException(
+                    nameof(execute));
 
             _canExecute = canExecute;
         }
 
         public event EventHandler? CanExecuteChanged
         {
-            add => CommandManager.RequerySuggested += value;
-            remove => CommandManager.RequerySuggested -= value;
+            add =>
+                CommandManager.RequerySuggested += value;
+
+            remove =>
+                CommandManager.RequerySuggested -= value;
         }
 
         public bool CanExecute(object? parameter)
         {
-            return _canExecute == null || _canExecute();
+            return _canExecute == null
+                || _canExecute();
         }
 
         public void Execute(object? parameter)

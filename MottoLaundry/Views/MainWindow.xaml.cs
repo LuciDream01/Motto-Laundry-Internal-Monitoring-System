@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,31 +14,35 @@ namespace MottoLaundry.Views
 {
     public partial class MainWindow : Window
     {
-        // Shared ViewModel instance
+        // ==========================================
+        // FIELDS
+        // ==========================================
+
         private readonly CustomerRecordViewModel _viewModel;
 
-        // Authentication state
         private bool _isAuthenticated = false;
+        private bool _isUpdatingOrder = false;
+
+        // ==========================================
+        // CONSTRUCTOR
+        // ==========================================
 
         public MainWindow()
         {
             InitializeComponent();
 
-            // Create shared ViewModel only once
             _viewModel = new CustomerRecordViewModel();
 
-            // Sidebar navigation
-            Sidebar.NavigationRequested += OnNavigationRequested;
+            Sidebar.NavigationRequested +=
+                OnNavigationRequested;
 
-            // Update maximize button when window state changes
             StateChanged += MainWindow_StateChanged;
 
-            // Show LoginView first
             OpenLogin();
         }
 
         // ==========================================
-        // CUSTOM WINDOW CONTROLS
+        // CUSTOM TITLE BAR
         // ==========================================
 
         private void TitleBar_MouseLeftButtonDown(
@@ -60,10 +63,13 @@ namespace MottoLaundry.Views
                 }
                 catch (InvalidOperationException)
                 {
-                    // Ignore if the mouse is no longer pressed
                 }
             }
         }
+
+        // ==========================================
+        // MINIMIZE WINDOW
+        // ==========================================
 
         private void btnMinimize_Click(
             object sender,
@@ -71,6 +77,10 @@ namespace MottoLaundry.Views
         {
             WindowState = WindowState.Minimized;
         }
+
+        // ==========================================
+        // MAXIMIZE WINDOW
+        // ==========================================
 
         private void btnMaximize_Click(
             object sender,
@@ -97,34 +107,53 @@ namespace MottoLaundry.Views
                     : "□";
         }
 
+        // ==========================================
+        // CLOSE WINDOW
+        // ==========================================
+
         private void btnClose_Click(
             object sender,
             RoutedEventArgs e)
         {
+            if (_isUpdatingOrder)
+            {
+                MessageBox.Show(
+                    "Please wait until the order update is finished.",
+                    "Update in Progress",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
             Close();
         }
 
         // ==========================================
-        // LOGIN AUTHENTICATION
+        // LOGIN
         // ==========================================
 
         private void OpenLogin()
         {
             _isAuthenticated = false;
 
-            // Hide sidebar
             Sidebar.Visibility = Visibility.Collapsed;
 
-            // Login occupies entire application area
             Grid.SetColumn(MainContent, 0);
+
             Grid.SetColumnSpan(MainContent, 2);
 
             var loginView = new LogInView();
 
-            loginView.LoginSucceeded += OnLoginSucceeded;
+            loginView.LoginSucceeded +=
+                OnLoginSucceeded;
 
             MainContent.Content = loginView;
         }
+
+        // ==========================================
+        // LOGIN SUCCESS
+        // ==========================================
 
         private void OnLoginSucceeded(
             object? sender,
@@ -132,11 +161,10 @@ namespace MottoLaundry.Views
         {
             _isAuthenticated = true;
 
-            // Show sidebar after successful login
             Sidebar.Visibility = Visibility.Visible;
 
-            // Restore normal content layout
             Grid.SetColumn(MainContent, 1);
+
             Grid.SetColumnSpan(MainContent, 1);
 
             OpenDashboard();
@@ -146,31 +174,56 @@ namespace MottoLaundry.Views
         // SIDEBAR NAVIGATION
         // ==========================================
 
-        private void OnNavigationRequested(string section)
+        private void OnNavigationRequested(
+            string section)
         {
             if (!_isAuthenticated)
                 return;
 
+            if (_isUpdatingOrder)
+            {
+                MessageBox.Show(
+                    "Please wait until the order update is finished.",
+                    "Update in Progress",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
             switch (section)
             {
                 case "Dashboard":
+
                     OpenDashboard();
+
                     break;
 
                 case "CustomerRecord":
+
                     OpenCustomerRecord();
+
                     break;
 
                 case "StatusMonitoring":
+
                     ChangeSection(
                         new StatusMonitoringView(_viewModel));
+
                     break;
 
                 case "Report":
-                    ChangeSection(new ReportView());
+
+                    ChangeSection(
+                        new ReportView());
+
                     break;
             }
         }
+
+        // ==========================================
+        // OPEN DASHBOARD
+        // ==========================================
 
         private void OpenDashboard()
         {
@@ -183,6 +236,10 @@ namespace MottoLaundry.Views
             ChangeSection(dashboardView);
         }
 
+        // ==========================================
+        // OPEN CUSTOMER RECORD
+        // ==========================================
+
         private void OpenCustomerRecord()
         {
             if (!_isAuthenticated)
@@ -191,22 +248,28 @@ namespace MottoLaundry.Views
             var customerRecordView =
                 new CustomerRecordView(_viewModel);
 
-            // Add Order navigation
-            customerRecordView.NavigateToAddOrderRequested +=
-                (s, e) =>
+            // Navigate to Add Order.
+
+            customerRecordView
+                .NavigateToAddOrderRequested += (s, e) =>
                 {
                     OpenAddOrder();
                 };
 
-            // Update Order navigation
-            customerRecordView.NavigateToUpdateOrderRequested +=
-                (s, order) =>
+            // Navigate to Update Order.
+
+            customerRecordView
+                .NavigateToUpdateOrderRequested += (s, order) =>
                 {
                     OpenUpdateOrder(order);
                 };
 
             ChangeSection(customerRecordView);
         }
+
+        // ==========================================
+        // OPEN ADD ORDER
+        // ==========================================
 
         private void OpenAddOrder()
         {
@@ -218,6 +281,10 @@ namespace MottoLaundry.Views
 
             ChangeSection(addOrderView);
         }
+
+        // ==========================================
+        // OPEN UPDATE ORDER
+        // ==========================================
 
         private void OpenUpdateOrder(OrderModel order)
         {
@@ -235,51 +302,105 @@ namespace MottoLaundry.Views
                 return;
             }
 
+            // ======================================
+            // CREATE UPDATE ORDER VIEW
+            // ======================================
+
             var updateOrderView =
                 new UpdateOrderView();
 
-            // Load selected order information
+            // Load the selected order information.
+
             updateOrderView.LoadOrder(order);
 
-            // Back / Cancel navigation
-            updateOrderView.NavigateBackRequested +=
-                (s, e) =>
+            // ======================================
+            // BACK AND CANCEL NAVIGATION
+            // ======================================
+
+            updateOrderView
+                .NavigateBackRequested += (s, e) =>
                 {
                     OpenCustomerRecord();
                 };
 
-            // Update order in database
-            updateOrderView.OrderUpdateRequested +=
-                async (s, e) =>
+            // ======================================
+            // HANDLE UPDATE REQUEST
+            // ======================================
+
+            updateOrderView
+                .OrderUpdateRequested += async (s, e) =>
                 {
+                    if (_isUpdatingOrder)
+                        return;
+
+                    _isUpdatingOrder = true;
+
+                    updateOrderView.SetSaving(true);
+
                     try
                     {
+                        // ==================================
+                        // PASS UPDATED MODEL TO VIEWMODEL
+                        // ==================================
+
                         await _viewModel.UpdateOrderAsync(
-                            e.TrackingNumber,
-                            e.CustomerName,
-                            e.ServiceCode,
-                            e.Load);
+                            e.Order);
+
+                        // ==================================
+                        // MARK ORDER AS SAVED
+                        // ==================================
+
+                        updateOrderView.MarkAsSaved();
+
+                        // ==================================
+                        // SUCCESS MESSAGE
+                        // ==================================
 
                         MessageBox.Show(
-                            "Order updated successfully.",
+                            "Order updated successfully.\n\n" +
+                            $"Tracking Number: {e.Order.TrackingNumber}",
                             "Update Order",
                             MessageBoxButton.OK,
                             MessageBoxImage.Information);
+
+                        // ==================================
+                        // RETURN TO CUSTOMER RECORD
+                        // ==================================
 
                         OpenCustomerRecord();
                     }
                     catch (Exception ex)
                     {
+                        // Remain on the Update Order View
+                        // so the user can correct the input.
+
                         MessageBox.Show(
                             $"Unable to update order:\n{ex.Message}",
                             "Update Order",
                             MessageBoxButton.OK,
                             MessageBoxImage.Error);
                     }
+                    finally
+                    {
+                        // Restore controls regardless
+                        // of success or failure.
+
+                        _isUpdatingOrder = false;
+
+                        updateOrderView.SetSaving(false);
+                    }
                 };
+
+            // ======================================
+            // DISPLAY UPDATE ORDER VIEW
+            // ======================================
 
             ChangeSection(updateOrderView);
         }
+
+        // ==========================================
+        // CHANGE CURRENT SECTION
+        // ==========================================
 
         private void ChangeSection(UserControl section)
         {

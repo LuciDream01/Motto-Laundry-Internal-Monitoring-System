@@ -1,18 +1,26 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using MottoLaundry.Models;
 
 namespace MottoLaundry.Repository
 {
-    /// <summary>
-    /// Defines database operations for laundry orders.
-    /// </summary>
     public interface IOrderRepository
     {
-        // SECTION 1: ORDER OPERATIONS
+        // =====================================================
+        // ORDER MANAGEMENT
+        // =====================================================
 
         Task<int> AddOrderAsync(OrderModel order);
+
+        Task<List<OrderModel>> GetOrdersAsync();
+
+        Task UpdateOrderDetailsAsync(OrderModel order);
+
+        Task DeleteOrderAsync(string trackingNumber);
+
+        // =====================================================
+        // VALIDATION
+        // =====================================================
 
         Task<bool> TrackingNumberExistsAsync(
             string trackingNumber);
@@ -22,43 +30,54 @@ namespace MottoLaundry.Repository
 
         Task<List<string>> GetServiceCodesAsync();
 
-        Task<List<OrderModel>> GetOrdersAsync();
-
-        // SECTION 2: STATUS MONITORING
+        // =====================================================
+        // STATUS MONITORING
+        // =====================================================
 
         Task UpdateOrderStatusAsync(
             string trackingNumber,
             string[] statuses,
             int?[] employeeIds,
             string serviceStatus,
-            string notes);
+            string notes,
+            int? quantityOut,
+            int? bagQuantity,
+            int? storageId);
 
-        Task DispatchOrderAsync(string trackingNumber);
+        Task DispatchOrderAsync(
+            string trackingNumber);
+
+        // =====================================================
+        // EMPLOYEE MANAGEMENT
+        // =====================================================
+
+        Task<bool> ActiveEmployeeExistsAsync(
+            int employeeId);
+
+        Task<int?> GetActiveEmployeeIdByNameAsync(
+            string employeeName);
+
+        Task<string> GetEmployeeNameByIdAsync(
+            int employeeId);
+
+        // =====================================================
+        // STORAGE MANAGEMENT
+        // =====================================================
+
+        Task<List<StorageModel>>
+            GetActiveStorageLocationsAsync();
+
+        // =====================================================
+        // PHOTO MANAGEMENT
+        // =====================================================
 
         Task AddOrderPhotoAsync(
             string trackingNumber,
             string photoPath);
 
-        // SECTION 3: EMPLOYEE LOOKUP
+        // NEW: Retrieve all uploaded photos of an order.
 
-        Task<bool> ActiveEmployeeExistsAsync(
-            int employeeId);
-
-        /// <summary>
-        /// Resolves an active employee's exact name to
-        /// their ID. Throws if the name is ambiguous.
-        /// Returns null when no active employee matches.
-        /// </summary>
-        Task<int?> GetActiveEmployeeIdByNameAsync(
-            string employeeName);
-
-        /// <summary>
-        /// Retrieves an employee's name by their ID.
-        /// </summary>
-        Task<string> GetEmployeeNameByIdAsync(
-            int employeeId);
-        Task UpdateOrderDetailsAsync(string trackingNumber, string customerName,
-            string serviceCode, double load);
-        Task DeleteOrderAsync(string trackingNumber);
+        Task<List<OrderPhotoModel>> GetOrderPhotosAsync(
+            string trackingNumber);
     }
 }
