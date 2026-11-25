@@ -84,16 +84,6 @@
 
         </Style>
 
-        <!-- HELPER TEXT STYLE -->
-        <Style x:Key="HelperTextStyle"
-               TargetType="TextBlock">
-
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Foreground" Value="#526080"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
-
-        </Style>
-
     </UserControl.Resources>
 
     <!-- MAIN ROOT -->
@@ -402,9 +392,6 @@
                                                 UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
-                                <TextBlock Text="Enter the customer's email address, if available."
-                                           Style="{StaticResource HelperTextStyle}"/>
-
                             </StackPanel>
 
                             <!-- SERVICE CODE -->
@@ -435,9 +422,6 @@
                                                 UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
-                                <TextBlock Text="Enter hours only (e.g. 24, 48, 72)."
-                                           Style="{StaticResource HelperTextStyle}"/>
-
                             </StackPanel>
 
                             <!-- LOAD QUANTITY -->
@@ -453,9 +437,6 @@
                                                 UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
-                                <TextBlock Text="Number of loads to wash."
-                                           Style="{StaticResource HelperTextStyle}"/>
-
                             </StackPanel>
 
                             <!-- QUANTITY IN -->
@@ -470,9 +451,6 @@
                                                 Mode=TwoWay,
                                                 UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
-
-                                <TextBlock Text="Total pieces counted at drop-off."
-                                           Style="{StaticResource HelperTextStyle}"/>
 
                             </StackPanel>
 

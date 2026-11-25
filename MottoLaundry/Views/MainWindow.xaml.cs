@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using MottoLaundry.Models;
 using MottoLaundry.ViewModel;
 using MottoLaundry.Views.Dashboard;
@@ -23,6 +25,70 @@ namespace MottoLaundry.Views
         private bool _isAuthenticated = false;
         private bool _isUpdatingOrder = false;
 
+        private HwndSource? _windowSource;
+
+        // ==========================================
+        // WINDOWS API CONSTANTS
+        // ==========================================
+
+        private const int WM_GETMINMAXINFO = 0x0024;
+
+        private const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+        // ==========================================
+        // WINDOWS API STRUCTURES
+        // ==========================================
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT
+        {
+            public int X;
+            public int Y;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MINMAXINFO
+        {
+            public POINT ptReserved;
+            public POINT ptMaxSize;
+            public POINT ptMaxPosition;
+            public POINT ptMinTrackSize;
+            public POINT ptMaxTrackSize;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO
+        {
+            public int cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+        }
+
+        // ==========================================
+        // WINDOWS API METHODS
+        // ==========================================
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(
+            IntPtr hwnd,
+            uint dwFlags);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetMonitorInfo(
+            IntPtr hMonitor,
+            ref MONITORINFO lpmi);
+
         // ==========================================
         // CONSTRUCTOR
         // ==========================================
@@ -42,6 +108,144 @@ namespace MottoLaundry.Views
         }
 
         // ==========================================
+        // INITIALIZE WINDOW MESSAGE HOOK
+        // ==========================================
+
+        protected override void OnSourceInitialized(
+            EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+
+            IntPtr windowHandle =
+                new WindowInteropHelper(this).Handle;
+
+            _windowSource =
+                HwndSource.FromHwnd(windowHandle);
+
+            _windowSource?.AddHook(WindowProc);
+        }
+
+        // ==========================================
+        // REMOVE WINDOW MESSAGE HOOK
+        // ==========================================
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _windowSource?.RemoveHook(WindowProc);
+
+            _windowSource = null;
+
+            base.OnClosed(e);
+        }
+
+        // ==========================================
+        // HANDLE WINDOWS MESSAGES
+        // ==========================================
+
+        private IntPtr WindowProc(
+            IntPtr hwnd,
+            int msg,
+            IntPtr wParam,
+            IntPtr lParam,
+            ref bool handled)
+        {
+            switch (msg)
+            {
+                case WM_GETMINMAXINFO:
+
+                    handled = ApplyMonitorWorkingArea(
+                        hwnd,
+                        lParam);
+
+                    break;
+            }
+
+            return IntPtr.Zero;
+        }
+
+        // ==========================================
+        // FIX MAXIMIZED WINDOW SIZE
+        // ==========================================
+
+        private bool ApplyMonitorWorkingArea(
+            IntPtr hwnd,
+            IntPtr lParam)
+        {
+            if (lParam == IntPtr.Zero)
+                return false;
+
+            IntPtr monitorHandle = MonitorFromWindow(
+                hwnd,
+                MONITOR_DEFAULTTONEAREST);
+
+            if (monitorHandle == IntPtr.Zero)
+                return false;
+
+            MONITORINFO monitorInfo = new MONITORINFO
+            {
+                cbSize = Marshal.SizeOf<MONITORINFO>()
+            };
+
+            if (!GetMonitorInfo(
+                    monitorHandle,
+                    ref monitorInfo))
+            {
+                return false;
+            }
+
+            MINMAXINFO minMaxInfo =
+                Marshal.PtrToStructure<MINMAXINFO>(lParam);
+
+            // Full monitor dimensions.
+            RECT monitorArea = monitorInfo.rcMonitor;
+
+            // Available monitor dimensions,
+            // excluding the Windows taskbar.
+            RECT workingArea = monitorInfo.rcWork;
+
+            // Set the maximized window position.
+            minMaxInfo.ptMaxPosition.X =
+                workingArea.Left - monitorArea.Left;
+
+            minMaxInfo.ptMaxPosition.Y =
+                workingArea.Top - monitorArea.Top;
+
+            // Set the maximized window dimensions.
+            minMaxInfo.ptMaxSize.X =
+                workingArea.Right - workingArea.Left;
+
+            minMaxInfo.ptMaxSize.Y =
+                workingArea.Bottom - workingArea.Top;
+
+            // Preserve minimum window dimensions
+            // while accounting for display scaling.
+            var compositionTarget =
+                _windowSource?.CompositionTarget;
+
+            double dpiScaleX =
+                compositionTarget?.TransformToDevice.M11 ?? 1.0;
+
+            double dpiScaleY =
+                compositionTarget?.TransformToDevice.M22 ?? 1.0;
+
+            minMaxInfo.ptMinTrackSize.X = Math.Max(
+                minMaxInfo.ptMinTrackSize.X,
+                (int)Math.Ceiling(MinWidth * dpiScaleX));
+
+            minMaxInfo.ptMinTrackSize.Y = Math.Max(
+                minMaxInfo.ptMinTrackSize.Y,
+                (int)Math.Ceiling(MinHeight * dpiScaleY));
+
+            // Apply the corrected dimensions.
+            Marshal.StructureToPtr(
+                minMaxInfo,
+                lParam,
+                false);
+
+            return true;
+        }
+
+        // ==========================================
         // CUSTOM TITLE BAR
         // ==========================================
 
@@ -52,6 +256,7 @@ namespace MottoLaundry.Views
             if (e.ClickCount == 2)
             {
                 ToggleMaximize();
+
                 return;
             }
 

@@ -35,9 +35,11 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="16,8"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
+
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
@@ -49,10 +51,12 @@
                         </Border>
 
                         <ControlTemplate.Triggers>
+
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5"/>
                                 <Setter Property="Cursor" Value="Arrow"/>
                             </Trigger>
+
                         </ControlTemplate.Triggers>
 
                     </ControlTemplate>
@@ -69,6 +73,7 @@
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="BorderBrush" Value="#08065E"/>
             <Setter Property="BorderThickness" Value="1"/>
+
         </Style>
 
         <!-- TEXTBOX STYLE -->
@@ -84,10 +89,12 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
 
             <Style.Triggers>
+
                 <Trigger Property="IsReadOnly" Value="True">
                     <Setter Property="Background" Value="#F0F0F2"/>
                     <Setter Property="Foreground" Value="#626783"/>
                 </Trigger>
+
             </Style.Triggers>
 
         </Style>
@@ -227,10 +234,12 @@
                             Padding="8">
 
                         <Border.Effect>
+
                             <DropShadowEffect Color="#444444"
                                               BlurRadius="5"
                                               ShadowDepth="4"
                                               Opacity="0.55"/>
+
                         </Border.Effect>
 
                         <StackPanel Orientation="Horizontal"
@@ -278,10 +287,12 @@
                                 Margin="0,0,0,24">
 
                             <Border.Effect>
+
                                 <DropShadowEffect Color="Gray"
                                                   BlurRadius="4"
                                                   ShadowDepth="2"
                                                   Opacity="0.3"/>
+
                             </Border.Effect>
 
                             <Grid>
@@ -358,10 +369,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- ==================================
-                                 ROW 1: TRACKING NUMBER
-                                 ================================== -->
-
+                            <!-- TRACKING NUMBER -->
                             <StackPanel Grid.Row="0"
                                         Grid.Column="0">
 
@@ -371,9 +379,6 @@
                                 <TextBox x:Name="txtTrackingNumber"
                                          IsReadOnly="True"
                                          Style="{StaticResource FormTextBoxStyle}"/>
-
-                                <TextBlock Text="Locked. This identifies the order."
-                                           Style="{StaticResource HelperTextStyle}"/>
 
                             </StackPanel>
 
@@ -390,10 +395,7 @@
 
                             </StackPanel>
 
-                            <!-- ==================================
-                                 ROW 2: CUSTOMER EMAIL
-                                 ================================== -->
-
+                            <!-- CUSTOMER EMAIL -->
                             <StackPanel Grid.Row="2"
                                         Grid.Column="0"
                                         Grid.ColumnSpan="3">
@@ -405,15 +407,9 @@
                                          MaxLength="254"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
-                                <TextBlock Text="Enter the customer's email address."
-                                           Style="{StaticResource HelperTextStyle}"/>
-
                             </StackPanel>
 
-                            <!-- ==================================
-                                 ROW 3: SERVICE CODE
-                                 ================================== -->
-
+                            <!-- SERVICE CODE -->
                             <StackPanel Grid.Row="4"
                                         Grid.Column="0">
 
@@ -437,15 +433,9 @@
                                          MaxLength="10"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
-                                <TextBlock Text="Enter whole hours, e.g. 24, 48 or 72."
-                                           Style="{StaticResource HelperTextStyle}"/>
-
                             </StackPanel>
 
-                            <!-- ==================================
-                                 ROW 4: LOAD QUANTITY
-                                 ================================== -->
-
+                            <!-- LOAD QUANTITY -->
                             <StackPanel Grid.Row="6"
                                         Grid.Column="0">
 
@@ -455,11 +445,13 @@
                                 <TextBox x:Name="txtLoadQuantity"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
+                                <!-- HIDDEN TO PRESERVE CODE-BEHIND REFERENCES -->
                                 <TextBlock x:Name="txtQuantityChange"
                                            FontSize="10"
                                            Foreground="#08065E"
                                            Margin="0,6,0,0"
-                                           TextWrapping="Wrap"/>
+                                           TextWrapping="Wrap"
+                                           Visibility="Collapsed"/>
 
                             </StackPanel>
 
@@ -474,9 +466,11 @@
                                          MaxLength="10"
                                          Style="{StaticResource FormTextBoxStyle}"/>
 
+                                <!-- HIDDEN TO PRESERVE CODE-BEHIND REFERENCES -->
                                 <TextBlock x:Name="txtQuantityInHelper"
                                            Text="Enter the total number of items received."
-                                           Style="{StaticResource HelperTextStyle}"/>
+                                           Style="{StaticResource HelperTextStyle}"
+                                           Visibility="Collapsed"/>
 
                             </StackPanel>
 

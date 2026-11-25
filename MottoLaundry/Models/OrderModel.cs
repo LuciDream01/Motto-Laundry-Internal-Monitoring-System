@@ -23,6 +23,9 @@ namespace MottoLaundry.Models
         private string _notes = "";
         private string _photoPath = "";
 
+        // Issue status
+        private string? _issueStatus;
+
         // Storage details
         private int? _quantityOut;
         private int? _bagQuantity;
@@ -155,6 +158,20 @@ namespace MottoLaundry.Models
             set
             {
                 _photoPath = value;
+                Notify();
+            }
+        }
+
+        // ==========================================
+        // ORDER ISSUE AND RESOLUTION
+        // ==========================================
+
+        public string? IssueStatus
+        {
+            get => _issueStatus;
+            set
+            {
+                _issueStatus = value;
                 Notify();
             }
         }

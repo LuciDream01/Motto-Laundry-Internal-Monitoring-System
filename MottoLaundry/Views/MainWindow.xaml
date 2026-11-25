@@ -129,14 +129,17 @@
     </Window.Resources>
 
     <!-- MAIN ROOT -->
-    <Grid Background="White">
+    <Grid Background="White"
+          ClipToBounds="True">
 
         <Grid.RowDefinitions>
+
             <!-- CUSTOM TITLE BAR -->
             <RowDefinition Height="42"/>
 
             <!-- APPLICATION CONTENT -->
             <RowDefinition Height="*"/>
+
         </Grid.RowDefinitions>
 
         <!-- CUSTOM BLUE TITLE BAR -->
@@ -199,17 +202,21 @@
                         Click="btnClose_Click"/>
 
             </StackPanel>
+
         </Grid>
 
         <!-- APPLICATION CONTENT -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1"
+              ClipToBounds="True">
 
             <Grid.ColumnDefinitions>
+
                 <!-- LEFT SIDEBAR -->
                 <ColumnDefinition Width="300"/>
 
                 <!-- RIGHT DYNAMIC CONTENT -->
                 <ColumnDefinition Width="*"/>
+
             </Grid.ColumnDefinitions>
 
             <!-- SIDEBAR -->
@@ -224,8 +231,11 @@
                 Grid.Column="0"
                 Grid.ColumnSpan="2"
                 HorizontalContentAlignment="Stretch"
-                VerticalContentAlignment="Stretch"/>
+                VerticalContentAlignment="Stretch"
+                ClipToBounds="True"/>
 
         </Grid>
+
     </Grid>
+
 </Window>

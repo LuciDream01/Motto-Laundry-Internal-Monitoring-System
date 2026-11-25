@@ -1,0 +1,217 @@
+﻿<UserControl x:Class="MottoLaundry.Views.Report.ResolveOrderIssueView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="300"
+             d:DesignWidth="500"
+             Background="Transparent"
+             FontFamily="Segoe UI"
+             Foreground="#08065E"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="ClearType"
+             TextOptions.TextHintingMode="Fixed">
+
+    <UserControl.Resources>
+
+        <!-- SHARED ACTION BUTTON STYLE -->
+
+        <Style x:Key="ActionButton"
+               TargetType="Button">
+
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Width" Value="105"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="Button">
+
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True"
+                                RenderOptions.ClearTypeHint="Enabled">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                SnapsToDevicePixels="True"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter Property="Opacity"
+                                        Value="0.80"/>
+
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled"
+                                     Value="False">
+
+                                <Setter Property="Opacity"
+                                        Value="0.50"/>
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+    </UserControl.Resources>
+
+    <!-- MAIN LAYOUT -->
+
+    <Grid Margin="35,20,35,20"
+          SnapsToDevicePixels="True">
+
+        <Grid.RowDefinitions>
+
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+
+        </Grid.RowDefinitions>
+
+        <!-- TRACKING NUMBER -->
+
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,12">
+
+            <TextBlock Text="Tracking #: "
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#08065E"/>
+
+            <TextBlock Text="{Binding TrackingNumber}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#08065E"/>
+
+        </StackPanel>
+
+        <!-- NOTE CONTAINER -->
+
+        <Grid Grid.Row="1"
+              Margin="0,0,0,12"
+              SnapsToDevicePixels="True">
+
+            <!-- INDEPENDENT NOTE SHADOW -->
+
+            <Border Background="White"
+                    CornerRadius="10"
+                    IsHitTestVisible="False">
+
+                <Border.Effect>
+
+                    <DropShadowEffect Color="Black"
+                                      BlurRadius="5"
+                                      ShadowDepth="3"
+                                      Opacity="0.25"/>
+
+                </Border.Effect>
+
+            </Border>
+
+            <!-- ACTUAL NOTE CONTENT -->
+
+            <Border Background="White"
+                    BorderBrush="#333333"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="13"
+                    SnapsToDevicePixels="True"
+                    RenderOptions.ClearTypeHint="Enabled">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+
+                    </Grid.ColumnDefinitions>
+
+                    <!-- NOTE LABEL -->
+
+                    <TextBlock Grid.Column="0"
+                               Text="Note:"
+                               FontSize="12"
+                               Foreground="#08065E"
+                               VerticalAlignment="Top"
+                               Margin="0,0,20,0"/>
+
+                    <!-- ORIGINAL ORDER NOTE -->
+
+                    <ScrollViewer Grid.Column="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  SnapsToDevicePixels="True">
+
+                        <TextBlock Text="{Binding Notes}"
+                                   FontSize="12"
+                                   Foreground="#08065E"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Top"/>
+
+                    </ScrollViewer>
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+        <!-- ACTION BUTTONS -->
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,10,0">
+
+            <!-- BACK BUTTON -->
+
+            <Button x:Name="BackButton"
+                    Content="Back"
+                    Style="{StaticResource ActionButton}"
+                    Background="White"
+                    BorderBrush="#333333"
+                    Foreground="#08065E"
+                    Margin="0,0,12,0"
+                    Click="Back_Click"/>
+
+            <!-- RESOLVE BUTTON -->
+
+            <Button x:Name="ResolveButton"
+                    Content="Resolve"
+                    Style="{StaticResource ActionButton}"
+                    Background="#5DCE80"
+                    BorderBrush="#5DCE80"
+                    Foreground="#176D35"
+                    Click="Resolve_Click"/>
+
+        </StackPanel>
+
+    </Grid>
+
+</UserControl>

@@ -32,7 +32,22 @@
     <Compile Update="Views\MainWindow.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\Report\OrderIssueView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Report\OrderStatusDistributionView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\Report\ReportView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Report\ResolvedOrderIssueView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Report\ResolveOrderIssueView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Report\TeamPerformanceView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Views\StatusMonitoring\PhotoPreviewWindow.xaml.cs">

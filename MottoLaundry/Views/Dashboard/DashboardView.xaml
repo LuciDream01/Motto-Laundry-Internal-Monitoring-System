@@ -9,13 +9,12 @@
 
     <UserControl.Resources>
 
-        <!-- =============================================== -->
         <!-- GENERAL CARD STYLE -->
-        <!-- =============================================== -->
 
         <Style x:Key="CardStyle" TargetType="Border">
             <Setter Property="Background" Value="White"/>
             <Setter Property="CornerRadius" Value="14"/>
+
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect Color="#777777"
@@ -27,17 +26,18 @@
         </Style>
 
         <!-- OUTLINED BOTTOM PANELS -->
+
         <Style x:Key="OutlinedPanelStyle"
                TargetType="Border"
                BasedOn="{StaticResource CardStyle}">
+
             <Setter Property="BorderBrush" Value="#303030"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="16"/>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- STATUS CARD STYLES -->
-        <!-- =============================================== -->
 
         <Style x:Key="StatusNumberStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="25"/>
@@ -70,40 +70,49 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
-        <!-- =============================================== -->
         <!-- ADD ORDER BUTTON -->
-        <!-- =============================================== -->
 
         <Style x:Key="AddOrderButtonStyle" TargetType="Button">
+
             <Setter Property="Background" Value="#08065E"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
+
                         <Border Background="{TemplateBinding Background}"
                                 CornerRadius="9"
                                 Padding="10,8">
+
                             <Border.Effect>
                                 <DropShadowEffect Color="#444444"
                                                   BlurRadius="5"
                                                   ShadowDepth="4"
                                                   Opacity="0.55"/>
                             </Border.Effect>
+
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
+
                         </Border>
+
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
         </Style>
 
-        <!-- CALENDAR CARD WITH STRONG SHADOW -->
+        <!-- CALENDAR CARD -->
+
         <Style x:Key="CalendarCardStyle" TargetType="Border">
+
             <Setter Property="Background" Value="White"/>
             <Setter Property="CornerRadius" Value="9"/>
             <Setter Property="Padding" Value="8"/>
+
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect Color="#444444"
@@ -112,14 +121,14 @@
                                       Opacity="0.55"/>
                 </Setter.Value>
             </Setter>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- DATAGRID HEADER -->
-        <!-- =============================================== -->
 
         <Style x:Key="TableHeaderStyle"
                TargetType="DataGridColumnHeader">
+
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="FontSize" Value="12"/>
@@ -132,21 +141,25 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridColumnHeader">
+
                         <Border Background="White"
                                 Padding="{TemplateBinding Padding}">
+
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
+
                         </Border>
+
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- DATAGRID TEXT -->
-        <!-- =============================================== -->
 
         <Style x:Key="CenteredTextStyle" TargetType="TextBlock">
+
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="FontWeight" Value="Normal"/>
@@ -154,13 +167,15 @@
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="3,0"/>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- DATAGRID ROWS -->
-        <!-- =============================================== -->
+        <!-- NO HOVER EFFECT -->
 
         <Style x:Key="TableRowStyle" TargetType="DataGridRow">
+
             <Setter Property="Height" Value="44"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -186,23 +201,23 @@
                             </Border.Effect>
 
                             <DataGridCellsPresenter/>
+
                         </Border>
 
                         <ControlTemplate.Triggers>
 
+                            <!-- HIGHLIGHT ONLY WHEN SELECTED -->
+
                             <Trigger Property="IsSelected" Value="True">
+
                                 <Setter TargetName="RowOutline"
                                         Property="Background"
                                         Value="#F1F3FF"/>
+
                                 <Setter TargetName="RowOutline"
                                         Property="BorderBrush"
                                         Value="#08065E"/>
-                            </Trigger>
 
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowOutline"
-                                        Property="BorderBrush"
-                                        Value="#008CFF"/>
                             </Trigger>
 
                         </ControlTemplate.Triggers>
@@ -210,13 +225,13 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- DATAGRID CELLS -->
-        <!-- =============================================== -->
 
         <Style x:Key="TableCellStyle" TargetType="DataGridCell">
+
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -224,19 +239,22 @@
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
 
             <Style.Triggers>
+
                 <Trigger Property="IsSelected" Value="True">
+
                     <Setter Property="Background" Value="Transparent"/>
                     <Setter Property="Foreground" Value="#08065E"/>
+
                 </Trigger>
+
             </Style.Triggers>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- SERVICE STATUS BADGE -->
-        <!-- SAME COLOR FOR ALL FIVE STATUSES -->
-        <!-- =============================================== -->
 
         <Style x:Key="ServiceStatusBadgeStyle" TargetType="Border">
+
             <Setter Property="Background" Value="#DCE8FF"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="8,3"/>
@@ -244,20 +262,22 @@
             <Setter Property="Height" Value="24"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+
         </Style>
 
         <Style x:Key="ServiceStatusTextStyle" TargetType="TextBlock">
+
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="Foreground" Value="#08065E"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+
         </Style>
 
-        <!-- =============================================== -->
         <!-- SCHEDULE STATUS BADGE -->
-        <!-- =============================================== -->
 
         <Style x:Key="ScheduleBadgeStyle" TargetType="Border">
+
             <Setter Property="Background" Value="#D5F5DF"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="8,3"/>
@@ -267,25 +287,109 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
 
             <Style.Triggers>
+
                 <DataTrigger Binding="{Binding ScheduleStatus}"
                              Value="Delayed">
+
                     <Setter Property="Background" Value="#FFD9DC"/>
+
                 </DataTrigger>
+
             </Style.Triggers>
+
         </Style>
 
         <Style x:Key="ScheduleTextStyle" TargetType="TextBlock">
+
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="Foreground" Value="#239D57"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
 
             <Style.Triggers>
+
                 <DataTrigger Binding="{Binding ScheduleStatus}"
                              Value="Delayed">
+
                     <Setter Property="Foreground" Value="#C52936"/>
+
                 </DataTrigger>
+
             </Style.Triggers>
+
+        </Style>
+
+        <!-- ORDER ISSUES HEADER CONTAINER -->
+
+        <Style x:Key="OrderIssuesHeaderContainerStyle"
+               TargetType="Border">
+
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Margin" Value="4,0,4,8"/>
+
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#555555"
+                                      BlurRadius="4"
+                                      ShadowDepth="3"
+                                      Opacity="0.35"/>
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <!-- ORDER ISSUES HEADER TEXT -->
+
+        <Style x:Key="OrderIssuesHeaderTextStyle"
+               TargetType="TextBlock">
+
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+
+        </Style>
+
+        <!-- ORDER ISSUES TRACKING NUMBER -->
+
+        <Style x:Key="OrderIssuesTrackingTextStyle"
+               TargetType="TextBlock"
+               BasedOn="{StaticResource CenteredTextStyle}">
+
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+
+        </Style>
+
+        <!-- ORDER ISSUES NOTE TEXT -->
+
+        <Style x:Key="OrderIssuesNoteTextStyle"
+               TargetType="TextBlock">
+
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#08065E"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="5,0,8,0"/>
+
+        </Style>
+
+        <!-- ORDER ISSUES ROW STYLE -->
+
+        <Style x:Key="OrderIssuesRowStyle"
+               TargetType="DataGridRow"
+               BasedOn="{StaticResource TableRowStyle}">
+
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="4,3,4,4"/>
+
         </Style>
 
     </UserControl.Resources>
@@ -301,9 +405,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ================================================= -->
         <!-- TOP HEADER -->
-        <!-- ================================================= -->
 
         <Border Grid.Row="0"
                 Background="White"
@@ -318,6 +420,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- SEARCH -->
+
                 <Border Grid.Column="0"
                         Height="32"
                         Margin="0,0,30,0"
@@ -333,9 +436,11 @@
                              FontSize="13"
                              VerticalContentAlignment="Center"
                              TextChanged="txtSearch_TextChanged"/>
+
                 </Border>
 
                 <!-- ADMIN -->
+
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
@@ -351,6 +456,7 @@
                                    FontSize="20"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
+
                     </Border>
 
                     <TextBlock Text="ADMIN"
@@ -362,11 +468,10 @@
                 </StackPanel>
 
             </Grid>
+
         </Border>
 
-        <!-- ================================================= -->
         <!-- DASHBOARD CONTENT -->
-        <!-- ================================================= -->
 
         <Grid Grid.Row="1"
               Margin="18,20,15,18">
@@ -379,9 +484,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- ================================================= -->
             <!-- WELCOME HEADER -->
-            <!-- ================================================= -->
 
             <Grid Grid.Row="0">
 
@@ -408,9 +511,11 @@
                                    Foreground="#08065E"/>
 
                     </StackPanel>
+
                 </Border>
 
-                <!-- DATE AND ADD ORDER -->
+                <!-- DATE -->
+
                 <Grid Grid.Column="2">
 
                     <Grid.RowDefinitions>
@@ -443,21 +548,21 @@
                                            Foreground="#08065E"/>
 
                             </StackPanel>
+
                         </StackPanel>
+
                     </Border>
 
-                    
-
                 </Grid>
+
             </Grid>
 
-            <!-- ================================================= -->
             <!-- SIX CLICKABLE STATUS CARDS -->
-            <!-- ================================================= -->
 
             <UniformGrid Grid.Row="2" Columns="6">
 
                 <!-- INTAKE -->
+
                 <Border x:Name="cardIntake"
                         Tag="All"
                         Style="{StaticResource CardStyle}"
@@ -492,9 +597,11 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
-                <!-- NOT STARTED -->
+                <!-- QUEUED -->
+
                 <Border x:Name="cardNotStarted"
                         Tag="Queued"
                         Style="{StaticResource CardStyle}"
@@ -529,9 +636,11 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
                 <!-- IN PROGRESS -->
+
                 <Border x:Name="cardInProgress"
                         Tag="In Progress"
                         Style="{StaticResource CardStyle}"
@@ -566,9 +675,11 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
                 <!-- COMPLETED -->
+
                 <Border x:Name="cardCompleted"
                         Tag="Completed"
                         Style="{StaticResource CardStyle}"
@@ -603,9 +714,11 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
-                <!-- UNCLAIMED -->
+                <!-- IN STORAGE -->
+
                 <Border x:Name="cardUnclaimed"
                         Tag="In Storage"
                         Style="{StaticResource CardStyle}"
@@ -640,9 +753,11 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
                 <!-- DISPATCHED -->
+
                 <Border x:Name="cardDispatched"
                         Tag="Dispatched"
                         Style="{StaticResource CardStyle}"
@@ -677,13 +792,12 @@
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
+
                 </Border>
 
             </UniformGrid>
 
-            <!-- ================================================= -->
             <!-- BOTTOM SECTION -->
-            <!-- ================================================= -->
 
             <Grid Grid.Row="4">
 
@@ -693,135 +807,172 @@
                     <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- ================================================= -->
-                <!-- ORDER DATAGRID -->
-                <!-- ================================================= -->
+                <!-- LEFT SIDE: ORDER DATAGRID -->
 
                 <Border Grid.Column="0"
                         Style="{StaticResource OutlinedPanelStyle}"
-                        Padding="7">
+                        Padding="12">
 
                     <DataGrid x:Name="dgOrders"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              IsReadOnly="True"
                               Background="White"
                               BorderThickness="0"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserResizeColumns="False"
+                              IsReadOnly="True"
                               HeadersVisibility="Column"
                               GridLinesVisibility="None"
                               ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
                               CellStyle="{StaticResource TableCellStyle}"
                               RowStyle="{StaticResource TableRowStyle}"
-                              HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto"
                               RowHeaderWidth="0"
                               SelectionMode="Single"
-                              SelectionUnit="FullRow">
+                              SelectionUnit="FullRow"
+                              IsSynchronizedWithCurrentItem="False"
+                              SelectedIndex="-1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              ColumnWidth="*"
+                              MinColumnWidth="20">
 
                         <DataGrid.Columns>
 
-                            <!-- TRACKING NUMBER -->
                             <DataGridTextColumn Header="Tracking #"
                                                 Binding="{Binding TrackingNumber}"
                                                 ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="90"
-                                                Width="*"/>
+                                                Width="1*"/>
 
-                            <!-- CUSTOMER NAME -->
                             <DataGridTextColumn Header="Name"
                                                 Binding="{Binding CustomerName}"
                                                 ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="110"
-                                                Width="*"/>
+                                                Width="1.4*"/>
 
-                            <!-- SERVICE CODE -->
                             <DataGridTextColumn Header="Service Code"
                                                 Binding="{Binding ServiceCode}"
                                                 ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="85"
-                                                Width="*"/>
+                                                Width="1*"/>
 
-                            <!-- SERVICE STATUS -->
-                            <DataGridTemplateColumn Header="Service Status"
-                                                    MinWidth="105"
-                                                    Width="*">
-
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-
-                                        <Border Style="{StaticResource ServiceStatusBadgeStyle}">
-
-                                            <TextBlock Text="{Binding ServiceStatus}"
-                                                       Style="{StaticResource ServiceStatusTextStyle}"/>
-
-                                        </Border>
-
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-
-                            </DataGridTemplateColumn>
-
-                            <!-- PROGRESS STAGE -->
-                            <DataGridTextColumn Header="Progress Stage"
-                                                Binding="{Binding ProgressStage}"
+                            <DataGridTextColumn Header="Load"
+                                                Binding="{Binding Load}"
                                                 ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="95"
-                                                Width="*"/>
+                                                Width="0.7*"/>
 
-                            <!-- TURNAROUND TIME -->
-                            <DataGridTextColumn Header="Turnaround Time"
-                                                Binding="{Binding TurnaroundTime, StringFormat={}{0} Hours}"
+                            <DataGridTextColumn Header="Quantity In"
+                                                Binding="{Binding QuantityIn}"
                                                 ElementStyle="{StaticResource CenteredTextStyle}"
-                                                MinWidth="105"
-                                                Width="*"/>
-
-                            <!-- SCHEDULE STATUS -->
-                            <DataGridTemplateColumn Header="Schedule Status"
-                                                    MinWidth="110"
-                                                    Width="*">
-
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-
-                                        <Border Style="{StaticResource ScheduleBadgeStyle}">
-
-                                            <TextBlock Text="{Binding ScheduleStatus}"
-                                                       Style="{StaticResource ScheduleTextStyle}"/>
-
-                                        </Border>
-
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-
-                            </DataGridTemplateColumn>
+                                                Width="0.9*"/>
 
                         </DataGrid.Columns>
+
                     </DataGrid>
 
                 </Border>
 
-                <!-- ================================================= -->
-                <!-- ORDER STATUS DISTRIBUTION -->
-                <!-- ================================================= -->
+                <!-- RIGHT SIDE: ORDER ISSUES -->
 
                 <Border Grid.Column="2"
                         Style="{StaticResource OutlinedPanelStyle}"
-                        Padding="14">
+                        Padding="10">
 
                     <Grid>
 
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="35"/>
+                            <RowDefinition Height="30"/>
+                            <RowDefinition Height="48"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Order Status Distribution"
+                        <!-- ORDER ISSUES TITLE -->
+
+                        <TextBlock Grid.Row="0"
+                                   Text="Order Issues"
                                    FontSize="16"
                                    FontWeight="SemiBold"
-                                   Foreground="#08065E"/>
+                                   Foreground="#08065E"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,4"/>
 
-                        <ContentControl x:Name="OrderStatusChartContent"
-                                        Grid.Row="1"/>
+                        <!-- ORDER ISSUES COLUMN HEADER -->
+
+                        <Border Grid.Row="1"
+                                Style="{StaticResource OrderIssuesHeaderContainerStyle}">
+
+                            <Grid>
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Tracking #"
+                                           Style="{StaticResource OrderIssuesHeaderTextStyle}"/>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="Note"
+                                           Style="{StaticResource OrderIssuesHeaderTextStyle}"
+                                           TextAlignment="Left"
+                                           Margin="5,0,0,0"/>
+
+                            </Grid>
+
+                        </Border>
+
+                        <!-- ORDER ISSUES DATAGRID -->
+
+                        <DataGrid x:Name="dgOrderIssues"
+                                  Grid.Row="2"
+                                  Background="White"
+                                  BorderThickness="0"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  CanUserResizeColumns="False"
+                                  CanUserReorderColumns="False"
+                                  CanUserSortColumns="False"
+                                  IsReadOnly="True"
+                                  HeadersVisibility="None"
+                                  GridLinesVisibility="None"
+                                  RowHeaderWidth="0"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  IsSynchronizedWithCurrentItem="False"
+                                  SelectedIndex="-1"
+                                  CellStyle="{StaticResource TableCellStyle}"
+                                  RowStyle="{StaticResource OrderIssuesRowStyle}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto"
+                                  ColumnWidth="*"
+                                  MinColumnWidth="20">
+
+                            <DataGrid.Columns>
+
+                                <DataGridTextColumn Header="Tracking #"
+                                                    Binding="{Binding TrackingNumber}"
+                                                    ElementStyle="{StaticResource OrderIssuesTrackingTextStyle}"
+                                                    Width="1*"/>
+
+                                <DataGridTemplateColumn Header="Note"
+                                                        Width="2*">
+
+                                    <DataGridTemplateColumn.CellTemplate>
+
+                                        <DataTemplate>
+
+                                            <TextBlock Text="{Binding Notes}"
+                                                       ToolTip="{Binding Notes}"
+                                                       Style="{StaticResource OrderIssuesNoteTextStyle}"/>
+
+                                        </DataTemplate>
+
+                                    </DataGridTemplateColumn.CellTemplate>
+
+                                </DataGridTemplateColumn>
+
+                            </DataGrid.Columns>
+
+                        </DataGrid>
 
                     </Grid>
 

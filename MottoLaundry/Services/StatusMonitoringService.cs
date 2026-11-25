@@ -426,6 +426,13 @@ namespace MottoLaundry.Services
                     "Notes cannot exceed 500 characters.");
             }
 
+            // NEW: Normalize empty or whitespace-only notes.
+
+            string normalizedNotes =
+                string.IsNullOrWhiteSpace(notes)
+                    ? ""
+                    : notes;
+
             // ==========================================
             // STEP 6: CALCULATE SERVICE STATUS
             // ==========================================
@@ -437,12 +444,15 @@ namespace MottoLaundry.Services
             // STEP 7: SAVE CHANGES TO SQL SERVER
             // ==========================================
 
+            // The repository automatically updates
+            // IssueStatus together with Remarks.
+
             await _repository.UpdateOrderStatusAsync(
                 order.TrackingNumber,
                 statuses,
                 employeeIds,
                 serviceStatus,
-                notes ?? "",
+                normalizedNotes,
                 quantityOut,
                 bagQuantity,
                 storageId);
@@ -472,7 +482,7 @@ namespace MottoLaundry.Services
             // Update order status and notes.
 
             order.ServiceStatus = serviceStatus;
-            order.Notes = notes ?? "";
+            order.Notes = normalizedNotes;
 
             // Update storage details.
 
@@ -488,6 +498,53 @@ namespace MottoLaundry.Services
             // ==========================================
 
             Refresh(order);
+
+            // ==========================================
+            // STEP 10: SYNCHRONIZE ISSUE STATUS
+            // ==========================================
+
+            await RefreshIssueStatusAsync(order);
+        }
+
+        // =====================================================
+        // SECTION 8.1: REFRESH ISSUE STATUS
+        // NEW FUNCTIONALITY
+        // =====================================================
+
+        public async Task RefreshIssueStatusAsync(
+            OrderModel order)
+        {
+            if (order == null)
+            {
+                throw new ArgumentNullException(
+                    nameof(order));
+            }
+
+            List<OrderModel> orders =
+                await _repository.GetOrdersAsync();
+
+            OrderModel? savedOrder =
+                orders.FirstOrDefault(
+                    item => string.Equals(
+                        item.TrackingNumber,
+                        order.TrackingNumber,
+                        StringComparison.OrdinalIgnoreCase));
+
+            if (savedOrder == null)
+            {
+                throw new InvalidOperationException(
+                    "The order could not be retrieved " +
+                    "while refreshing its issue status.");
+            }
+
+            // Synchronize the model with SQL Server.
+            //
+            // NULL     = No reported issue
+            // Issue    = Unresolved order issue
+            // Resolved = Previously resolved issue
+
+            order.IssueStatus = savedOrder.IssueStatus;
+            order.Notes = savedOrder.Notes;
         }
 
         // =====================================================
@@ -760,7 +817,6 @@ namespace MottoLaundry.Services
 
         // =====================================================
         // SECTION 12: RETRIEVE ORDER PHOTOS
-        // NEW FUNCTIONALITY
         // =====================================================
 
         public async Task<List<OrderPhotoModel>>

@@ -223,8 +223,7 @@ namespace MottoLaundry.Repository
             {
                 locations.Add(new StorageModel
                 {
-                    StorageID =
-                        reader.GetInt32(0),
+                    StorageID = reader.GetInt32(0),
 
                     StorageCode =
                         reader.GetString(1).Trim(),
@@ -263,7 +262,9 @@ namespace MottoLaundry.Repository
                     o.StorageID,
                     st.StorageCode,
                     o.BagQuantity,
-                    s.ServiceName
+                    s.ServiceName,
+                    o.IssueStatus
+
                 FROM Orders o
 
                 INNER JOIN Customer c
@@ -357,7 +358,13 @@ namespace MottoLaundry.Repository
                         ServiceName =
                             reader.IsDBNull(16)
                                 ? ""
-                                : reader.GetString(16)
+                                : reader.GetString(16),
+
+                        // NEW: Retrieve issue status
+                        IssueStatus =
+                            reader.IsDBNull(17)
+                                ? null
+                                : reader.GetString(17)
                     });
                 }
             }
@@ -372,6 +379,7 @@ namespace MottoLaundry.Repository
                     ps.StageName,
                     op.StageStatus,
                     e.EmployeeName
+
                 FROM OrderProgress op
 
                 INNER JOIN Orders o
@@ -539,6 +547,11 @@ namespace MottoLaundry.Repository
                 // STEP 3: INSERT ORDER
                 // ==================================
 
+                // NEW:
+                // Initialize IssueStatus based on Remarks.
+                // No note = NULL
+                // With note = Issue
+
                 const string orderSql = @"
                     INSERT INTO Orders
                     (
@@ -554,7 +567,8 @@ namespace MottoLaundry.Repository
                         IntakeDate,
                         DispatchedDate,
                         ServiceStatus,
-                        Remarks
+                        Remarks,
+                        IssueStatus
                     )
                     OUTPUT INSERTED.OrderID
                     VALUES
@@ -571,7 +585,13 @@ namespace MottoLaundry.Repository
                         @IntakeDate,
                         NULL,
                         @ServiceStatus,
-                        @Remarks
+                        @Remarks,
+
+                        CASE
+                            WHEN @Remarks IS NULL
+                                THEN NULL
+                            ELSE 'Issue'
+                        END
                     );";
 
                 int orderId;
@@ -656,7 +676,9 @@ namespace MottoLaundry.Repository
                         NULL,
                         NULL,
                         NULL
+
                     FROM ProgressStage
+
                     WHERE StageName IN
                     (
                         'Washing',
@@ -909,13 +931,43 @@ namespace MottoLaundry.Repository
                 // STEP 4: UPDATE ORDER AND STORAGE
                 // ==================================
 
+                // NEW: AUTOMATIC ISSUE FLAGGING
+                //
+                // 1. No note = NULL
+                // 2. New note = Issue
+                // 3. Modified note = Issue
+                // 4. Unchanged note = Preserve IssueStatus
+                // 5. Unchanged resolved note = Resolved
+
                 const string updateOrderSql = @"
                     UPDATE Orders
-                    SET ServiceStatus = @ServiceStatus,
+                    SET
+                        ServiceStatus = @ServiceStatus,
+
+                        IssueStatus = CASE
+
+                            WHEN @Remarks IS NULL
+                                THEN NULL
+
+                            WHEN IssueStatus IS NULL
+                                THEN 'Issue'
+
+                            WHEN Remarks IS NULL
+                                THEN 'Issue'
+
+                            WHEN Remarks COLLATE Latin1_General_100_BIN2
+                                <> @Remarks COLLATE Latin1_General_100_BIN2
+                                THEN 'Issue'
+
+                            ELSE IssueStatus
+
+                        END,
+
                         Remarks = @Remarks,
                         QuantityOut = @QuantityOut,
                         BagQuantity = @BagQuantity,
                         StorageID = @StorageID
+
                     WHERE OrderID = @OrderID
                       AND DispatchedDate IS NULL;";
 
@@ -1094,20 +1146,25 @@ namespace MottoLaundry.Repository
                 UPDATE Orders
                 SET ServiceStatus = 'Dispatched',
                     DispatchedDate = GETDATE()
+
                 WHERE TrackingNumber = @TrackingNumber
                   AND DispatchedDate IS NULL
                   AND ServiceStatus = 'In Storage'
                   AND QuantityOut IS NOT NULL
                   AND BagQuantity > 0
                   AND StorageID IS NOT NULL
+
                   AND
                   (
                       SELECT COUNT(DISTINCT ps.StageName)
                       FROM OrderProgress op
+
                       INNER JOIN ProgressStage ps
                           ON op.StageID = ps.StageID
+
                       WHERE op.OrderID = Orders.OrderID
                         AND op.StageStatus = 'Completed'
+
                         AND ps.StageName IN
                         (
                             'Washing',
@@ -1160,7 +1217,9 @@ namespace MottoLaundry.Repository
                     OrderID,
                     @PhotoPath,
                     GETDATE()
+
                 FROM Orders
+
                 WHERE TrackingNumber = @TrackingNumber
                   AND DispatchedDate IS NULL;";
 
@@ -1194,7 +1253,6 @@ namespace MottoLaundry.Repository
 
         // ==========================================
         // SECTION 8.1: RETRIEVE ORDER PHOTOS
-        // NEW FUNCTIONALITY
         // ==========================================
 
         public async Task<List<OrderPhotoModel>>
@@ -1221,6 +1279,7 @@ namespace MottoLaundry.Repository
                     p.OrderID,
                     p.PhotoPath,
                     p.UploadedAt
+
                 FROM dbo.OrderPhoto p
 
                 INNER JOIN dbo.Orders o
@@ -1300,7 +1359,9 @@ namespace MottoLaundry.Repository
                         CustomerID,
                         QuantityIn,
                         DispatchedDate
+
                     FROM Orders WITH (UPDLOCK, HOLDLOCK)
+
                     WHERE TrackingNumber = @TrackingNumber;";
 
                 int orderId;
@@ -1349,6 +1410,7 @@ namespace MottoLaundry.Repository
                     const string progressCheckSql = @"
                         SELECT COUNT(1)
                         FROM OrderProgress
+
                         WHERE OrderID = @OrderID
                           AND
                           (
@@ -1531,6 +1593,7 @@ namespace MottoLaundry.Repository
                         LoadQuantity = @LoadQuantity,
                         QuantityIn = @QuantityIn,
                         TurnaroundTime = @TurnaroundTime
+
                     WHERE OrderID = @OrderID
                       AND DispatchedDate IS NULL;";
 
@@ -1678,6 +1741,159 @@ namespace MottoLaundry.Repository
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+        // ==========================================
+        // SECTION 11: ORDER ISSUE RESOLUTION
+        // ==========================================
+
+        public async Task<bool> ResolveOrderIssueAsync(
+            string trackingNumber)
+        {
+            if (string.IsNullOrWhiteSpace(trackingNumber))
+            {
+                throw new ArgumentException(
+                    "Tracking number is required.",
+                    nameof(trackingNumber));
+            }
+
+            const string sql = @"
+                UPDATE Orders
+
+                SET IssueStatus = 'Resolved'
+
+                WHERE TrackingNumber = @TrackingNumber
+                  AND IssueStatus = 'Issue'
+                  AND Remarks IS NOT NULL
+                  AND LTRIM(RTRIM(Remarks)) <> '';";
+
+            using var connection =
+                DatabaseConnection.GetConnection();
+
+            using var command =
+                new SqlCommand(sql, connection);
+
+            command.Parameters.Add(
+                "@TrackingNumber",
+                SqlDbType.VarChar, 50
+            ).Value = trackingNumber.Trim();
+
+            await connection.OpenAsync();
+
+            int affected =
+                await command.ExecuteNonQueryAsync();
+
+            return affected == 1;
+        }
+        // ==========================================
+        // SECTION 12: TEAM PERFORMANCE
+        // ==========================================
+
+        public async Task<List<EmployeePerformanceModel>>
+            GetEmployeePerformanceAsync()
+        {
+            var employees =
+                new List<EmployeePerformanceModel>();
+
+            const string sql = @"
+                WITH DispatchedProgress AS
+                (
+                    SELECT
+                        OP.OrderID,
+                        OP.PerformedByEmployeeID,
+                        PS.StageName
+
+                    FROM OrderProgress AS OP
+
+                    INNER JOIN Orders AS O
+                        ON OP.OrderID = O.OrderID
+
+                    INNER JOIN ProgressStage AS PS
+                        ON OP.StageID = PS.StageID
+
+                    WHERE O.ServiceStatus = 'Dispatched'
+                      AND OP.StageStatus = 'Completed'
+                )
+
+                SELECT
+                    E.EmployeeID,
+                    E.EmployeeName,
+
+                    COUNT(DISTINCT CASE
+                        WHEN DP.StageName = 'Washing'
+                        THEN DP.OrderID
+                    END) AS Washing,
+
+                    COUNT(DISTINCT CASE
+                        WHEN DP.StageName = 'Drying'
+                        THEN DP.OrderID
+                    END) AS Drying,
+
+                    COUNT(DISTINCT CASE
+                        WHEN DP.StageName = 'Folding'
+                        THEN DP.OrderID
+                    END) AS Folding,
+
+                    COUNT(DISTINCT CASE
+                        WHEN DP.StageName = 'Packing'
+                        THEN DP.OrderID
+                    END) AS Packing,
+
+                    COUNT(DISTINCT DP.OrderID)
+                        AS TotalProcessedOrders
+
+                FROM Employee AS E
+
+                LEFT JOIN DispatchedProgress AS DP
+                    ON E.EmployeeID =
+                       DP.PerformedByEmployeeID
+
+                GROUP BY
+                    E.EmployeeID,
+                    E.EmployeeName
+
+                ORDER BY
+                    E.EmployeeName;";
+
+            using var connection =
+                DatabaseConnection.GetConnection();
+
+            using var command =
+                new SqlCommand(sql, connection);
+
+            await connection.OpenAsync();
+
+            using var reader =
+                await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                employees.Add(
+                    new EmployeePerformanceModel
+                    {
+                        EmployeeID =
+                            reader.GetInt32(0),
+
+                        EmployeeName =
+                            reader.GetString(1),
+
+                        Washing =
+                            reader.GetInt32(2),
+
+                        Drying =
+                            reader.GetInt32(3),
+
+                        Folding =
+                            reader.GetInt32(4),
+
+                        Packing =
+                            reader.GetInt32(5),
+
+                        TotalProcessedOrders =
+                            reader.GetInt32(6)
+                    });
+            }
+
+            return employees;
         }
     }
 }

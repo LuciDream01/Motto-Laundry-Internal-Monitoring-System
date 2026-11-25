@@ -75,9 +75,21 @@ namespace MottoLaundry.Repository
             string trackingNumber,
             string photoPath);
 
-        // NEW: Retrieve all uploaded photos of an order.
-
         Task<List<OrderPhotoModel>> GetOrderPhotosAsync(
             string trackingNumber);
+
+        // =====================================================
+        // REPORT - ORDER ISSUE RESOLUTION
+        // =====================================================
+
+        Task<bool> ResolveOrderIssueAsync(
+            string trackingNumber);
+
+        // =====================================================
+        // REPORT - TEAM PERFORMANCE
+        // =====================================================
+
+        Task<List<EmployeePerformanceModel>>
+            GetEmployeePerformanceAsync();
     }
 }
