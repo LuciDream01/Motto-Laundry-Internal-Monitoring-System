@@ -14,6 +14,7 @@ namespace MottoLaundry.Repository
         // SECTION 1: LOOKUP OPERATIONS
         // ==========================================
 
+        //  Check whether the inserted tracking number already exists within the database
         public async Task<bool> TrackingNumberExistsAsync(
             string trackingNumber)
         {
@@ -38,6 +39,7 @@ namespace MottoLaundry.Repository
                 await command.ExecuteScalarAsync()) > 0;
         }
 
+        //  Checks whether the Service code trying to enter exist within the business database
         public async Task<bool> ServiceCodeExistsAsync(
             string serviceCode)
         {
