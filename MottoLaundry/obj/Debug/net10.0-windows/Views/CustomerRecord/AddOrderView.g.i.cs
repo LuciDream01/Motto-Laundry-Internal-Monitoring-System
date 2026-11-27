@@ -141,7 +141,7 @@ namespace MottoLaundry.Views.CustomerRecord {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/MottoLaundry;component/views/customerrecord/addorderview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/MottoLaundry;V1.0.0.0;component/views/customerrecord/addorderview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\Views\CustomerRecord\AddOrderView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
