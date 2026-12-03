@@ -236,20 +236,23 @@
                         Style="{StaticResource CardStyle}"
                         Padding="20">
 
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Reports"
-                                   FontSize="22"
-                                   FontWeight="Bold"
-                                   Foreground="#030164"/>
+                        <Image Grid.Column="0" Source="/Resources/Icon/Section/reportsSectionIcon.jpg"
+                               Width="85" Height="70" Stretch="Uniform"
+                               VerticalAlignment="Center" Margin="0,0,20,0"/>
 
-                        <TextBlock Text="Monitor key performance metrics."
-                                   FontSize="15"
-                                   Foreground="#030164"
-                                   Margin="0,5,0,0"/>
-
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <TextBlock Text="Reports" FontSize="20" FontWeight="Bold"
+                                       Foreground="#030164" TextWrapping="Wrap"/>
+                            <TextBlock Text="Monitor key performance metrics." FontSize="16"
+                                       Foreground="#030164" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Grid>
 
                 </Border>
 

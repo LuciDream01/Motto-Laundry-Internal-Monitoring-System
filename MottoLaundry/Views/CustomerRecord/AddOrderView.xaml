@@ -192,26 +192,23 @@
 
                     </Border.Effect>
 
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Customer Records"
-                                   FontSize="23"
-                                   FontWeight="Bold"
-                                   Foreground="#08065E"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextWrapping="Wrap"/>
+                        <Image Grid.Column="0" Source="/Resources/Icon/Section/customerRecordISectionIcon.jpg"
+                               Width="85" Height="70" Stretch="Uniform"
+                               VerticalAlignment="Center" Margin="0,0,20,0"/>
 
-                        <TextBlock Text="View and manage customer records."
-                                   FontSize="21"
-                                   Foreground="#08065E"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   Margin="0,4,0,0"/>
-
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <TextBlock Text="Customer Records" FontSize="20" FontWeight="Bold"
+                                       Foreground="#08065E" TextWrapping="Wrap"/>
+                            <TextBlock Text="View and manage customer records." FontSize="16"
+                                       Foreground="#08065E" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Grid>
 
                 </Border>
 

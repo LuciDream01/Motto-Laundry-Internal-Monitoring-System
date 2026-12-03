@@ -16,7 +16,14 @@
     <None Remove="Resources\Icon\InProgressIcon.png" />
     <None Remove="Resources\Icon\IntakeIcon.png" />
     <None Remove="Resources\Icon\MottoLaundryIcon.png" />
+    <None Remove="Resources\Icon\NavIcon\customerRecordNavIcon.png" />
+    <None Remove="Resources\Icon\NavIcon\dashboardNavIcon.png" />
+    <None Remove="Resources\Icon\NavIcon\reportNavIcon.png" />
+    <None Remove="Resources\Icon\NavIcon\statusMonitoringNavIcon.png" />
     <None Remove="Resources\Icon\NotStartedIcon.png" />
+    <None Remove="Resources\Icon\Section\customerRecordISectionIcon.jpg" />
+    <None Remove="Resources\Icon\Section\reportsSectionIcon.jpg" />
+    <None Remove="Resources\Icon\Section\statusMonitoringSectionIcon.jpg" />
     <None Remove="Resources\Icon\UnclaimedIcon.png" />
     <None Remove="Resources\Image\MottoLaundryLogIn.jpg" />
   </ItemGroup>
@@ -52,7 +59,28 @@
     <Resource Include="Resources\Icon\MottoLaundryIcon.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
+    <Resource Include="Resources\Icon\NavIcon\customerRecordNavIcon.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\NavIcon\dashboardNavIcon.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\NavIcon\reportNavIcon.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\NavIcon\statusMonitoringNavIcon.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="Resources\Icon\NotStartedIcon.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Section\customerRecordISectionIcon.jpg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Section\reportsSectionIcon.jpg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Section\statusMonitoringSectionIcon.jpg">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Resources\Icon\UnclaimedIcon.png">

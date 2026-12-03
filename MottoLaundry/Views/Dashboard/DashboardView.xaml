@@ -430,6 +430,7 @@
                         CornerRadius="5">
 
                     <TextBox x:Name="txtSearch"
+                             Text="Search"
                              BorderThickness="0"
                              Background="Transparent"
                              Padding="10,5"
@@ -499,14 +500,14 @@
                         Padding="20">
 
                     <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
+                                HorizontalAlignment="Left">
 
                         <TextBlock Text="Ready when you are, Admin!"
-                                   FontSize="21"
+                                   FontSize="16"
                                    Foreground="#08065E"/>
 
                         <TextBlock Text="Here’s what’s happening at Motto."
-                                   FontSize="23"
+                                   FontSize="20"
                                    FontWeight="Bold"
                                    Foreground="#08065E"/>
 

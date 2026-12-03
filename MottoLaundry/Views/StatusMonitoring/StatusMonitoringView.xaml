@@ -627,20 +627,27 @@
                         Style="{StaticResource CardStyle}"
                         Padding="20">
 
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Status Monitoring"
-                                   FontSize="24"
-                                   FontWeight="Bold"
-                                   Foreground="#08065E"/>
+                        <Image Grid.Column="0"
+       Source="pack://application:,,,/Resources/Icon/Section/statusMonitoringSectionIcon.jpg"
+       Width="85"
+       Height="70"
+       Stretch="Uniform"
+       VerticalAlignment="Center"
+       Margin="0,0,20,0"/>
 
-                        <TextBlock Text="Track the status of all Laundry progress."
-                                   FontSize="16"
-                                   Foreground="#08065E"
-                                   Margin="0,4,0,0"/>
-
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                            <TextBlock Text="Status Monitoring" FontSize="20" FontWeight="Bold"
+                                       Foreground="#08065E" TextWrapping="Wrap"/>
+                            <TextBlock Text="Track the status of all laundry progress." FontSize="16"
+                                       Foreground="#08065E" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Grid>
 
                 </Border>
 
