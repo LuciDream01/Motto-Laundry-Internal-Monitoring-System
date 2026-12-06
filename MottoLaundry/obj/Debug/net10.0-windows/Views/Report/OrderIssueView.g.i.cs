@@ -60,7 +60,7 @@ namespace MottoLaundry.Views.Report {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/MottoLaundry;V1.0.0.0;component/views/report/orderissueview.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/MottoLaundry;component/views/report/orderissueview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\..\Views\Report\OrderIssueView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -32,6 +33,9 @@ namespace MottoLaundry.Models
         private int? _storageID;
         private string _storageCode = "";
 
+        // Dispatch timestamp
+        private DateTime? _dispatchedDate;
+
         // ==========================================
         // CUSTOMER RECORD - ADD ORDER
         // ==========================================
@@ -53,6 +57,20 @@ namespace MottoLaundry.Models
         public int TurnaroundTime { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        // ==========================================
+        // DASHBOARD - DISPATCH TIMESTAMP
+        // ==========================================
+
+        public DateTime? DispatchedDate
+        {
+            get => _dispatchedDate;
+            set
+            {
+                _dispatchedDate = value;
+                Notify();
+            }
+        }
 
         // ==========================================
         // STATUS MONITORING - STORAGE DETAILS
@@ -208,6 +226,9 @@ namespace MottoLaundry.Models
         private string _status = "Not Started";
         private string _employeeNameOrId = "";
 
+        // Stage completion timestamp
+        private DateTime? _completedAt;
+
         public string Status
         {
             get => _status;
@@ -225,6 +246,20 @@ namespace MottoLaundry.Models
             set
             {
                 _employeeNameOrId = value;
+                Notify();
+            }
+        }
+
+        // ==========================================
+        // DASHBOARD - STAGE COMPLETION TIMESTAMP
+        // ==========================================
+
+        public DateTime? CompletedAt
+        {
+            get => _completedAt;
+            set
+            {
+                _completedAt = value;
                 Notify();
             }
         }

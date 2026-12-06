@@ -56,6 +56,10 @@
             "Microsoft.Data.SqlClient": {
               "target": "Package",
               "version": "[7.1.2, )"
+            },
+            "PDFsharp-WPF": {
+              "target": "Package",
+              "version": "[6.2.4, )"
             }
           },
           "imports": [

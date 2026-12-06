@@ -1,8 +1,9 @@
-﻿using System;
+﻿
+using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Data;
 using MottoLaundry.Models;
 using MottoLaundry.ViewModel;
 
@@ -15,6 +16,10 @@ namespace MottoLaundry.Views.CustomerRecord
         // ==========================================
 
         private readonly CustomerRecordViewModel _viewModel;
+
+        private readonly CollectionViewSource _customerRecordsSource;
+
+        private readonly ICollectionView _customerRecordsView;
 
         private bool _isDeleting;
 
@@ -39,8 +44,27 @@ namespace MottoLaundry.Views.CustomerRecord
             txtCurrentDate.Text =
                 DateTime.Now.ToString("MMMM dd, yyyy");
 
+            // ======================================
+            // INITIALIZE CUSTOMER RECORD FILTERING
+            // ======================================
+
+            _customerRecordsSource =
+                new CollectionViewSource
+                {
+                    Source = _viewModel.Orders
+                };
+
+            _customerRecordsView =
+                _customerRecordsSource.View;
+
+            _customerRecordsView.Filter =
+                FilterCustomerRecords;
+
             dgCustomerRecords.ItemsSource =
-                _viewModel.Orders;
+                _customerRecordsView;
+
+            txtSearchCustomer.TextChanged +=
+                txtSearchCustomer_TextChanged;
 
             DeleteConfirmation.DeleteConfirmed +=
                 DeleteConfirmation_DeleteConfirmed;
@@ -50,6 +74,67 @@ namespace MottoLaundry.Views.CustomerRecord
                 DeleteOverlayHost.Visibility =
                     Visibility.Collapsed;
             };
+        }
+
+        // ==========================================
+        // SEARCH CUSTOMER RECORDS
+        // ==========================================
+
+        private void txtSearchCustomer_TextChanged(
+            object sender,
+            TextChangedEventArgs e)
+        {
+            _customerRecordsView.Refresh();
+
+            dgCustomerRecords.SelectedItem = null;
+        }
+
+        // ==========================================
+        // CUSTOMER RECORD FILTER
+        // ==========================================
+
+        private bool FilterCustomerRecords(object item)
+        {
+            if (item is not OrderModel order)
+                return false;
+
+            string searchText =
+                txtSearchCustomer.Text.Trim();
+
+            // Display all orders when search is empty.
+
+            if (string.IsNullOrWhiteSpace(searchText))
+                return true;
+
+            // Search by tracking number, customer name,
+            // or service code.
+
+            return MatchesSearch(
+                       order.TrackingNumber,
+                       searchText)
+
+                   || MatchesSearch(
+                       order.CustomerName,
+                       searchText)
+
+                   || MatchesSearch(
+                       order.ServiceCode,
+                       searchText);
+        }
+
+        // ==========================================
+        // CASE-INSENSITIVE SEARCH COMPARISON
+        // ==========================================
+
+        private static bool MatchesSearch(
+            string? value,
+            string searchText)
+        {
+            return !string.IsNullOrWhiteSpace(value) &&
+
+                   value.IndexOf(
+                       searchText,
+                       StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // ==========================================
@@ -66,58 +151,6 @@ namespace MottoLaundry.Views.CustomerRecord
         }
 
         // ==========================================
-        // RIGHT-CLICK ORDER SELECTION
-        // ==========================================
-
-        private void dgCustomerRecords_PreviewMouseRightButtonDown(
-            object sender,
-            MouseButtonEventArgs e)
-        {
-            DependencyObject? current =
-                e.OriginalSource as DependencyObject;
-
-            while (current != null && current is not DataGridRow)
-            {
-                current = VisualTreeHelper.GetParent(current);
-            }
-
-            if (current is DataGridRow row &&
-                row.Item is OrderModel)
-            {
-                dgCustomerRecords.SelectedItem = row.Item;
-
-                row.IsSelected = true;
-            }
-            else
-            {
-                dgCustomerRecords.SelectedItem = null;
-            }
-        }
-
-        // ==========================================
-        // ORDER CONTEXT MENU
-        // ==========================================
-
-        private void OrderContextMenu_Opened(
-            object sender,
-            RoutedEventArgs e)
-        {
-            if (sender is ContextMenu menu)
-            {
-                bool hasOrder =
-                    dgCustomerRecords.SelectedItem is OrderModel;
-
-                foreach (object item in menu.Items)
-                {
-                    if (item is MenuItem option)
-                    {
-                        option.IsEnabled = hasOrder;
-                    }
-                }
-            }
-        }
-
-        // ==========================================
         // UPDATE EXISTING ORDER
         // ==========================================
 
@@ -125,8 +158,17 @@ namespace MottoLaundry.Views.CustomerRecord
             object sender,
             RoutedEventArgs e)
         {
-            if (dgCustomerRecords.SelectedItem is OrderModel order)
+            if (sender is Button button &&
+                button.DataContext is OrderModel order)
             {
+                // Select the order associated
+                // with the clicked Update button.
+
+                dgCustomerRecords.SelectedItem = order;
+
+                // Navigate to the existing
+                // UpdateOrderView UserControl.
+
                 NavigateToUpdateOrderRequested?.Invoke(
                     this,
                     order);
@@ -142,10 +184,16 @@ namespace MottoLaundry.Views.CustomerRecord
             RoutedEventArgs e)
         {
             if (_isDeleting ||
-                dgCustomerRecords.SelectedItem is not OrderModel order)
+                sender is not Button button ||
+                button.DataContext is not OrderModel order)
             {
                 return;
             }
+
+            // Select the order associated
+            // with the clicked Delete button.
+
+            dgCustomerRecords.SelectedItem = order;
 
             // Display delete confirmation overlay.
 

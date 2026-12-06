@@ -1,383 +1,653 @@
-﻿using System;
-using System.Collections.Specialized;
+﻿
+using System;
 using System.ComponentModel;
-using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using MottoLaundry.Models;
+using MottoLaundry.Services;
 using MottoLaundry.ViewModel;
 
 namespace MottoLaundry.Views.Dashboard
 {
     public partial class DashboardView : UserControl
     {
-        private readonly CustomerRecordViewModel _viewModel;
+        // ==========================================
+        // VIEW MODELS
+        // ==========================================
 
-        private readonly ICollectionView _ordersView;
+        private readonly CustomerRecordViewModel
+            _customerRecordViewModel;
 
-        private readonly ICollectionView _orderIssuesView;
+        private readonly DashboardViewModel
+            _dashboardViewModel;
 
-        private string _selectedStatus = "All";
+        // ==========================================
+        // DASHBOARD DISPATCH
+        // ==========================================
 
-        public DashboardView(CustomerRecordViewModel viewModel)
+        private readonly StatusMonitoringService _dispatchService =
+            new StatusMonitoringService();
+
+        private bool _isDispatching;
+
+        public event EventHandler? NavigateToStatusMonitoringRequested;
+
+        // ==========================================
+        // CHART CONFIGURATION
+        // ==========================================
+
+        private const double ChartSize = 180;
+
+        private const double ChartCenter = 90;
+
+        private const double OuterRadius = 86;
+
+        private const double InnerRadius = 46;
+
+        // ==========================================
+        // CONSTRUCTOR
+        // ==========================================
+
+        public DashboardView(
+            CustomerRecordViewModel viewModel)
         {
             InitializeComponent();
 
-            _viewModel = viewModel ??
-                throw new ArgumentNullException(nameof(viewModel));
+            _customerRecordViewModel = viewModel ??
+                throw new ArgumentNullException(
+                    nameof(viewModel));
 
-            txtCurrentDate.Text =
-                DateTime.Now.ToString("MMMM dd, yyyy");
+            _dashboardViewModel =
+                new DashboardViewModel();
 
-            // =========================================
-            // MAIN ORDER DATAGRID
-            // =========================================
-
-            _ordersView =
-                new ListCollectionView(_viewModel.Orders);
-
-            _ordersView.Filter = FilterOrder;
-
-            dgOrders.ItemsSource = _ordersView;
-
-            // =========================================
-            // ORDER ISSUES DATAGRID
-            // =========================================
-
-            _orderIssuesView =
-                new ListCollectionView(_viewModel.Orders);
-
-            _orderIssuesView.Filter = FilterOrderIssues;
-
-            dgOrderIssues.ItemsSource = _orderIssuesView;
-
-            // =========================================
-            // REMOVE AUTOMATIC INITIAL SELECTION
-            // =========================================
-
-            ClearDataGridSelections();
+            DataContext = _dashboardViewModel;
 
             Loaded += DashboardView_Loaded;
 
-            // =========================================
-            // COLLECTION AND PROPERTY EVENTS
-            // =========================================
-
-            _viewModel.Orders.CollectionChanged +=
-                Orders_CollectionChanged;
-
-            foreach (OrderModel order in _viewModel.Orders)
-            {
-                order.PropertyChanged += Order_PropertyChanged;
-            }
-
-            UpdateDashboardCounts();
-
-            UpdateSelectedCardAppearance();
+            Unloaded += DashboardView_Unloaded;
         }
 
-        // =============================================
-        // DASHBOARD LOADED
-        // =============================================
+        // ==========================================
+        // STATUS MONITORING NAVIGATION
+        // ==========================================
 
-        private void DashboardView_Loaded(
+        private void ViewStatusMonitoring_Click(
             object sender,
             RoutedEventArgs e)
         {
-            ClearDataGridSelections();
+            if (_isDispatching)
+                return;
+
+            NavigateToStatusMonitoringRequested?.Invoke(
+                this,
+                EventArgs.Empty);
         }
 
-        // =============================================
+        // ==========================================
+        // DASHBOARD LOADED
+        // ==========================================
+
+        private async void DashboardView_Loaded(
+            object sender,
+            RoutedEventArgs e)
+        {
+            _dashboardViewModel.PropertyChanged -=
+                DashboardViewModel_PropertyChanged;
+
+            _dashboardViewModel.PropertyChanged +=
+                DashboardViewModel_PropertyChanged;
+
+            ClearDataGridSelections();
+
+            DrawOrderStatusDistribution();
+
+            await RefreshDashboardAsync();
+        }
+
+        // ==========================================
+        // DASHBOARD UNLOADED
+        // ==========================================
+
+        private void DashboardView_Unloaded(
+            object sender,
+            RoutedEventArgs e)
+        {
+            _dashboardViewModel.PropertyChanged -=
+                DashboardViewModel_PropertyChanged;
+        }
+
+        // ==========================================
+        // PROPERTY CHANGE NOTIFICATION
+        // ==========================================
+
+        private void DashboardViewModel_PropertyChanged(
+            object? sender,
+            PropertyChangedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(
+                    e.PropertyName) ||
+
+                e.PropertyName ==
+                    nameof(DashboardViewModel.Metrics))
+            {
+                DrawOrderStatusDistribution();
+            }
+        }
+
+        // ==========================================
+        // REFRESH DASHBOARD
+        // ==========================================
+
+        public async Task RefreshDashboardAsync()
+        {
+            if (_dashboardViewModel.IsLoading)
+                return;
+
+            txtLoadingStatus.Text =
+                "Loading dashboard data...";
+
+            try
+            {
+                await _dashboardViewModel
+                    .LoadDashboardAsync();
+
+                DrawOrderStatusDistribution();
+
+                ClearDataGridSelections();
+
+                txtLoadingStatus.Text = "";
+            }
+            catch (Exception ex)
+            {
+                txtLoadingStatus.Text =
+                    "Unable to load dashboard data.";
+
+                MessageBox.Show(
+                    "Unable to load dashboard data.\n\n" +
+                    ex.Message,
+                    "Dashboard Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        // ==========================================
+        // INDIVIDUAL ORDER DISPATCH
+        // ==========================================
+
+        private async void DispatchButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (_isDispatching ||
+                _dashboardViewModel.IsLoading)
+            {
+                return;
+            }
+
+            if (sender is not Button button ||
+                button.Tag is not OrderModel order)
+            {
+                return;
+            }
+
+            if (order.IsDispatched)
+                return;
+
+            if (!string.Equals(order.ServiceStatus, "In Storage",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(
+                    "Complete packing and assign storage before dispatching.",
+                    "Order Not Ready",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            var confirmation = MessageBox.Show(
+                $"Dispatch order {order.TrackingNumber}?",
+                "Confirm Dispatch",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirmation != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            _isDispatching = true;
+            dgReadyForPickup.IsEnabled = false;
+
+            try
+            {
+                await _dispatchService.DispatchAsync(order);
+
+                // Synchronize the existing shared order collection.
+                foreach (OrderModel sharedOrder in
+                    _customerRecordViewModel.Orders)
+                {
+                    if (!string.Equals(
+                        sharedOrder.TrackingNumber,
+                        order.TrackingNumber,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    sharedOrder.DispatchedDate = order.DispatchedDate;
+                    sharedOrder.ScheduleStatus = order.ScheduleStatus;
+                    sharedOrder.IsDispatched = order.IsDispatched;
+                    sharedOrder.ServiceStatus = order.ServiceStatus;
+                    sharedOrder.ProgressStage = order.ProgressStage;
+                    break;
+                }
+
+                _dashboardViewModel.ReadyForPickup.Remove(order);
+
+                await RefreshDashboardAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Dispatch Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                _isDispatching = false;
+                dgReadyForPickup.IsEnabled = true;
+            }
+        }
+
+        // ==========================================
         // CLEAR DATAGRID SELECTIONS
-        // =============================================
+        // ==========================================
 
         private void ClearDataGridSelections()
         {
-            dgOrders.UnselectAll();
-
-            dgOrders.SelectedIndex = -1;
-
             dgOrderIssues.UnselectAll();
 
             dgOrderIssues.SelectedIndex = -1;
+
+            dgTeamPerformance.UnselectAll();
+
+            dgTeamPerformance.SelectedIndex = -1;
+
+            dgReadyForPickup.UnselectAll();
+
+            dgReadyForPickup.SelectedIndex = -1;
         }
 
-        // =============================================
-        // FILTER MAIN ORDER DATAGRID
-        // =============================================
+        // ==========================================
+        // ORDER STATUS DISTRIBUTION CHART
+        // ==========================================
 
-        private bool FilterOrder(object item)
+        private void DrawOrderStatusDistribution()
         {
-            if (item is not OrderModel order)
-                return false;
+            DoughnutCanvas.Children.Clear();
 
-            bool matchesStatus =
-                _selectedStatus == "All" ||
-                string.Equals(
-                    order.ServiceStatus?.Trim(),
-                    _selectedStatus,
-                    StringComparison.OrdinalIgnoreCase);
+            DashboardModel metrics =
+                _dashboardViewModel.Metrics;
 
-            string search =
-                txtSearch?.Text?.Trim() ?? "";
+            // ======================================
+            // DRAW EMPTY CHART BACKGROUND
+            // ======================================
 
-            bool matchesSearch =
-                string.IsNullOrWhiteSpace(search) ||
-                (order.TrackingNumber ?? "").Contains(
-                    search,
-                    StringComparison.OrdinalIgnoreCase) ||
-                (order.CustomerName ?? "").Contains(
-                    search,
-                    StringComparison.OrdinalIgnoreCase);
+            DrawChartBackground();
 
-            return matchesStatus && matchesSearch;
-        }
+            // No records available.
 
-        // =============================================
-        // FILTER ORDER ISSUES DATAGRID
-        // =============================================
-
-        private bool FilterOrderIssues(object item)
-        {
-            if (item is not OrderModel order)
-                return false;
-
-            bool hasIssue = string.Equals(
-                order.IssueStatus?.Trim(),
-                "Issue",
-                StringComparison.OrdinalIgnoreCase);
-
-            bool hasNotes =
-                !string.IsNullOrWhiteSpace(order.Notes);
-
-            return hasIssue && hasNotes;
-        }
-
-        // =============================================
-        // STATUS CARD CLICK
-        // =============================================
-
-        private void StatusCard_Click(
-            object sender,
-            MouseButtonEventArgs e)
-        {
-            if (sender is not Border selectedCard)
+            if (metrics.TotalOrders <= 0)
                 return;
 
-            string status =
-                selectedCard.Tag?.ToString() ?? "All";
+            // ======================================
+            // CHART DATA
+            // ======================================
 
-            _selectedStatus =
-                _selectedStatus == status && status != "All"
-                    ? "All"
-                    : status;
-
-            _ordersView.Refresh();
-
-            UpdateSelectedCardAppearance();
-        }
-
-        // =============================================
-        // SEARCH
-        // =============================================
-
-        private void txtSearch_TextChanged(
-            object sender,
-            TextChangedEventArgs e)
-        {
-            _ordersView?.Refresh();
-        }
-
-        // =============================================
-        // SELECTED CARD APPEARANCE
-        // =============================================
-
-        private void UpdateSelectedCardAppearance()
-        {
-            Border[] cards =
+            int[] values =
             {
-                cardIntake,
-                cardNotStarted,
-                cardInProgress,
-                cardCompleted,
-                cardUnclaimed,
-                cardDispatched
+                metrics.OnScheduleCount,
+
+                metrics.DelayedCount,
+
+                metrics.WithIssuesCount
             };
 
-            foreach (Border card in cards)
+            Color[] colors =
             {
-                string status =
-                    card.Tag?.ToString() ?? "All";
+                Color.FromRgb(39, 182, 87),
 
-                bool isSelected =
-                    status == _selectedStatus;
+                Color.FromRgb(240, 32, 50),
 
-                card.BorderBrush = isSelected
-                    ? new SolidColorBrush(
-                        Color.FromRgb(8, 6, 94))
-                    : Brushes.Transparent;
+                Color.FromRgb(255, 136, 28)
+            };
 
-                card.BorderThickness = isSelected
-                    ? new Thickness(2)
-                    : new Thickness(0);
+            string[] labels =
+            {
+                "On Schedule",
+
+                "Delayed",
+
+                "With Issues"
+            };
+
+            // Start from the top of the circle.
+
+            double startAngle = -90;
+
+            // ======================================
+            // DRAW CHART SEGMENTS
+            // ======================================
+
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] <= 0)
+                    continue;
+
+                double percentage =
+                    (double)values[i] /
+                    metrics.TotalOrders;
+
+                double sweepAngle =
+                    percentage * 360;
+
+                DrawDoughnutSegment(
+                    startAngle,
+                    sweepAngle,
+                    colors[i],
+                    labels[i],
+                    values[i],
+                    percentage * 100);
+
+                startAngle += sweepAngle;
             }
         }
 
-        // =============================================
-        // ORDER COLLECTION CHANGES
-        // =============================================
+        // ==========================================
+        // EMPTY CHART BACKGROUND
+        // ==========================================
 
-        private void Orders_CollectionChanged(
-            object sender,
-            NotifyCollectionChangedEventArgs e)
+        private void DrawChartBackground()
         {
-            if (e.OldItems != null)
+            double thickness =
+                OuterRadius - InnerRadius;
+
+            double diameter =
+                OuterRadius + InnerRadius;
+
+            var background = new Ellipse
             {
-                foreach (OrderModel order in e.OldItems)
-                {
-                    order.PropertyChanged -=
-                        Order_PropertyChanged;
-                }
-            }
+                Width = diameter,
 
-            if (e.NewItems != null)
+                Height = diameter,
+
+                Stroke = new SolidColorBrush(
+                    Color.FromRgb(232, 232, 232)),
+
+                StrokeThickness = thickness,
+
+                Fill = Brushes.Transparent,
+
+                IsHitTestVisible = false
+            };
+
+            Canvas.SetLeft(
+                background,
+                (ChartSize - diameter) / 2);
+
+            Canvas.SetTop(
+                background,
+                (ChartSize - diameter) / 2);
+
+            // Ellipse stroke is drawn inside its
+            // arranged bounds. Use explicit geometry
+            // for the full doughnut background.
+
+            var backgroundGeometry =
+                new CombinedGeometry(
+                    GeometryCombineMode.Exclude,
+
+                    new EllipseGeometry(
+                        new Point(
+                            ChartCenter,
+                            ChartCenter),
+                        OuterRadius,
+                        OuterRadius),
+
+                    new EllipseGeometry(
+                        new Point(
+                            ChartCenter,
+                            ChartCenter),
+                        InnerRadius,
+                        InnerRadius));
+
+            var backgroundPath = new Path
             {
-                foreach (OrderModel order in e.NewItems)
-                {
-                    order.PropertyChanged -=
-                        Order_PropertyChanged;
+                Data = backgroundGeometry,
 
-                    order.PropertyChanged +=
-                        Order_PropertyChanged;
-                }
-            }
+                Fill = new SolidColorBrush(
+                    Color.FromRgb(232, 232, 232)),
 
-            if (e.Action ==
-                NotifyCollectionChangedAction.Reset)
-            {
-                foreach (OrderModel order in _viewModel.Orders)
-                {
-                    order.PropertyChanged -=
-                        Order_PropertyChanged;
+                IsHitTestVisible = false
+            };
 
-                    order.PropertyChanged +=
-                        Order_PropertyChanged;
-                }
-            }
-
-            UpdateDashboardCounts();
-
-            _ordersView.Refresh();
-
-            _orderIssuesView.Refresh();
+            DoughnutCanvas.Children.Add(
+                backgroundPath);
         }
 
-        // =============================================
-        // ORDER PROPERTY CHANGES
-        // =============================================
+        // ==========================================
+        // DRAW INDIVIDUAL DOUGHNUT SEGMENT
+        // ==========================================
 
-        private void Order_PropertyChanged(
-            object sender,
-            PropertyChangedEventArgs e)
+        private void DrawDoughnutSegment(
+            double startAngle,
+            double sweepAngle,
+            Color color,
+            string label,
+            int count,
+            double percentage)
         {
-            // Refresh everything when all properties change.
+            if (sweepAngle <= 0)
+                return;
 
-            if (string.IsNullOrEmpty(e.PropertyName))
+            // ======================================
+            // HANDLE FULL CIRCLE
+            // ======================================
+
+            if (sweepAngle >= 359.9999)
             {
-                UpdateDashboardCounts();
-
-                _ordersView.Refresh();
-
-                _orderIssuesView.Refresh();
+                DrawFullDoughnut(
+                    color,
+                    label,
+                    count,
+                    percentage);
 
                 return;
             }
 
-            // Refresh main DataGrid and status counts.
+            double endAngle =
+                startAngle + sweepAngle;
 
-            if (e.PropertyName ==
-                nameof(OrderModel.ServiceStatus))
+            // ======================================
+            // CALCULATE SEGMENT POINTS
+            // ======================================
+
+            Point outerStart =
+                GetCirclePoint(
+                    OuterRadius,
+                    startAngle);
+
+            Point outerEnd =
+                GetCirclePoint(
+                    OuterRadius,
+                    endAngle);
+
+            Point innerStart =
+                GetCirclePoint(
+                    InnerRadius,
+                    startAngle);
+
+            Point innerEnd =
+                GetCirclePoint(
+                    InnerRadius,
+                    endAngle);
+
+            bool isLargeArc =
+                sweepAngle > 180;
+
+            // ======================================
+            // CREATE SEGMENT GEOMETRY
+            // ======================================
+
+            var geometry =
+                new StreamGeometry();
+
+            using (StreamGeometryContext context =
+                geometry.Open())
             {
-                UpdateDashboardCounts();
+                context.BeginFigure(
+                    outerStart,
+                    true,
+                    true);
 
-                _ordersView.Refresh();
+                // Outer arc.
+
+                context.ArcTo(
+                    outerEnd,
+
+                    new Size(
+                        OuterRadius,
+                        OuterRadius),
+
+                    0,
+
+                    isLargeArc,
+
+                    SweepDirection.Clockwise,
+
+                    true,
+
+                    false);
+
+                // Connect to inner arc.
+
+                context.LineTo(
+                    innerEnd,
+                    true,
+                    false);
+
+                // Inner arc.
+
+                context.ArcTo(
+                    innerStart,
+
+                    new Size(
+                        InnerRadius,
+                        InnerRadius),
+
+                    0,
+
+                    isLargeArc,
+
+                    SweepDirection.Counterclockwise,
+
+                    true,
+
+                    false);
             }
 
-            // Refresh main DataGrid when customer name
-            // or tracking number changes.
+            geometry.Freeze();
 
-            else if (
-                e.PropertyName ==
-                    nameof(OrderModel.CustomerName) ||
-                e.PropertyName ==
-                    nameof(OrderModel.TrackingNumber))
+            // ======================================
+            // CREATE SEGMENT PATH
+            // ======================================
+
+            var segment = new Path
             {
-                _ordersView.Refresh();
-            }
+                Data = geometry,
 
-            // Refresh Order Issues when issue-related
-            // properties change.
+                Fill = new SolidColorBrush(color),
 
-            if (
-                e.PropertyName ==
-                    nameof(OrderModel.IssueStatus) ||
-                e.PropertyName ==
-                    nameof(OrderModel.Notes) ||
-                e.PropertyName ==
-                    nameof(OrderModel.TrackingNumber))
-            {
-                _orderIssuesView.Refresh();
-            }
+                ToolTip =
+                    $"{label}\n" +
+                    $"Orders: {count}\n" +
+                    $"Percentage: {percentage:0.#}%"
+            };
+
+            DoughnutCanvas.Children.Add(
+                segment);
         }
 
-        // =============================================
-        // DASHBOARD COUNTS
-        // =============================================
+        // ==========================================
+        // DRAW FULL DOUGHNUT
+        // ==========================================
 
-        private void UpdateDashboardCounts()
+        private void DrawFullDoughnut(
+            Color color,
+            string label,
+            int count,
+            double percentage)
         {
-            var orders = _viewModel.Orders;
+            var geometry =
+                new CombinedGeometry(
+                    GeometryCombineMode.Exclude,
 
-            txtIntakeCount.Text =
-                orders.Count.ToString();
+                    new EllipseGeometry(
+                        new Point(
+                            ChartCenter,
+                            ChartCenter),
+                        OuterRadius,
+                        OuterRadius),
 
-            txtNotStartedCount.Text = orders.Count(x =>
-                string.Equals(
-                    x.ServiceStatus?.Trim(),
-                    "Queued",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToString();
+                    new EllipseGeometry(
+                        new Point(
+                            ChartCenter,
+                            ChartCenter),
+                        InnerRadius,
+                        InnerRadius));
 
-            txtInProgressCount.Text = orders.Count(x =>
-                string.Equals(
-                    x.ServiceStatus?.Trim(),
-                    "In Progress",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToString();
+            var segment = new Path
+            {
+                Data = geometry,
 
-            txtCompletedCount.Text = orders.Count(x =>
-                string.Equals(
-                    x.ServiceStatus?.Trim(),
-                    "Completed",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToString();
+                Fill = new SolidColorBrush(color),
 
-            txtUnclaimedCount.Text = orders.Count(x =>
-                string.Equals(
-                    x.ServiceStatus?.Trim(),
-                    "In Storage",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToString();
+                ToolTip =
+                    $"{label}\n" +
+                    $"Orders: {count}\n" +
+                    $"Percentage: {percentage:0.#}%"
+            };
 
-            txtDispatchedCount.Text = orders.Count(x =>
-                string.Equals(
-                    x.ServiceStatus?.Trim(),
-                    "Dispatched",
-                    StringComparison.OrdinalIgnoreCase))
-                .ToString();
+            DoughnutCanvas.Children.Add(
+                segment);
+        }
+
+        // ==========================================
+        // CALCULATE CIRCLE POINT
+        // ==========================================
+
+        private static Point GetCirclePoint(
+            double radius,
+            double angle)
+        {
+            double radians =
+                angle * Math.PI / 180;
+
+            double x =
+                ChartCenter +
+                radius * Math.Cos(radians);
+
+            double y =
+                ChartCenter +
+                radius * Math.Sin(radians);
+
+            return new Point(x, y);
         }
     }
 }

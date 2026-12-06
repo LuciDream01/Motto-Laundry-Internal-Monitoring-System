@@ -7,6 +7,7 @@
              mc:Ignorable="d"
              d:DesignHeight="700"
              d:DesignWidth="900"
+             FontFamily="Segoe UI"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
              TextOptions.TextFormattingMode="Display"
@@ -116,6 +117,264 @@
 
         </Style>
 
+        <Style x:Key="ReportActionButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#030164"/>
+            <Setter Property="BorderBrush" Value="#7776A0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ORDER RECORD DATAGRID - MATCH TEAM PERFORMANCE -->
+        <!-- ========================================== -->
+        <!-- DATAGRID COLUMN HEADER STYLE               -->
+        <!-- ========================================== -->
+
+        <Style x:Key="OrderRecordHeaderStyle"
+               TargetType="DataGridColumnHeader">
+
+            <Setter Property="Background"
+                    Value="Transparent"/>
+
+            <Setter Property="Foreground"
+                    Value="#08065E"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="SemiBold"/>
+
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Center"/>
+
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center"/>
+
+            <Setter Property="BorderThickness"
+                    Value="0"/>
+
+            <Setter Property="Padding"
+                    Value="2,0"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+
+                        <Border Background="Transparent"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <!-- ========================================== -->
+        <!-- DATAGRID CELL STYLE                        -->
+        <!-- ========================================== -->
+
+        <Style x:Key="OrderRecordCellStyle"
+               TargetType="DataGridCell">
+
+            <Setter Property="Background"
+                    Value="Transparent"/>
+
+            <Setter Property="Foreground"
+                    Value="#08065E"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="Normal"/>
+
+            <Setter Property="BorderThickness"
+                    Value="0"/>
+
+            <Setter Property="FocusVisualStyle"
+                    Value="{x:Null}"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="DataGridCell">
+
+                        <Border Background="Transparent"
+                                Padding="2,0"
+                                SnapsToDevicePixels="True">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <!-- ========================================== -->
+        <!-- DATAGRID ROW STYLE                         -->
+        <!-- ========================================== -->
+
+        <Style x:Key="OrderRecordRowStyle"
+               TargetType="DataGridRow">
+
+            <Setter Property="Background"
+                    Value="White"/>
+
+            <Setter Property="Foreground"
+                    Value="#08065E"/>
+
+            <Setter Property="Height"
+                    Value="39"/>
+
+            <Setter Property="Margin"
+                    Value="5,3,5,4"/>
+
+            <Setter Property="BorderThickness"
+                    Value="0"/>
+
+            <Setter Property="FocusVisualStyle"
+                    Value="{x:Null}"/>
+
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="DataGridRow">
+
+                        <Grid>
+
+                            <!-- Separate shadow layer -->
+
+                            <Border Background="White"
+                                    CornerRadius="8"
+                                    IsHitTestVisible="False">
+
+                                <Border.Effect>
+
+                                    <DropShadowEffect
+                                        Color="#808080"
+                                        BlurRadius="4"
+                                        ShadowDepth="2"
+                                        Direction="270"
+                                        Opacity="0.25"/>
+
+                                </Border.Effect>
+
+                            </Border>
+
+                            <!-- Foreground content layer -->
+
+                            <Border Background="White"
+                                    BorderBrush="#444444"
+                                    BorderThickness="0.8"
+                                    CornerRadius="8"
+                                    SnapsToDevicePixels="True"
+                                    RenderOptions.ClearTypeHint="Enabled">
+
+                                <DataGridCellsPresenter/>
+
+                            </Border>
+
+                        </Grid>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <!-- ========================================== -->
+        <!-- CENTERED TEXT STYLE                        -->
+        <!-- ========================================== -->
+
+        <Style x:Key="OrderRecordTextStyle"
+               TargetType="TextBlock">
+
+            <Setter Property="Foreground"
+                    Value="#08065E"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="Normal"/>
+
+            <Setter Property="TextAlignment"
+                    Value="Center"/>
+
+            <Setter Property="VerticalAlignment"
+                    Value="Center"/>
+
+            <Setter Property="HorizontalAlignment"
+                    Value="Center"/>
+
+            <Setter Property="TextTrimming"
+                    Value="CharacterEllipsis"/>
+
+        </Style>
+
+        <!-- ========================================== -->
+        <!-- HEADER TEXT STYLE                          -->
+        <!-- ========================================== -->
+
+        <Style x:Key="OrderRecordHeaderTextStyle"
+               TargetType="TextBlock">
+
+            <Setter Property="Foreground"
+                    Value="#08065E"/>
+
+            <Setter Property="FontSize"
+                    Value="11"/>
+
+            <Setter Property="FontWeight"
+                    Value="SemiBold"/>
+
+            <Setter Property="TextAlignment"
+                    Value="Center"/>
+
+            <Setter Property="TextWrapping"
+                    Value="Wrap"/>
+
+            <Setter Property="VerticalAlignment"
+                    Value="Center"/>
+
+        </Style>
+
+
     </UserControl.Resources>
 
     <Grid x:Name="RightContentGrid"
@@ -123,60 +382,34 @@
 
         <Grid.RowDefinitions>
 
-            <RowDefinition Height="55"/>
+            <RowDefinition Height="60"/>
             <RowDefinition Height="*"/>
 
         </Grid.RowDefinitions>
 
-        <!-- ========================================== -->
-        <!-- TOP ADMIN HEADER -->
-        <!-- ========================================== -->
+        <!-- TOP HEADER -->
 
         <Border Grid.Row="0"
                 Background="White"
-                BorderBrush="#E5E5E5"
+                BorderBrush="#DDDDDD"
                 BorderThickness="0,0,0,1">
 
-            <Grid Margin="15,0">
+            <Grid Margin="18,0">
 
                 <Grid.ColumnDefinitions>
-
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="140"/>
-
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-
-                <!-- SEARCH BAR -->
-
-                <Border Grid.Column="0"
-                        Height="32"
-                        Margin="0,0,30,0"
-                        VerticalAlignment="Center"
-                        Background="White"
-                        BorderBrush="#888888"
-                        BorderThickness="1"
-                        CornerRadius="5">
-
-                    <TextBox x:Name="txtSearch"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="10,5"
-                             FontSize="13"
-                             VerticalContentAlignment="Center"/>
-
-                </Border>
-
-                <!-- ADMIN PROFILE -->
 
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
-                            HorizontalAlignment="Right"
                             VerticalAlignment="Center">
 
-                    <Border Width="30"
-                            Height="30"
-                            Background="#030164"
-                            CornerRadius="15">
+                    <Border Width="27"
+                            Height="27"
+                            Background="#08065E"
+                            CornerRadius="14"
+                            Margin="0,0,6,0">
 
                         <TextBlock Text="♙"
                                    Foreground="White"
@@ -187,10 +420,9 @@
                     </Border>
 
                     <TextBlock Text="ADMIN"
-                               Foreground="#030164"
-                               FontWeight="Bold"
+                               Foreground="#08065E"
                                FontSize="12"
-                               Margin="8,0,0,0"
+                               FontWeight="Bold"
                                VerticalAlignment="Center"/>
 
                 </StackPanel>
@@ -203,349 +435,450 @@
         <!-- MAIN REPORTS AREA -->
         <!-- ========================================== -->
 
-        <Grid Grid.Row="1"
-              Margin="18,20,18,15">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="18,20,18,15">
 
-            <Grid.RowDefinitions>
+                <Grid.RowDefinitions>
 
-                <RowDefinition Height="115"/>
-                <RowDefinition Height="100"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
+                    <RowDefinition Height="155"/>
+                    <RowDefinition Height="122"/>
+                    <RowDefinition Height="265"/>
+                    <RowDefinition Height="260"/>
+                    <RowDefinition Height="270"/>
 
-            </Grid.RowDefinitions>
+                </Grid.RowDefinitions>
 
-            <!-- ====================================== -->
-            <!-- REPORTS TITLE AND DATE -->
-            <!-- ====================================== -->
+                <!-- ====================================== -->
+                <!-- REPORTS TITLE AND DATE -->
+                <!-- ====================================== -->
 
-            <Grid Grid.Row="0"
+                <Grid Grid.Row="0"
                   Margin="0,0,0,15">
 
-                <Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions>
 
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="155"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="250"/>
 
-                </Grid.ColumnDefinitions>
+                    </Grid.ColumnDefinitions>
 
-                <!-- REPORTS TITLE CARD -->
+                    <!-- REPORTS TITLE CARD -->
 
-                <Border Grid.Column="0"
+                    <Border Grid.Column="0"
                         Style="{StaticResource CardStyle}"
                         Padding="20">
 
-                    <Grid VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <Image Grid.Column="0" Source="/Resources/Icon/Section/reportsSectionIcon.jpg"
+                            <Image Grid.Column="0" Source="/Resources/Icon/Section/reportsSectionIcon.jpg"
                                Width="85" Height="70" Stretch="Uniform"
                                VerticalAlignment="Center" Margin="0,0,20,0"/>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
-                            <TextBlock Text="Reports" FontSize="20" FontWeight="Bold"
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                <TextBlock Text="Reports" FontSize="20" FontWeight="Bold"
                                        Foreground="#030164" TextWrapping="Wrap"/>
-                            <TextBlock Text="Monitor key performance metrics." FontSize="16"
+                                <TextBlock Text="Monitor key performance metrics." FontSize="16"
                                        Foreground="#030164" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                        </StackPanel>
-                    </Grid>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Export Report PDF"
+                                Click="ExportReportPdf_Click"
+                                Style="{StaticResource ReportActionButton}"
+                                VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        </Grid>
 
-                </Border>
+                    </Border>
 
-                <!-- DATE CARD -->
+                    <!-- DATE CARD -->
 
-                <Border Grid.Column="2"
-                        Style="{StaticResource CardStyle}"
-                        Height="65"
+                    <StackPanel Grid.Column="2">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsResolving}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsLoadingEmployeePerformance}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Border Style="{StaticResource CardStyle}"
+                        Height="60"
+                        Padding="8"
                         VerticalAlignment="Top"
-                        CornerRadius="10">
+                        CornerRadius="9">
 
-                    <Grid>
+                            <Grid>
 
-                        <Grid.ColumnDefinitions>
+                                <Grid.ColumnDefinitions>
 
-                            <ColumnDefinition Width="35"/>
-                            <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="45"/>
+                                    <ColumnDefinition Width="*"/>
 
-                        </Grid.ColumnDefinitions>
+                                </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0"
-                                   Text="▣"
-                                   FontSize="24"
-                                   Foreground="#030164"
-                                   VerticalAlignment="Center"/>
+                                <Image Grid.Column="0" x:Name="imgCalendar"
+                               Source="/Resources/Icon/CalendarIcon.png"
+                               Width="35" Height="35" Stretch="Uniform"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-                        <StackPanel Grid.Column="1"
+                                <StackPanel Grid.Column="1"
                                     VerticalAlignment="Center">
 
-                            <TextBlock Text="Today"
+                                    <TextBlock Text="Reporting period"
                                        FontSize="11"
                                        Foreground="#030164"/>
 
-                            <TextBlock x:Name="txtCurrentDate"
+                                    <TextBlock x:Name="txtCurrentDate"
+                                       Text="{Binding ReportingDateDisplay}"
                                        FontSize="11"
                                        Foreground="#030164"
                                        FontWeight="SemiBold"
                                        TextWrapping="Wrap"/>
 
+                                </StackPanel>
+
+                            </Grid>
+
+                        </Border>
+                        <UniformGrid Columns="3" Margin="0,8,0,0">
+
+                            <Button Content="Daily" Tag="Daily" Click="ReportingPeriod_Click" Height="27" Padding="2,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ReportActionButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ReportingPeriod}" Value="Daily">
+                                                <Setter Property="Background" Value="#030164"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Weekly" Tag="Weekly" Click="ReportingPeriod_Click" Height="27" Padding="2,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ReportActionButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ReportingPeriod}" Value="Weekly">
+                                                <Setter Property="Background" Value="#030164"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Monthly" Tag="Monthly" Click="ReportingPeriod_Click" Height="27" Padding="2,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ReportActionButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ReportingPeriod}" Value="Monthly">
+                                                <Setter Property="Background" Value="#030164"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </UniformGrid>
+                        <DatePicker x:Name="ReportDatePicker"
+                            Margin="2,6,2,0" Height="28"
+                            SelectedDateFormat="Short"
+                            FontFamily="Segoe UI" FontSize="12"
+                            Foreground="#08065E"
+                            ToolTip="Choose a date in the day, week or month to report on. Click the calendar month/year heading to navigate to earlier periods."/>
+                    </StackPanel>
+
+                </Grid>
+
+                <!-- ====================================== -->
+                <!-- PERFORMANCE METRICS -->
+                <!-- ORIGINAL DESIGN - NO OUTLINE -->
+                <!-- ====================================== -->
+
+                <Grid Grid.Row="1"
+                  Margin="0,0,0,15">
+
+                    <Grid.ColumnDefinitions>
+
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+
+                    </Grid.ColumnDefinitions>
+
+                    <!-- AVERAGE TURNAROUND -->
+
+                    <Border Grid.Column="0"
+                        Style="{StaticResource CardStyle}" BorderBrush="#AAAAC0" BorderThickness="1" CornerRadius="12">
+
+                        <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+
+                            <TextBlock Text="Average Turnaround Time"
+                                   Style="{StaticResource MetricTitleStyle}"/>
+
+                            <TextBlock x:Name="txtAverageTurnaround"
+                                   Text="{Binding AverageTurnaroundDisplay}"
+                                   Style="{StaticResource MetricValueStyle}"/>
+                            <TextBlock Text="{Binding AverageComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
+
                         </StackPanel>
+
+                    </Border>
+
+                    <!-- ON-TIME ORDERS -->
+
+                    <Border Grid.Column="2"
+                        Style="{StaticResource CardStyle}" BorderBrush="#AAAAC0" BorderThickness="1" CornerRadius="12">
+
+                        <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+
+                            <TextBlock Text="On Schedule Orders"
+                                   Style="{StaticResource MetricTitleStyle}"/>
+
+                            <TextBlock x:Name="txtOnTimeOrders"
+                                   Text="{Binding OnScheduleDisplay}"
+                                   Style="{StaticResource MetricValueStyle}"/>
+                            <TextBlock Text="{Binding OnScheduleComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- DELAYED ORDERS -->
+
+                    <Border Grid.Column="4"
+                        Style="{StaticResource CardStyle}" BorderBrush="#AAAAC0" BorderThickness="1" CornerRadius="12">
+
+                        <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+
+                            <TextBlock Text="Delayed Orders"
+                                   Style="{StaticResource MetricTitleStyle}"/>
+
+                            <TextBlock x:Name="txtDelayedOrders"
+                                   Text="{Binding DelayedDisplay}"
+                                   Style="{StaticResource MetricValueStyle}"/>
+                            <TextBlock Text="{Binding DelayedComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- ORDERS WITH ISSUE -->
+
+                    <Border Grid.Column="6"
+                        Style="{StaticResource CardStyle}" BorderBrush="#AAAAC0" BorderThickness="1" CornerRadius="12">
+
+                        <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+
+                            <TextBlock Text="Orders with Issue"
+                                   Style="{StaticResource MetricTitleStyle}"/>
+
+                            <TextBlock x:Name="txtOrdersWithIssue"
+                                   Text="{Binding IssuesDisplay}"
+                                   Style="{StaticResource MetricValueStyle}"/>
+                            <TextBlock Text="{Binding IssuesComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </Grid>
+
+                <!-- ====================================== -->
+                <!-- CHARTS ROW 1 -->
+                <!-- ====================================== -->
+
+                <Grid Grid.Row="2"
+                  Margin="0,0,0,15">
+
+                    <Grid.ColumnDefinitions>
+
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+
+                    </Grid.ColumnDefinitions>
+
+                    <!-- TURNAROUND TIME OVERVIEW -->
+
+                    <Grid Grid.Column="0">
+
+                        <!-- INDEPENDENT SHADOW -->
+
+                        <Border Style="{StaticResource LargeCardShadowStyle}"/>
+
+                        <!-- CONTENT WITH OUTLINE -->
+
+                        <Border Style="{StaticResource LargeCardContentStyle}">
+
+                            <Grid>
+
+                                <Grid.RowDefinitions>
+
+                                    <RowDefinition Height="30"/>
+                                    <RowDefinition Height="*"/>
+
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Turnaround Time Overview"
+                                       Style="{StaticResource ChartTitleStyle}"/>
+
+                                <Grid Grid.Row="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border BorderBrush="#AAAAC0" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,10,0">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Average Turnaround Time" TextWrapping="Wrap" TextAlignment="Center" Foreground="#030164"/>
+                                                <TextBlock Text="{Binding AverageTurnaroundDisplay}" Style="{StaticResource MetricValueStyle}" FontSize="20"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ContentControl x:Name="TurnaroundChartContent" Grid.Column="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                            <local:ReportTrendChart Points="{Binding ChartPoints}"/>
+                                        </ContentControl>
+                                    </Grid>
+                                    <DockPanel Grid.Row="1" Margin="0,12,0,0">
+                                        <Button DockPanel.Dock="Right" Content="Order Record" Click="OrderRecord_Click" Style="{StaticResource ReportActionButton}"/>
+                                        <TextBlock VerticalAlignment="Center" Foreground="#030164"><Run Text="Completed orders (dispatched): "/><Run Text="{Binding CompletedOrderCount, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
+                                    </DockPanel>
+                                </Grid>
+
+                            </Grid>
+
+                        </Border>
 
                     </Grid>
 
-                </Border>
+                    <!-- ORDER STATUS DISTRIBUTION -->
 
-            </Grid>
+                    <Grid Grid.Column="2">
 
-            <!-- ====================================== -->
-            <!-- PERFORMANCE METRICS -->
-            <!-- ORIGINAL DESIGN - NO OUTLINE -->
-            <!-- ====================================== -->
+                        <!-- INDEPENDENT SHADOW -->
 
-            <Grid Grid.Row="1"
-                  Margin="0,0,0,15">
+                        <Border Style="{StaticResource LargeCardShadowStyle}"/>
 
-                <Grid.ColumnDefinitions>
+                        <!-- CONTENT WITH OUTLINE -->
 
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="*"/>
+                        <Border Style="{StaticResource LargeCardContentStyle}">
 
-                </Grid.ColumnDefinitions>
+                            <Grid>
 
-                <!-- AVERAGE TURNAROUND -->
+                                <Grid.RowDefinitions>
 
-                <Border Grid.Column="0"
-                        Style="{StaticResource CardStyle}">
+                                    <RowDefinition Height="30"/>
+                                    <RowDefinition Height="*"/>
 
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
+                                </Grid.RowDefinitions>
 
-                        <TextBlock Text="Average Turnaround Time"
-                                   Style="{StaticResource MetricTitleStyle}"/>
-
-                        <TextBlock x:Name="txtAverageTurnaround"
-                                   Text="60 hours"
-                                   Style="{StaticResource MetricValueStyle}"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <!-- ON-TIME ORDERS -->
-
-                <Border Grid.Column="2"
-                        Style="{StaticResource CardStyle}">
-
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
-
-                        <TextBlock Text="On-Time Orders"
-                                   Style="{StaticResource MetricTitleStyle}"/>
-
-                        <TextBlock x:Name="txtOnTimeOrders"
-                                   Text="80 %"
-                                   Style="{StaticResource MetricValueStyle}"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <!-- DELAYED ORDERS -->
-
-                <Border Grid.Column="4"
-                        Style="{StaticResource CardStyle}">
-
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
-
-                        <TextBlock Text="Delayed Orders"
-                                   Style="{StaticResource MetricTitleStyle}"/>
-
-                        <TextBlock x:Name="txtDelayedOrders"
-                                   Text="15 %"
-                                   Style="{StaticResource MetricValueStyle}"/>
-
-                    </StackPanel>
-
-                </Border>
-
-                <!-- ORDERS WITH ISSUE -->
-
-                <Border Grid.Column="6"
-                        Style="{StaticResource CardStyle}">
-
-                    <StackPanel VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
-
-                        <TextBlock Text="Orders with Issue"
-                                   Style="{StaticResource MetricTitleStyle}"/>
-
-                        <TextBlock x:Name="txtOrdersWithIssue"
-                                   Text="5 %"
-                                   Style="{StaticResource MetricValueStyle}"/>
-
-                    </StackPanel>
-
-                </Border>
-
-            </Grid>
-
-            <!-- ====================================== -->
-            <!-- CHARTS ROW 1 -->
-            <!-- ====================================== -->
-
-            <Grid Grid.Row="2"
-                  Margin="0,0,0,15">
-
-                <Grid.ColumnDefinitions>
-
-                    <ColumnDefinition Width="1.2*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="*"/>
-
-                </Grid.ColumnDefinitions>
-
-                <!-- TURNAROUND TIME OVERVIEW -->
-
-                <Grid Grid.Column="0">
-
-                    <!-- INDEPENDENT SHADOW -->
-
-                    <Border Style="{StaticResource LargeCardShadowStyle}"/>
-
-                    <!-- CONTENT WITH OUTLINE -->
-
-                    <Border Style="{StaticResource LargeCardContentStyle}">
-
-                        <Grid>
-
-                            <Grid.RowDefinitions>
-
-                                <RowDefinition Height="30"/>
-                                <RowDefinition Height="*"/>
-
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Text="Turnaround Time Overview"
+                                <TextBlock Text="On Schedule vs Delayed"
                                        Style="{StaticResource ChartTitleStyle}"/>
 
-                            <ContentControl x:Name="TurnaroundChartContent"
-                                            Grid.Row="1"/>
+                                <ContentControl x:Name="OrderStatusChartContent" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                    <local:ReportTrendChart Points="{Binding ChartPoints}" IsStatusChart="True"/>
+                                </ContentControl>
 
-                        </Grid>
+                            </Grid>
 
-                    </Border>
+                        </Border>
+
+                    </Grid>
 
                 </Grid>
 
-                <!-- ORDER STATUS DISTRIBUTION -->
+                <!-- ====================================== -->
+                <!-- CHARTS ROW 2 -->
+                <!-- ====================================== -->
 
-                <Grid Grid.Column="2">
+                <Grid Grid.Row="3" Margin="0,0,0,15">
 
-                    <!-- INDEPENDENT SHADOW -->
+                    <Grid.ColumnDefinitions>
 
-                    <Border Style="{StaticResource LargeCardShadowStyle}"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
 
-                    <!-- CONTENT WITH OUTLINE -->
+                    </Grid.ColumnDefinitions>
 
-                    <Border Style="{StaticResource LargeCardContentStyle}">
+                    <!-- TEAM PERFORMANCE -->
 
-                        <Grid>
+                    <Grid Grid.Column="0">
 
-                            <Grid.RowDefinitions>
+                        <!-- INDEPENDENT SHADOW -->
 
-                                <RowDefinition Height="30"/>
-                                <RowDefinition Height="*"/>
+                        <Border Style="{StaticResource LargeCardShadowStyle}"/>
 
-                            </Grid.RowDefinitions>
+                        <!-- CONTENT WITH OUTLINE -->
 
-                            <TextBlock Text="Order Status Distribution"
-                                       Style="{StaticResource ChartTitleStyle}"/>
+                        <Border Style="{StaticResource LargeCardContentStyle}">
 
-                            <ContentControl x:Name="OrderStatusChartContent"
+                            <Grid>
+
+                                <Grid.RowDefinitions>
+
+                                    <RowDefinition Height="30"/>
+                                    <RowDefinition Height="*"/>
+
+                                </Grid.RowDefinitions>
+
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="CSV" Click="ExportTeamCsv_Click" Style="{StaticResource ReportActionButton}"/>
+                                        <Button Content="Export PDF" Click="ExportTeamPdf_Click" Style="{StaticResource ReportActionButton}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Team Performance" ToolTip="Distinct orders dispatched during the selected reporting period, by employee and stage." Style="{StaticResource ChartTitleStyle}" VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <ContentControl x:Name="TeamPerformanceContent"
                                             Grid.Row="1"/>
 
-                        </Grid>
+                            </Grid>
 
-                    </Border>
+                        </Border>
 
-                </Grid>
+                    </Grid>
 
-            </Grid>
+                    <!-- ================================== -->
+                    <!-- ORDER ISSUE SHARED CONTAINER -->
+                    <!-- ================================== -->
 
-            <!-- ====================================== -->
-            <!-- CHARTS ROW 2 -->
-            <!-- ====================================== -->
+                    <Grid Grid.Column="2">
 
-            <Grid Grid.Row="3">
+                        <!-- INDEPENDENT SHADOW -->
+                        <!-- DOES NOT CONTAIN THE USERCONTROL -->
 
-                <Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource LargeCardShadowStyle}"/>
 
-                    <ColumnDefinition Width="1.2*"/>
-                    <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="*"/>
+                        <!-- CONTENT WITH OUTLINE -->
+                        <!-- NO DROP SHADOW EFFECT ON CONTENT -->
 
-                </Grid.ColumnDefinitions>
-
-                <!-- TEAM PERFORMANCE -->
-
-                <Grid Grid.Column="0">
-
-                    <!-- INDEPENDENT SHADOW -->
-
-                    <Border Style="{StaticResource LargeCardShadowStyle}"/>
-
-                    <!-- CONTENT WITH OUTLINE -->
-
-                    <Border Style="{StaticResource LargeCardContentStyle}">
-
-                        <Grid>
-
-                            <Grid.RowDefinitions>
-
-                                <RowDefinition Height="30"/>
-                                <RowDefinition Height="*"/>
-
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Text="Team Performance"
-                                       Style="{StaticResource ChartTitleStyle}"/>
-
-                            <ContentControl x:Name="TeamPerformanceContent"
-                                            Grid.Row="1"/>
-
-                        </Grid>
-
-                    </Border>
-
-                </Grid>
-
-                <!-- ================================== -->
-                <!-- ORDER ISSUE SHARED CONTAINER -->
-                <!-- ================================== -->
-
-                <Grid Grid.Column="2">
-
-                    <!-- INDEPENDENT SHADOW -->
-                    <!-- DOES NOT CONTAIN THE USERCONTROL -->
-
-                    <Border Style="{StaticResource LargeCardShadowStyle}"/>
-
-                    <!-- CONTENT WITH OUTLINE -->
-                    <!-- NO DROP SHADOW EFFECT ON CONTENT -->
-
-                    <Border Style="{StaticResource LargeCardContentStyle}"
+                        <Border Style="{StaticResource LargeCardContentStyle}"
                             Padding="0">
 
-                        <!--
+                            <!--
                             This ContentControl switches between:
 
                             1. OrderIssueView
@@ -553,7 +886,8 @@
                             3. ResolveOrderIssueView
                         -->
 
-                        <ContentControl x:Name="OrderIssuesContent"
+                            <ContentControl x:Name="OrderIssuesContent"
+                                        ToolTip="Open and resolved issues for orders received during the selected reporting period."
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
@@ -561,13 +895,79 @@
                                         SnapsToDevicePixels="True"
                                         UseLayoutRounding="True"/>
 
-                    </Border>
+                        </Border>
+
+                    </Grid>
 
                 </Grid>
 
-            </Grid>
+                <!-- ORDER RECORD -->
+                <Grid Grid.Row="4" x:Name="OrderRecordSection">
+                    <Border Style="{StaticResource LargeCardShadowStyle}"/>
+                    <Border Style="{StaticResource LargeCardContentStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Export CSV" Click="ExportOrderCsv_Click" Style="{StaticResource ReportActionButton}"/>
+                                    <Button Content="Export PDF" Click="ExportOrderPdf_Click" Style="{StaticResource ReportActionButton}"/>
+                                </StackPanel>
+                                <TextBlock Text="Order Record" Style="{StaticResource ChartTitleStyle}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <Grid Grid.Row="1" Margin="0,2,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="44"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
 
-        </Grid>
+                                <!-- INDEPENDENT HEADER SHADOW -->
+                                <Grid Grid.Row="0" Margin="5,3,5,3" IsHitTestVisible="False">
+                                    <Border Background="White" CornerRadius="8">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#808080" BlurRadius="5"
+                                                              ShadowDepth="3" Direction="270" Opacity="0.25"/>
+                                        </Border.Effect>
+                                    </Border>
+                                    <Border Background="White" CornerRadius="8"/>
+                                </Grid>
+
+                                <DataGrid Grid.RowSpan="2"
+                                          ItemsSource="{Binding CompletedOrderRecords}"
+                                          AutoGenerateColumns="False" IsReadOnly="True"
+                                          CanUserAddRows="False" CanUserDeleteRows="False"
+                                          HeadersVisibility="Column" GridLinesVisibility="None"
+                                          Background="Transparent" BorderThickness="0"
+                                          RowBackground="White" AlternatingRowBackground="White"
+                                          ColumnHeaderHeight="44" RowHeaderWidth="0"
+                                          Foreground="#08065E" FontFamily="Segoe UI"
+                                          SelectionMode="Single" SelectionUnit="FullRow"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ScrollViewer.CanContentScroll="True"
+                                          EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                          ColumnHeaderStyle="{StaticResource OrderRecordHeaderStyle}"
+                                          CellStyle="{StaticResource OrderRecordCellStyle}"
+                                          RowStyle="{StaticResource OrderRecordRowStyle}"
+                                          SnapsToDevicePixels="True" UseLayoutRounding="True"
+                                          RenderOptions.ClearTypeHint="Enabled">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Tracking #" Binding="{Binding TrackingNumber}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Service" Binding="{Binding Service}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Quantity (kg)" Binding="{Binding Load, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Dispatch time" Binding="{Binding DispatchedDate, StringFormat={}{0:MMM dd, yyyy HH:mm}}" Width="1.6*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Turnaround (hrs)" Binding="{Binding Hours, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </ScrollViewer>
 
     </Grid>
 

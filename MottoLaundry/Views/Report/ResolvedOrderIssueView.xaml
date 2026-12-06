@@ -184,7 +184,7 @@
 
             </Grid.ColumnDefinitions>
 
-            <TextBlock Text="Resolved Order Issues"
+            <TextBlock Text="Resolved Issues"
                        FontSize="17"
                        FontWeight="SemiBold"
                        Foreground="#08065E"

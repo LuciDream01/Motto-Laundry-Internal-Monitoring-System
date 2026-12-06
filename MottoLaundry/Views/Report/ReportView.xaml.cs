@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using MottoLaundry.Models;
@@ -19,6 +20,8 @@ namespace MottoLaundry.Views.Report
         // =====================================================
 
         private readonly ReportViewModel _viewModel;
+        private bool _ordersReadyForExport;
+        private bool _teamReadyForExport;
 
         // =====================================================
         // SECTION 2: CONSTRUCTOR
@@ -37,9 +40,15 @@ namespace MottoLaundry.Views.Report
                 new ReportService(repository);
 
             _viewModel =
-                new ReportViewModel(reportService);
+                new ReportViewModel(reportService, new ReportPeriodService(repository));
 
             DataContext = _viewModel;
+
+            ReportDatePicker.DisplayDateStart = new DateTime(1900, 1, 1);
+            ReportDatePicker.DisplayDateEnd = DateTime.Today;
+            ReportDatePicker.SelectedDate = _viewModel.ReportDate;
+            ReportDatePicker.SelectedDateChanged += ReportDatePicker_SelectedDateChanged;
+
 
             // Display the default Order Issues UserControl.
 
@@ -49,9 +58,7 @@ namespace MottoLaundry.Views.Report
 
             ShowTeamPerformance();
 
-            // Display the Order Status Distribution UserControl.
-
-            ShowOrderStatusDistribution();
+            // Both period charts are bound directly in ReportView.xaml.
 
             // Load records when ReportView is opened.
 
@@ -71,9 +78,8 @@ namespace MottoLaundry.Views.Report
             // Order Status Distribution is automatically
             // calculated when order records are retrieved.
 
-            await Task.WhenAll(
-                LoadOrdersAsync(),
-                LoadEmployeePerformanceAsync());
+            await LoadOrdersAsync();
+            await LoadEmployeePerformanceAsync();
         }
 
         // =====================================================
@@ -92,7 +98,9 @@ namespace MottoLaundry.Views.Report
             {
                 // Retrieve records through the ViewModel.
 
+                _ordersReadyForExport = false;
                 await _viewModel.LoadOrdersAsync();
+                _ordersReadyForExport = true;
 
                 // The ViewModel automatically updates:
                 //
@@ -354,8 +362,10 @@ namespace MottoLaundry.Views.Report
                 // Retrieve employee performance
                 // through the ViewModel.
 
+                _teamReadyForExport = false;
                 await _viewModel
                     .LoadEmployeePerformanceAsync();
+                _teamReadyForExport = true;
 
                 // The EmployeePerformance ObservableCollection
                 // automatically updates the bound DataGrid.
@@ -396,6 +406,118 @@ namespace MottoLaundry.Views.Report
 
             OrderStatusChartContent.Content =
                 distributionView;
+        }
+        // Refresh all report sections for the selected period.
+        private async void ReportingPeriod_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel.IsLoading || _viewModel.IsResolving ||
+                _viewModel.IsLoadingEmployeePerformance)
+                return;
+
+            if (sender is Button button && button.Tag is string period)
+            {
+                // A complaint detail may belong to the previous period.
+                // Keep the list view (open or resolved) when possible.
+                if (OrderIssuesContent.Content is ResolveOrderIssueView)
+                    ShowOrderIssues();
+
+                _viewModel.SetReportingPeriod(period);
+                await LoadEmployeePerformanceAsync();
+            }
+        }
+
+        // Select any historical day, week or month using the calendar.
+        private async void ReportDatePicker_SelectedDateChanged(
+            object sender, SelectionChangedEventArgs e)
+        {
+            if (_viewModel.IsLoading || _viewModel.IsResolving ||
+                _viewModel.IsLoadingEmployeePerformance ||
+                !ReportDatePicker.SelectedDate.HasValue)
+            {
+                ReportDatePicker.SelectedDateChanged -= ReportDatePicker_SelectedDateChanged;
+                ReportDatePicker.SelectedDate = _viewModel.ReportDate;
+                ReportDatePicker.SelectedDateChanged += ReportDatePicker_SelectedDateChanged;
+                return;
+            }
+
+            DateTime date = ReportDatePicker.SelectedDate.Value.Date;
+            if (date == _viewModel.ReportDate)
+                return;
+
+            if (OrderIssuesContent.Content is ResolveOrderIssueView)
+                ShowOrderIssues();
+
+            _viewModel.SetReportingPeriod(_viewModel.ReportingPeriod, date);
+            await LoadEmployeePerformanceAsync();
+        }
+
+        // Scroll to the order record without leaving Reports.
+        private void OrderRecord_Click(object sender, RoutedEventArgs e)
+        {
+            OrderRecordSection.BringIntoView();
+        }
+
+        // =====================================================
+        // REPORT EXPORTS
+        // =====================================================
+
+        private void ExportReportPdf_Click(object sender, RoutedEventArgs e) =>
+            ExportReport("performance-report", "pdf", true, true,
+                path => ReportExportService.ExportPerformancePdf(path, _viewModel));
+
+        private void ExportTeamPdf_Click(object sender, RoutedEventArgs e) =>
+            ExportReport("team-performance", "pdf", false, true,
+                path => ReportExportService.ExportTeamPdf(path, _viewModel));
+
+        private void ExportTeamCsv_Click(object sender, RoutedEventArgs e) =>
+            ExportReport("team-performance", "csv", false, true,
+                path => ReportExportService.ExportTeamCsv(path, _viewModel));
+
+        private void ExportOrderPdf_Click(object sender, RoutedEventArgs e) =>
+            ExportReport("order-record", "pdf", true, false,
+                path => ReportExportService.ExportOrdersPdf(path, _viewModel));
+
+        private void ExportOrderCsv_Click(object sender, RoutedEventArgs e) =>
+            ExportReport("order-record", "csv", true, false,
+                path => ReportExportService.ExportOrdersCsv(path, _viewModel));
+
+        private void ExportReport(string name, string extension, bool needsOrders,
+            bool needsTeam, Action<string> export)
+        {
+            if (_viewModel.IsLoading || _viewModel.IsResolving ||
+                _viewModel.IsLoadingEmployeePerformance ||
+                (needsOrders && !_ordersReadyForExport) ||
+                (needsTeam && !_teamReadyForExport))
+            {
+                MessageBox.Show("Report data is not ready. If loading failed, reopen Reports and try again.",
+                    "Export unavailable", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var dialog = new SaveFileDialog
+            {
+                Title = "Export report",
+                FileName = $"motto_{name}_{_viewModel.ExportPeriodStart:yyyy-MM-dd}_to_{_viewModel.ExportPeriodEndInclusive:yyyy-MM-dd}.{extension}",
+                Filter = extension == "pdf" ? "PDF document (*.pdf)|*.pdf" : "CSV file (*.csv)|*.csv",
+                DefaultExt = "." + extension,
+                AddExtension = true,
+                OverwritePrompt = true
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                export(dialog.FileName);
+                MessageBox.Show("Report exported successfully.", "Export complete",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to export the report.\n\n" + ex.Message,
+                    "Export failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

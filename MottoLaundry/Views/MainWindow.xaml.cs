@@ -438,6 +438,11 @@ namespace MottoLaundry.Views
             var dashboardView =
                 new DashboardView(_viewModel);
 
+            dashboardView.NavigateToStatusMonitoringRequested += (s, e) =>
+            {
+                OnNavigationRequested("StatusMonitoring");
+            };
+
             ChangeSection(dashboardView);
         }
 
@@ -483,6 +488,14 @@ namespace MottoLaundry.Views
 
             var addOrderView =
                 new AddOrderView(_viewModel);
+
+            // Navigate back to Customer Records.
+
+            addOrderView
+                .NavigateBackRequested += (s, e) =>
+                {
+                    OpenCustomerRecord();
+                };
 
             ChangeSection(addOrderView);
         }

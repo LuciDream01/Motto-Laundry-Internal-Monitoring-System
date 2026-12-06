@@ -12,6 +12,44 @@
 
     <UserControl.Resources>
 
+        <!-- PRIMARY BUTTON -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#08065E"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="16,8"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- SAVE BUTTON STYLE -->
         <Style x:Key="SaveButtonStyle"
                TargetType="Button">
@@ -107,24 +145,17 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- SEARCH BAR -->
-                <Border Grid.Column="0"
-                        Height="32"
-                        Margin="0,0,30,0"
-                        HorizontalAlignment="Stretch"
-                        Background="White"
-                        BorderBrush="#888888"
-                        BorderThickness="1"
-                        CornerRadius="5">
-
-                    <TextBox x:Name="txtSearch"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="10,5"
-                             FontSize="13"
-                             VerticalContentAlignment="Center"/>
-
-                </Border>
+                <!-- BACK BUTTON -->
+                <Button x:Name="btnBack"
+                        Grid.Column="0"
+                        Content="←  Back"
+                        Width="82"
+                        Height="35"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Background="#F0F1FC"
+                        Foreground="#08065E"
+                        Style="{StaticResource PrimaryButtonStyle}"/>
 
                 <!-- ADMIN PROFILE -->
                 <StackPanel Grid.Column="1"
@@ -395,14 +426,25 @@
                             <StackPanel Grid.Row="4"
                                         Grid.Column="0">
 
-                                <TextBlock Text="Service code *"
+                                <TextBlock Text="Service *"
                                            Style="{StaticResource FormLabelStyle}"/>
 
-                                <TextBox x:Name="txtServiceCode"
-                                         Text="{Binding ServiceCode,
-                                                Mode=TwoWay,
-                                                UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
+                                <ComboBox x:Name="cmbServiceCode"
+                                          ItemsSource="{Binding AvailableServices}"
+                                          DisplayMemberPath="ServiceName"
+                                          SelectedValuePath="ServiceCode"
+                                          SelectedValue="{Binding ServiceCode,
+                                                          Mode=TwoWay,
+                                                          UpdateSourceTrigger=PropertyChanged}"
+                                          IsEditable="False"
+                                          Height="39"
+                                          FontSize="13"
+                                          Padding="11,6"
+                                          Foreground="#08065E"
+                                          Background="White"
+                                          BorderBrush="#C7CBDF"
+                                          BorderThickness="1"
+                                          VerticalContentAlignment="Center"/>
 
                             </StackPanel>
 

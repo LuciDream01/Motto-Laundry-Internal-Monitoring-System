@@ -91,8 +91,78 @@ namespace MottoLaundry.Repository
         }
 
         // ==========================================
+        // SERVICE LOOKUP FOR ADD ORDER
+        // ==========================================
+
+        public async Task<List<ServiceModel>> GetServicesAsync()
+        {
+            var services = new List<ServiceModel>();
+
+            const string sql = @"
+                SELECT ServiceCode, ServiceName
+                FROM Service
+                ORDER BY ServiceName, ServiceCode;";
+
+            using var connection =
+                DatabaseConnection.GetConnection();
+
+            using var command =
+                new SqlCommand(sql, connection);
+
+            await connection.OpenAsync();
+
+            using var reader =
+                await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                services.Add(new ServiceModel
+                {
+                    ServiceCode = reader.GetString(0).Trim(),
+
+                    ServiceName = reader.IsDBNull(1)
+                        ? reader.GetString(0).Trim()
+                        : reader.GetString(1).Trim()
+                });
+            }
+
+            return services;
+        }
+
+        // ==========================================
         // SECTION 2: EMPLOYEE LOOKUP
         // ==========================================
+
+        public async Task<List<EmployeeModel>> GetActiveEmployeesAsync()
+        {
+            var employees = new List<EmployeeModel>();
+
+            const string sql = @"
+                SELECT EmployeeID, EmployeeName
+                FROM Employee
+                WHERE IsActive = 1
+                ORDER BY EmployeeName, EmployeeID;";
+
+            using var connection = DatabaseConnection.GetConnection();
+            using var command = new SqlCommand(sql, connection);
+
+            await connection.OpenAsync();
+
+            using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                string name = reader.GetString(1).Trim();
+                employees.Add(new EmployeeModel
+                {
+                    EmployeeID = reader.GetInt32(0),
+                    EmployeeName = name,
+                    DisplayName = name
+                });
+            }
+
+            return employees;
+        }
 
         public async Task<int?> GetActiveEmployeeIdByNameAsync(
             string employeeName)
@@ -342,6 +412,11 @@ namespace MottoLaundry.Repository
                         IsDispatched =
                             !reader.IsDBNull(12),
 
+                        DispatchedDate =
+                            reader.IsDBNull(12)
+                                ? (DateTime?)null
+                                : reader.GetDateTime(12),
+
                         StorageID =
                             reader.IsDBNull(13)
                                 ? (int?)null
@@ -380,7 +455,8 @@ namespace MottoLaundry.Repository
                     o.TrackingNumber,
                     ps.StageName,
                     op.StageStatus,
-                    e.EmployeeName
+                    e.EmployeeName,
+                    op.CompletedAt
 
                 FROM OrderProgress op
 
@@ -446,7 +522,26 @@ namespace MottoLaundry.Repository
                         reader.IsDBNull(3)
                             ? ""
                             : reader.GetString(3);
+
+                    stage.CompletedAt =
+                        reader.IsDBNull(4)
+                            ? (DateTime?)null
+                            : reader.GetDateTime(4);
                 }
+            }
+
+            // Freeze dispatched schedule status using the saved dispatch time.
+            // Active orders use the current time until they are dispatched.
+            DateTime now = DateTime.Now;
+
+            foreach (var order in orders)
+            {
+                DateTime referenceTime = order.DispatchedDate ?? now;
+
+                order.ScheduleStatus =
+                    referenceTime > order.CreatedAt.AddHours(order.TurnaroundTime)
+                        ? "Delayed"
+                        : "On Schedule";
             }
 
             return orders;
@@ -1141,13 +1236,16 @@ namespace MottoLaundry.Repository
         // SECTION 7: DISPATCH
         // ==========================================
 
-        public async Task DispatchOrderAsync(
+        public async Task<DateTime> DispatchOrderAsync(
             string trackingNumber)
         {
             const string sql = @"
+                DECLARE @Dispatched TABLE (DispatchedDate datetime2);
+
                 UPDATE Orders
                 SET ServiceStatus = 'Dispatched',
                     DispatchedDate = GETDATE()
+                OUTPUT INSERTED.DispatchedDate INTO @Dispatched
 
                 WHERE TrackingNumber = @TrackingNumber
                   AND DispatchedDate IS NULL
@@ -1174,7 +1272,11 @@ namespace MottoLaundry.Repository
                             'Folding',
                             'Packing'
                         )
-                  ) = 4;";
+                  ) = 4;
+
+                SELECT MAX(DispatchedDate)
+                FROM @Dispatched
+                HAVING COUNT(*) = 1;";
 
             using var connection =
                 DatabaseConnection.GetConnection();
@@ -1189,15 +1291,17 @@ namespace MottoLaundry.Repository
 
             await connection.OpenAsync();
 
-            int affected =
-                await command.ExecuteNonQueryAsync();
+            object? result =
+                await command.ExecuteScalarAsync();
 
-            if (affected != 1)
+            if (result is not DateTime dispatchedDate)
             {
                 throw new InvalidOperationException(
                     "Complete all progress stages and storage " +
                     "details before dispatching the order.");
             }
+
+            return dispatchedDate;
         }
 
         // ==========================================
@@ -1256,6 +1360,35 @@ namespace MottoLaundry.Repository
         // ==========================================
         // SECTION 8.1: RETRIEVE ORDER PHOTOS
         // ==========================================
+
+        public async Task RemoveOrderPhotoAsync(
+            string trackingNumber,
+            int photoId)
+        {
+            const string sql = @"
+                DELETE p
+                FROM dbo.OrderPhoto p
+                INNER JOIN dbo.Orders o ON p.OrderID = o.OrderID
+                WHERE o.TrackingNumber = @TrackingNumber
+                  AND p.PhotoID = @PhotoID
+                  AND o.DispatchedDate IS NULL;";
+
+            using var connection = DatabaseConnection.GetConnection();
+            using var command = new SqlCommand(sql, connection);
+
+            command.Parameters.Add("@TrackingNumber", SqlDbType.VarChar, 50)
+                .Value = trackingNumber;
+            command.Parameters.Add("@PhotoID", SqlDbType.Int)
+                .Value = photoId;
+
+            await connection.OpenAsync();
+
+            if (await command.ExecuteNonQueryAsync() != 1)
+            {
+                throw new InvalidOperationException(
+                    "Photo could not be removed. It may already be removed or the order dispatched.");
+            }
+        }
 
         public async Task<List<OrderPhotoModel>>
             GetOrderPhotosAsync(string trackingNumber)
@@ -1793,6 +1926,23 @@ namespace MottoLaundry.Repository
         public async Task<List<EmployeePerformanceModel>>
             GetEmployeePerformanceAsync()
         {
+            return await GetEmployeePerformanceCoreAsync(null, null);
+        }
+
+        public async Task<List<EmployeePerformanceModel>> GetEmployeePerformanceAsync(
+            DateTime periodStart,
+            DateTime periodEnd)
+        {
+            if (periodEnd <= periodStart)
+                throw new ArgumentException("Invalid reporting period.");
+
+            return await GetEmployeePerformanceCoreAsync(periodStart, periodEnd);
+        }
+
+        private async Task<List<EmployeePerformanceModel>> GetEmployeePerformanceCoreAsync(
+            DateTime? periodStart,
+            DateTime? periodEnd)
+        {
             var employees =
                 new List<EmployeePerformanceModel>();
 
@@ -1814,6 +1964,8 @@ namespace MottoLaundry.Repository
 
                     WHERE O.ServiceStatus = 'Dispatched'
                       AND OP.StageStatus = 'Completed'
+                      AND (@PeriodStart IS NULL OR O.DispatchedDate >= @PeriodStart)
+                      AND (@PeriodEnd IS NULL OR O.DispatchedDate < @PeriodEnd)
                 )
 
                 SELECT
@@ -1861,6 +2013,11 @@ namespace MottoLaundry.Repository
 
             using var command =
                 new SqlCommand(sql, connection);
+
+            command.Parameters.Add("@PeriodStart", SqlDbType.DateTime2).Value =
+                (object?)periodStart ?? DBNull.Value;
+            command.Parameters.Add("@PeriodEnd", SqlDbType.DateTime2).Value =
+                (object?)periodEnd ?? DBNull.Value;
 
             await connection.OpenAsync();
 

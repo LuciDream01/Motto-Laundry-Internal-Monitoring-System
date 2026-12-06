@@ -33,6 +33,26 @@ namespace MottoLaundry.ViewModel
 
         public ObservableCollection<OrderModel> Orders { get; }
 
+        public ObservableCollection<EmployeeModel> Employees { get; }
+            = new ObservableCollection<EmployeeModel>();
+
+        public async Task LoadEmployeesAsync()
+        {
+            EnsureNotBusy();
+            IsBusy = true;
+            try
+            {
+                var employees = await _service.GetActiveEmployeesAsync();
+                Employees.Clear();
+                foreach (var employee in employees)
+                    Employees.Add(employee);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
         public ObservableCollection<StorageModel> StorageLocations
         {
             get;
@@ -387,6 +407,30 @@ namespace MottoLaundry.ViewModel
         ///
         /// Supports both active and dispatched orders.
         /// </summary>
+        public async Task RemoveOrderPhotoAsync(OrderPhotoModel photo)
+        {
+            EnsureNotBusy();
+
+            OrderModel order = SelectedOrder ??
+                throw new InvalidOperationException("Select an order first.");
+
+            if (!OrderPhotos.Contains(photo))
+                throw new InvalidOperationException("Photo is not part of the selected order.");
+
+            IsBusy = true;
+            try
+            {
+                await _service.RemoveOrderPhotoAsync(order, photo.PhotoID);
+
+                if (ReferenceEquals(SelectedOrder, order))
+                    await LoadOrderPhotosAsync();
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
         public async Task LoadOrderPhotosAsync()
         {
             // Assign a unique version to each retrieval.

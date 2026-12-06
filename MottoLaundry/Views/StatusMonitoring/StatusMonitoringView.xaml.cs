@@ -43,6 +43,7 @@ namespace MottoLaundry.Views.StatusMonitoring
         private bool _operationInProgress;
 
         private bool _storageLocationsLoaded;
+        private bool _employeesLoaded;
         private bool _subscriptionsAttached;
 
         // =====================================================
@@ -94,6 +95,8 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             AttachSubscriptions();
 
+            txtNotes.TextChanged += (s, e) => RefreshTimelineVisuals();
+
             Loaded += StatusMonitoringView_Loaded;
             Unloaded += StatusMonitoringView_Unloaded;
 
@@ -120,7 +123,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             UpdateCounts();
             ScheduleGridRefresh();
 
-            if (_storageLocationsLoaded ||
+            if ((_storageLocationsLoaded && _employeesLoaded) ||
                 _operationInProgress)
             {
                 return;
@@ -130,7 +133,27 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             try
             {
-                await _statusViewModel.LoadStorageLocationsAsync();
+                if (!_employeesLoaded)
+                {
+                    try
+                    {
+                        await _statusViewModel.LoadEmployeesAsync();
+                        _employeesLoaded = true;
+                        if (_selectedOrder != null)
+                            LoadEmployeeSelections();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(
+                            "Unable to load employees.\n\n" + ex.Message,
+                            "Employee Loading Failed",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                    }
+                }
+
+                if (!_storageLocationsLoaded)
+                    await _statusViewModel.LoadStorageLocationsAsync();
 
                 _storageLocationsLoaded = true;
 
@@ -543,17 +566,7 @@ namespace MottoLaundry.Views.StatusMonitoring
 
                 // EMPLOYEE NAMES
 
-                txtWashingEmployee.Text =
-                    _selectedOrder.Washing.EmployeeNameOrId;
-
-                txtDryingEmployee.Text =
-                    _selectedOrder.Drying.EmployeeNameOrId;
-
-                txtFoldingEmployee.Text =
-                    _selectedOrder.Folding.EmployeeNameOrId;
-
-                txtPackingEmployee.Text =
-                    _selectedOrder.Packing.EmployeeNameOrId;
+                LoadEmployeeSelections();
 
                 // QUANTITY OUT
 
@@ -659,6 +672,49 @@ namespace MottoLaundry.Views.StatusMonitoring
         // =====================================================
         // SECTION 13: COMBOBOX HELPERS
         // =====================================================
+
+        private void LoadEmployeeSelections()
+        {
+            if (_selectedOrder == null)
+                return;
+
+            LoadEmployeeSelection(cmbWashingEmployee, _selectedOrder.Washing.EmployeeNameOrId);
+            LoadEmployeeSelection(cmbDryingEmployee, _selectedOrder.Drying.EmployeeNameOrId);
+            LoadEmployeeSelection(cmbFoldingEmployee, _selectedOrder.Folding.EmployeeNameOrId);
+            LoadEmployeeSelection(cmbPackingEmployee, _selectedOrder.Packing.EmployeeNameOrId);
+        }
+
+        private void LoadEmployeeSelection(ComboBox box, string? savedName)
+        {
+            string name = savedName?.Trim() ?? "";
+            var choices = new List<EmployeeModel>
+            {
+                new EmployeeModel { DisplayName = "Select employee" }
+            };
+            choices.AddRange(_statusViewModel.Employees);
+
+            // Preserve the saved name even if the employee is no longer active.
+            var selected = choices.FirstOrDefault(employee =>
+                string.Equals(employee.EmployeeName, name, StringComparison.OrdinalIgnoreCase));
+
+            if (selected == null)
+            {
+                selected = new EmployeeModel
+                {
+                    EmployeeName = name,
+                    DisplayName = name + " (Unavailable)"
+                };
+                choices.Add(selected);
+            }
+
+            box.ItemsSource = choices;
+            box.SelectedItem = selected;
+        }
+
+        private static string GetEmployeeName(ComboBox box)
+        {
+            return (box.SelectedItem as EmployeeModel)?.EmployeeName ?? "";
+        }
 
         private static void SetComboBoxSelectedValue(
             ComboBox comboBox,
@@ -785,12 +841,12 @@ namespace MottoLaundry.Views.StatusMonitoring
                 chkPacking
             };
 
-            TextBox[] employees =
+            ComboBox[] employees =
             {
-                txtWashingEmployee,
-                txtDryingEmployee,
-                txtFoldingEmployee,
-                txtPackingEmployee
+                cmbWashingEmployee,
+                cmbDryingEmployee,
+                cmbFoldingEmployee,
+                cmbPackingEmployee
             };
 
             bool editable =
@@ -825,7 +881,7 @@ namespace MottoLaundry.Views.StatusMonitoring
                 checks[i].IsChecked =
                     currentStatus == "Completed";
 
-                employees[i].IsReadOnly = !editable;
+                employees[i].IsEnabled = _employeesLoaded && editable;
 
                 ApplyStageColor(
                     boxes[i],
@@ -833,6 +889,74 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
 
             txtNotes.IsReadOnly = !editable;
+
+            RefreshTimelineVisuals();
+        }
+
+        // =====================================================
+        // UI REFINEMENT: TIMELINE AND QUANTITY CONTROLS
+        // =====================================================
+
+        private void StageSegment_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button ||
+                button.Tag is not ComboBox combo ||
+                !combo.IsEnabled || _operationInProgress)
+                return;
+
+            SetComboBoxSelectedValue(combo, button.Content?.ToString() ?? "Not Started");
+        }
+
+        private void QuantityStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button ||
+                button.Tag is not TextBox field ||
+                !field.IsEnabled || _operationInProgress)
+                return;
+
+            int minimum = ReferenceEquals(field, txtBagQuantity) ? 1 : 0;
+            if (!int.TryParse(field.Text, out int current))
+            {
+                if (!string.IsNullOrWhiteSpace(field.Text))
+                    return;
+                current = minimum;
+                field.Text = current.ToString();
+                return;
+            }
+
+            long next = (long)current + (button.Content?.ToString() == "+" ? 1 : -1);
+            field.Text = Math.Max(minimum, Math.Min(int.MaxValue, next)).ToString();
+        }
+
+        private void RefreshTimelineVisuals()
+        {
+            if (_selectedOrder == null)
+                return;
+
+            string[] statuses = GetSelectedStatuses();
+            Border[] bars = { barWashing, barDrying, barFolding, barPacking };
+            Border[] circles = { circleWashing, circleDrying, circleFolding, circlePacking };
+            Border[] badges = { badgeWashing, badgeDrying, badgeFolding, badgePacking };
+            TextBlock[] markers = { markerWashing, markerDrying, markerFolding, markerPacking };
+            TextBlock[] labels = { labelWashing, labelDrying, labelFolding, labelPacking };
+            int completed = 0;
+
+            for (int i = 0; i < statuses.Length; i++)
+            {
+                bool done = statuses[i] == "Completed";
+                bool current = statuses[i] == "Current";
+                bool locked = i > 0 && statuses[i - 1] != "Completed" && statuses[i] == "Not Started";
+                if (done) completed++;
+                bars[i].Background = done ? Brushes.MediumSeaGreen : current ? Brushes.Orange : new SolidColorBrush(Color.FromRgb(87, 84, 140));
+                circles[i].Background = done ? Brushes.SeaGreen : current ? Brushes.DarkOrange : new SolidColorBrush(Color.FromRgb(240, 241, 252));
+                markers[i].Text = done ? "✓" : locked ? "🔒" : (i + 1).ToString();
+                markers[i].Foreground = done || current ? Brushes.White : new SolidColorBrush(Color.FromRgb(8, 6, 94));
+                labels[i].Text = locked ? "Locked" : statuses[i];
+                badges[i].Background = done ? new SolidColorBrush(Color.FromRgb(220, 244, 230)) : current ? new SolidColorBrush(Color.FromRgb(255, 232, 205)) : new SolidColorBrush(Color.FromRgb(240, 241, 252));
+            }
+
+            txtStageProgress.Text = $"{completed} of 4 stages done" + (completed == 4 ? " · Ready for storage checks" : "");
+            complaintBadge.Visibility = string.IsNullOrWhiteSpace(txtNotes.Text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
         // =====================================================
@@ -1207,10 +1331,10 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             string[] selectedEmployees =
             {
-                txtWashingEmployee.Text.Trim(),
-                txtDryingEmployee.Text.Trim(),
-                txtFoldingEmployee.Text.Trim(),
-                txtPackingEmployee.Text.Trim()
+                GetEmployeeName(cmbWashingEmployee).Trim(),
+                GetEmployeeName(cmbDryingEmployee).Trim(),
+                GetEmployeeName(cmbFoldingEmployee).Trim(),
+                GetEmployeeName(cmbPackingEmployee).Trim()
             };
 
             string[] savedEmployees =
@@ -1260,7 +1384,7 @@ namespace MottoLaundry.Views.StatusMonitoring
                 !_operationInProgress;
 
             btnUpdateStatus.IsEnabled =
-                editable;
+                editable && _employeesLoaded;
 
             btnUploadPhoto.IsEnabled =
                 editable;
@@ -1331,10 +1455,10 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             string[] employees =
             {
-                txtWashingEmployee.Text,
-                txtDryingEmployee.Text,
-                txtFoldingEmployee.Text,
-                txtPackingEmployee.Text
+                GetEmployeeName(cmbWashingEmployee),
+                GetEmployeeName(cmbDryingEmployee),
+                GetEmployeeName(cmbFoldingEmployee),
+                GetEmployeeName(cmbPackingEmployee)
             };
 
             string notes =
@@ -1506,6 +1630,34 @@ namespace MottoLaundry.Views.StatusMonitoring
         // =====================================================
         // SECTION 29: UPLOAD PHOTO
         // =====================================================
+
+        private async void RemovePhoto_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedOrder == null || _selectedOrder.IsDispatched ||
+                _operationInProgress || sender is not Button button ||
+                button.Tag is not OrderPhotoModel photo ||
+                !_statusViewModel.OrderPhotos.Contains(photo))
+                return;
+
+            if (MessageBox.Show("Remove this photo from the order?", "Remove Photo",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            SetOperationState(true);
+            try
+            {
+                await _statusViewModel.RemoveOrderPhotoAsync(photo);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Remove Photo Failed",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                SetOperationState(false);
+            }
+        }
 
         private async void btnUploadPhoto_Click(
             object sender,

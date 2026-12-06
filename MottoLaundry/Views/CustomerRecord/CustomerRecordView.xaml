@@ -179,130 +179,35 @@
             </Style.Triggers>
         </Style>
 
-        <!-- MODERN RIGHT-CLICK MENU -->
-        <Style x:Key="OrderContextMenuStyle" TargetType="ContextMenu">
+        <!-- ORDER ACTION BUTTON STYLE -->
+        <Style x:Key="OrderActionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="HasDropShadow" Value="False"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContextMenu">
-
-                        <Border Background="White"
-                                BorderBrush="#E1E4EF"
-                                BorderThickness="1"
-                                CornerRadius="11"
-                                Padding="6"
-                                MinWidth="190">
-
-                            <Border.Effect>
-                                <DropShadowEffect Color="#444444"
-                                                  BlurRadius="12"
-                                                  ShadowDepth="3"
-                                                  Opacity="0.25"/>
-                            </Border.Effect>
-
-                            <StackPanel IsItemsHost="True"/>
-
-                        </Border>
-
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ORDER MENU ITEM STYLE -->
-        <Style x:Key="OrderMenuItemStyle" TargetType="MenuItem">
-
-            <Setter Property="Foreground" Value="#08065E"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Height" Value="39"/>
-
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="MenuItem">
-
-                        <Border x:Name="MenuBackground"
-                                Background="Transparent"
-                                CornerRadius="7"
-                                Padding="11,0">
-
-                            <ContentPresenter ContentSource="Header"
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActionBackground"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
-
                         </Border>
-
                         <ControlTemplate.Triggers>
-
-                            <Trigger Property="IsHighlighted" Value="True">
-
-                                <Setter TargetName="MenuBackground"
-                                        Property="Background"
-                                        Value="#F0F1FC"/>
-
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActionBackground"
+                                        Property="Background" Value="#F0F1FC"/>
                             </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-
-                                <Setter Property="Opacity" Value="0.45"/>
-
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBackground"
+                                        Property="Background" Value="#E1E4EF"/>
                             </Trigger>
-
                         </ControlTemplate.Triggers>
-
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-
-        </Style>
-
-        <!-- DELETE MENU ITEM STYLE -->
-        <Style x:Key="DeleteMenuItemStyle"
-               TargetType="MenuItem"
-               BasedOn="{StaticResource OrderMenuItemStyle}">
-
-            <Setter Property="Foreground" Value="#C62828"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="MenuItem">
-
-                        <Border x:Name="MenuBackground"
-                                Background="Transparent"
-                                CornerRadius="7"
-                                Padding="11,0">
-
-                            <ContentPresenter ContentSource="Header"
-                                              VerticalAlignment="Center"/>
-
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-
-                            <Trigger Property="IsHighlighted" Value="True">
-
-                                <Setter TargetName="MenuBackground"
-                                        Property="Background"
-                                        Value="#FFF0F0"/>
-
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-
-                                <Setter Property="Opacity" Value="0.45"/>
-
-                            </Trigger>
-
-                        </ControlTemplate.Triggers>
-
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-
         </Style>
 
     </UserControl.Resources>
@@ -339,26 +244,6 @@
                     <ColumnDefinition Width="Auto"/>
 
                 </Grid.ColumnDefinitions>
-
-                <!-- SEARCH BAR -->
-
-                <Border Grid.Column="0"
-                        Height="32"
-                        Margin="0,0,30,0"
-                        HorizontalAlignment="Stretch"
-                        Background="White"
-                        BorderBrush="#888888"
-                        BorderThickness="1"
-                        CornerRadius="5">
-
-                    <TextBox x:Name="txtSearchCustomer"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="10,5"
-                             FontSize="13"
-                             VerticalContentAlignment="Center"/>
-
-                </Border>
 
                 <!-- ADMIN -->
 
@@ -545,141 +430,182 @@
                     Style="{StaticResource OutlinedDataGridStyle}"
                     Padding="12">
 
-                <DataGrid x:Name="dgCustomerRecords"
-                          Background="White"
-                          BorderThickness="0"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          CanUserDeleteRows="False"
-                          CanUserResizeColumns="False"
-                          IsReadOnly="True"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="None"
-                          ColumnHeaderStyle="{StaticResource CustomerHeaderStyle}"
-                          CellStyle="{StaticResource CustomerCellStyle}"
-                          RowStyle="{StaticResource CustomerRowStyle}"
-                          RowHeaderWidth="0"
-                          SelectionMode="Single"
-                          SelectionUnit="FullRow"
-                          HorizontalScrollBarVisibility="Disabled"
-                          VerticalScrollBarVisibility="Auto"
-                          ColumnWidth="*"
-                          MinColumnWidth="20"
-                          PreviewMouseRightButtonDown="dgCustomerRecords_PreviewMouseRightButtonDown">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                    <!-- ================================== -->
-                    <!-- DATAGRID CONTEXT MENU              -->
-                    <!-- ================================== -->
+                    <!-- SEARCH BAR -->
+                    <Border Grid.Row="0"
+                            Height="32"
+                            Margin="4,0,4,8"
+                            Background="White"
+                            BorderBrush="#888888"
+                            BorderThickness="1"
+                            CornerRadius="5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Viewbox Width="14" Height="14"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center">
+                                <Canvas Width="16" Height="16">
+                                    <Ellipse Canvas.Left="1" Canvas.Top="1"
+                                             Width="10" Height="10"
+                                             Stroke="#222222" StrokeThickness="1.5"/>
+                                    <Line X1="9" Y1="9" X2="15" Y2="15"
+                                          Stroke="#222222" StrokeThickness="1.5"
+                                          StrokeEndLineCap="Round"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBox x:Name="txtSearchCustomer"
+                                     Grid.Column="1"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     Padding="0,5,10,5"
+                                     FontSize="13"
+                                     VerticalContentAlignment="Center"/>
+                        </Grid>
+                    </Border>
 
-                    <DataGrid.ContextMenu>
+                    <DataGrid x:Name="dgCustomerRecords"
+                              Grid.Row="1"
+                              Background="White"
+                              BorderThickness="0"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserResizeColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="None"
+                              ColumnHeaderStyle="{StaticResource CustomerHeaderStyle}"
+                              CellStyle="{StaticResource CustomerCellStyle}"
+                              RowStyle="{StaticResource CustomerRowStyle}"
+                              RowHeaderWidth="0"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              ColumnWidth="*"
+                              MinColumnWidth="20">
 
-                        <ContextMenu Style="{StaticResource OrderContextMenuStyle}"
-                                     Opened="OrderContextMenu_Opened">
+                        <!-- ================================== -->
+                        <!-- DATAGRID COLUMNS                   -->
+                        <!-- ================================== -->
 
-                            <!-- UPDATE ORDER -->
+                        <DataGrid.Columns>
 
-                            <MenuItem Style="{StaticResource OrderMenuItemStyle}"
-                                      Click="UpdateOrder_Click">
+                            <!-- TRACKING NUMBER -->
 
-                                <MenuItem.Header>
+                            <DataGridTextColumn
+                                Header="Tracking #"
+                                Binding="{Binding TrackingNumber}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="1*"/>
 
-                                    <StackPanel Orientation="Horizontal">
+                            <!-- CUSTOMER NAME -->
 
-                                        <TextBlock Text="✎"
-                                                   FontSize="17"
-                                                   Width="29"
-                                                   Foreground="#08065E"
-                                                   VerticalAlignment="Center"/>
+                            <DataGridTextColumn
+                                Header="Name"
+                                Binding="{Binding CustomerName}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="1.4*"/>
 
-                                        <TextBlock Text="Update Order"
-                                                   VerticalAlignment="Center"/>
+                            <!-- SERVICE CODE -->
 
-                                    </StackPanel>
+                            <DataGridTextColumn
+                                Header="Service Code"
+                                Binding="{Binding ServiceCode}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="1*"/>
 
-                                </MenuItem.Header>
+                            <!-- LOAD -->
 
-                            </MenuItem>
+                            <DataGridTextColumn
+                                Header="Load"
+                                Binding="{Binding Load}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="0.7*"/>
 
-                            <Separator Margin="10,4"
-                                       Background="#E1E4EF"/>
+                            <!-- QUANTITY IN - NEW COLUMN -->
 
-                            <!-- DELETE ORDER -->
+                            <DataGridTextColumn
+                                Header="Quantity In"
+                                Binding="{Binding QuantityIn}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="0.9*"/>
 
-                            <MenuItem Style="{StaticResource DeleteMenuItemStyle}"
-                                      Click="DeleteOrder_Click">
+                            <!-- UPDATE AND DELETE ORDER ACTIONS -->
 
-                                <MenuItem.Header>
+                            <DataGridTemplateColumn Header=""
+                                                    Width="100"
+                                                    CanUserSort="False"
+                                                    CanUserReorder="False"
+                                                    CanUserResize="False">
 
-                                    <StackPanel Orientation="Horizontal">
+                                <DataGridTemplateColumn.CellTemplate>
 
-                                        <TextBlock Text="✕"
-                                                   FontSize="15"
-                                                   Width="29"
-                                                   Foreground="#C62828"
-                                                   VerticalAlignment="Center"/>
+                                    <DataTemplate>
 
-                                        <TextBlock Text="Delete Order"
-                                                   VerticalAlignment="Center"/>
+                                        <Border BorderBrush="#888888"
+                                                BorderThickness="1,0,0,0"
+                                                Margin="0,4,6,4">
 
-                                    </StackPanel>
+                                            <StackPanel Orientation="Horizontal"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
 
-                                </MenuItem.Header>
+                                                <!-- UPDATE ORDER -->
 
-                            </MenuItem>
+                                                <Button Style="{StaticResource OrderActionButtonStyle}"
+                                                        ToolTip="Update Order"
+                                                        AutomationProperties.Name="Update Order"
+                                                        Click="UpdateOrder_Click">
 
-                        </ContextMenu>
+                                                    <Path Width="15" Height="15"
+                                                          Stretch="Uniform"
+                                                          Fill="Black"
+                                                          Data="M 3,17 L 3,21 L 7,21 L 19,9 L 15,5 Z M 17,3 L 19,1 L 23,5 L 21,7 Z"/>
 
-                    </DataGrid.ContextMenu>
+                                                </Button>
 
-                    <!-- ================================== -->
-                    <!-- DATAGRID COLUMNS                   -->
-                    <!-- ================================== -->
+                                                <!-- DELETE ORDER -->
 
-                    <DataGrid.Columns>
+                                                <Button Style="{StaticResource OrderActionButtonStyle}"
+                                                        ToolTip="Delete Order"
+                                                        AutomationProperties.Name="Delete Order"
+                                                        Click="DeleteOrder_Click"
+                                                        Margin="5,0,0,0">
 
-                        <!-- TRACKING NUMBER -->
+                                                    <Viewbox Width="15" Height="15">
+                                                        <Canvas Width="24" Height="24">
+                                                            <Path Stroke="#FF2020"
+                                                                  StrokeThickness="1.8"
+                                                                  StrokeLineJoin="Round"
+                                                                  Data="M 3,5 L 21,5 M 9,5 L 9,2 L 15,2 L 15,5 M 6,5 L 7,22 L 17,22 L 18,5 M 10,9 L 10,18 M 14,9 L 14,18"/>
+                                                        </Canvas>
+                                                    </Viewbox>
 
-                        <DataGridTextColumn
-                            Header="Tracking #"
-                            Binding="{Binding TrackingNumber}"
-                            ElementStyle="{StaticResource CenteredTextStyle}"
-                            Width="1*"/>
+                                                </Button>
 
-                        <!-- CUSTOMER NAME -->
+                                            </StackPanel>
 
-                        <DataGridTextColumn
-                            Header="Name"
-                            Binding="{Binding CustomerName}"
-                            ElementStyle="{StaticResource CenteredTextStyle}"
-                            Width="1.4*"/>
+                                        </Border>
 
-                        <!-- SERVICE CODE -->
+                                    </DataTemplate>
 
-                        <DataGridTextColumn
-                            Header="Service Code"
-                            Binding="{Binding ServiceCode}"
-                            ElementStyle="{StaticResource CenteredTextStyle}"
-                            Width="1*"/>
+                                </DataGridTemplateColumn.CellTemplate>
 
-                        <!-- LOAD -->
+                            </DataGridTemplateColumn>
 
-                        <DataGridTextColumn
-                            Header="Load"
-                            Binding="{Binding Load}"
-                            ElementStyle="{StaticResource CenteredTextStyle}"
-                            Width="0.7*"/>
+                        </DataGrid.Columns>
 
-                        <!-- QUANTITY IN - NEW COLUMN -->
-
-                        <DataGridTextColumn
-                            Header="Quantity In"
-                            Binding="{Binding QuantityIn}"
-                            ElementStyle="{StaticResource CenteredTextStyle}"
-                            Width="0.9*"/>
-
-                    </DataGrid.Columns>
-
-                </DataGrid>
+                    </DataGrid>
+                </Grid>
 
             </Border>
 

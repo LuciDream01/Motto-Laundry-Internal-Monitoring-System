@@ -40,6 +40,11 @@ namespace MottoLaundry.Services
         // SECTION 2: STORAGE LOCATION LOOKUP
         // =====================================================
 
+        public Task<List<EmployeeModel>> GetActiveEmployeesAsync()
+        {
+            return _repository.GetActiveEmployeesAsync();
+        }
+
         public async Task<List<StorageModel>>
             GetActiveStorageLocationsAsync()
         {
@@ -59,10 +64,13 @@ namespace MottoLaundry.Services
             DateTime deadline =
                 order.CreatedAt.AddHours(order.TurnaroundTime);
 
-            if (order.IsDispatched)
+            if (order.IsDispatched && !order.DispatchedDate.HasValue)
                 return order.ScheduleStatus;
 
-            return DateTime.Now > deadline
+            DateTime referenceTime =
+                order.DispatchedDate ?? DateTime.Now;
+
+            return referenceTime > deadline
                 ? "Delayed"
                 : "On Schedule";
         }
@@ -719,24 +727,20 @@ namespace MottoLaundry.Services
                     "before dispatching.");
             }
 
-            // Calculate the schedule status before
-            // marking the order as dispatched.
-
-            string finalScheduleStatus =
-                CalculateScheduleStatus(order);
-
             // ==========================================
             // STEP 6: DISPATCH IN SQL SERVER
             // ==========================================
 
-            await _repository.DispatchOrderAsync(
-                order.TrackingNumber);
+            DateTime dispatchedDate =
+                await _repository.DispatchOrderAsync(
+                    order.TrackingNumber);
 
             // ==========================================
             // STEP 7: UPDATE SHARED ORDER MODEL
             // ==========================================
 
-            order.ScheduleStatus = finalScheduleStatus;
+            order.DispatchedDate = dispatchedDate;
+            order.ScheduleStatus = CalculateScheduleStatus(order);
             order.IsDispatched = true;
             order.ServiceStatus = "Dispatched";
             order.ProgressStage = "Dispatched";
@@ -818,6 +822,20 @@ namespace MottoLaundry.Services
         // =====================================================
         // SECTION 12: RETRIEVE ORDER PHOTOS
         // =====================================================
+
+        public async Task RemoveOrderPhotoAsync(
+            OrderModel order,
+            int photoId)
+        {
+            if (order == null || order.IsDispatched)
+                throw new InvalidOperationException(
+                    "Photos cannot be removed from a dispatched order.");
+
+            if (string.IsNullOrWhiteSpace(order.TrackingNumber) || photoId <= 0)
+                throw new ArgumentException("Invalid order or photo.");
+
+            await _repository.RemoveOrderPhotoAsync(order.TrackingNumber, photoId);
+        }
 
         public async Task<List<OrderPhotoModel>>
             GetOrderPhotosAsync(OrderModel order)

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ namespace MottoLaundry.ViewModel
         // =====================================================
 
         private readonly ReportService _reportService;
+        private readonly ReportPeriodService _periodService;
 
         // =====================================================
         // SECTION 2: ORDER COLLECTIONS
@@ -102,7 +104,14 @@ namespace MottoLaundry.ViewModel
         // =====================================================
 
         public ReportViewModel(ReportService reportService)
+            : this(reportService, new ReportPeriodService())
         {
+        }
+
+        public ReportViewModel(ReportService reportService, ReportPeriodService periodService)
+        {
+            _periodService = periodService ??
+                throw new ArgumentNullException(nameof(periodService));
             _reportService = reportService ??
                 throw new ArgumentNullException(
                     nameof(reportService));
@@ -126,6 +135,8 @@ namespace MottoLaundry.ViewModel
                 _allOrders =
                     await _reportService.GetOrdersAsync();
 
+                _reportAsOf = DateTime.Now;
+
                 // Populate both report collections.
 
                 RefreshIssueCollections();
@@ -133,6 +144,7 @@ namespace MottoLaundry.ViewModel
                 // Calculate the latest order distribution.
 
                 RefreshOrderStatusDistribution();
+                NotifyOverview();
             }
             finally
             {
@@ -149,13 +161,13 @@ namespace MottoLaundry.ViewModel
             // Retrieve filtered unresolved orders.
 
             var issues =
-                _reportService.GetOrderIssues(_allOrders);
+                _reportService.GetOrderIssues(CurrentIntakeOrders);
 
             // Retrieve filtered resolved orders.
 
             var resolvedIssues =
                 _reportService.GetResolvedOrderIssues(
-                    _allOrders);
+                    CurrentIntakeOrders);
 
             // Refresh unresolved order collection.
 
@@ -255,6 +267,7 @@ namespace MottoLaundry.ViewModel
                 // as On Schedule or Delayed.
 
                 RefreshOrderStatusDistribution();
+                NotifyOverview();
 
                 return true;
             }
@@ -313,9 +326,11 @@ namespace MottoLaundry.ViewModel
                 // Retrieve employee performance records
                 // through ReportService.
 
+                EmployeePerformance.Clear();
+
                 var employees =
-                    await _reportService
-                        .GetEmployeePerformanceAsync();
+                    await _periodService.GetEmployeePerformanceAsync(
+                        PeriodStart, PeriodEnd);
 
                 // Clear existing records to prevent
                 // duplicate employee entries.
@@ -371,7 +386,220 @@ namespace MottoLaundry.ViewModel
 
             OrderStatusDistribution =
                 _reportService.GetOrderStatusDistribution(
-                    _allOrders);
+                    CurrentIntakeOrders);
+        }
+
+        // =====================================================
+        // REPORTS OVERVIEW - CALENDAR PERIOD FILTERS
+        // =====================================================
+
+        private string _reportingPeriod = "Weekly";
+        private DateTime _reportAsOf = DateTime.Now;
+        private DateTime _reportDate = DateTime.Today;
+
+        public DateTime ReportDate => _reportDate;
+
+        public string ReportingPeriod => _reportingPeriod;
+
+        // Export file names use the same calendar boundaries as the report.
+        public DateTime ExportPeriodStart => PeriodStart;
+        public DateTime ExportPeriodEndInclusive => PeriodEnd.AddDays(-1);
+
+        private DateTime PeriodStart => _reportingPeriod switch
+        {
+            "Daily" => _reportDate.Date,
+            "Monthly" => new DateTime(_reportDate.Year, _reportDate.Month, 1),
+            _ => _reportDate.Date.AddDays(-((int)_reportDate.DayOfWeek + 6) % 7)
+        };
+
+        private DateTime PeriodEnd => _reportingPeriod switch
+        {
+            "Daily" => PeriodStart.AddDays(1),
+            "Monthly" => PeriodStart.AddMonths(1),
+            _ => PeriodStart.AddDays(7)
+        };
+
+        private DateTime PreviousStart => _reportingPeriod switch
+        {
+            "Daily" => PeriodStart.AddDays(-1),
+            "Monthly" => PeriodStart.AddMonths(-1),
+            _ => PeriodStart.AddDays(-7)
+        };
+
+        public string ReportingDateDisplay => _reportingPeriod == "Daily"
+            ? PeriodStart.ToString("MMM dd, yyyy")
+            : PeriodStart.Year != PeriodEnd.AddDays(-1).Year
+                ? $"{PeriodStart:MMM dd, yyyy} – {PeriodEnd.AddDays(-1):MMM dd, yyyy}"
+                : $"{PeriodStart:MMM dd} – {PeriodEnd.AddDays(-1):MMM dd, yyyy}";
+
+        public void SetReportingPeriod(string period)
+        {
+            SetReportingPeriod(period, _reportDate);
+        }
+
+        public void SetReportingPeriod(string period, DateTime reportDate)
+        {
+            if (period != "Daily" && period != "Weekly" && period != "Monthly")
+                throw new ArgumentException("Invalid reporting period.", nameof(period));
+
+            if (reportDate.Date > DateTime.Today)
+                throw new ArgumentException("Select today or an earlier date.", nameof(reportDate));
+
+            _reportingPeriod = period;
+            _reportDate = reportDate.Date;
+            _reportAsOf = DateTime.Now;
+            RefreshIssueCollections();
+            RefreshOrderStatusDistribution();
+            NotifyOverview();
+        }
+
+        // Schedule and issue percentages use orders received in the period.
+        // Previous-period classifications reflect current stored order state.
+        private List<OrderModel> IntakeOrders(DateTime start, DateTime end) =>
+            _allOrders.Where(o => o.CreatedAt >= start && o.CreatedAt < end &&
+                o.CreatedAt <= _reportAsOf).ToList();
+
+        private List<OrderModel> CurrentIntakeOrders => IntakeOrders(PeriodStart, PeriodEnd);
+        private List<OrderModel> PreviousIntakeOrders => IntakeOrders(PreviousStart, PeriodStart);
+
+        public sealed class CompletedOrderRecord
+        {
+            public string TrackingNumber { get; set; } = "";
+            public string Service { get; set; } = "";
+            public string CustomerName { get; set; } = "";
+            public string ServiceCode { get; set; } = "";
+            public int QuantityIn { get; set; }
+            public string Status { get; set; } = "";
+            public string IssueNote { get; set; } = "";
+            public double Load { get; set; }
+            public DateTime DispatchedDate { get; set; }
+            public double Hours { get; set; }
+        }
+
+        // Turnaround and the order record use the actual dispatch date.
+        private List<CompletedOrderRecord> GetCompletedRecords(DateTime start, DateTime end) =>
+            _allOrders.Where(o => o.IsDispatched && o.DispatchedDate.HasValue &&
+                o.DispatchedDate.Value >= o.CreatedAt && o.DispatchedDate.Value >= start &&
+                o.DispatchedDate.Value < end && o.DispatchedDate.Value <= _reportAsOf)
+                .OrderByDescending(o => o.DispatchedDate)
+                .Select(o => new CompletedOrderRecord
+                {
+                    TrackingNumber = o.TrackingNumber,
+                    CustomerName = o.CustomerName,
+                    ServiceCode = o.ServiceCode,
+                    QuantityIn = o.QuantityIn,
+                    Status = o.ServiceStatus,
+                    IssueNote = o.Notes ?? "",
+                    Service = string.IsNullOrWhiteSpace(o.ServiceName) ? o.ServiceCode : o.ServiceName,
+                    Load = o.Load,
+                    DispatchedDate = o.DispatchedDate.Value,
+                    Hours = (o.DispatchedDate.Value - o.CreatedAt).TotalHours
+                }).ToList();
+
+        public IReadOnlyList<CompletedOrderRecord> CompletedOrderRecords =>
+            GetCompletedRecords(PeriodStart, PeriodEnd);
+
+        public int CompletedOrderCount => CompletedOrderRecords.Count;
+
+        private static double? AverageHours(IReadOnlyList<CompletedOrderRecord> records) =>
+            records.Count == 0 ? (double?)null : records.Average(o => o.Hours);
+
+        public string AverageTurnaroundDisplay => AverageHours(CompletedOrderRecords) is double hours
+            ? $"{hours:0.##} Hours" : "—";
+
+        private static bool IsIssue(OrderModel order) => order.IssueStatus == "Issue";
+
+        private bool IsDelayed(OrderModel order) =>
+            (order.IsDispatched ? (order.DispatchedDate ?? order.CreatedAt) : _reportAsOf)
+            > order.CreatedAt.AddHours(order.TurnaroundTime);
+
+        private static double? Percentage(List<OrderModel> orders, Func<OrderModel, bool> predicate) =>
+            orders.Count == 0 ? (double?)null : 100.0 * orders.Count(predicate) / orders.Count;
+
+        private static string FormatPercentage(double? value) => value.HasValue ? $"{value.Value:0.#}%" : "—";
+        private bool IsOnSchedule(OrderModel order) => !IsIssue(order) && !IsDelayed(order);
+        private bool IsDelayedWithoutIssue(OrderModel order) => !IsIssue(order) && IsDelayed(order);
+
+        public string OnScheduleDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsOnSchedule));
+        public string DelayedDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsDelayedWithoutIssue));
+        public string IssuesDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsIssue));
+
+        private static string Compare(double? current, double? previous, string unit)
+        {
+            if (!current.HasValue || !previous.HasValue)
+                return "No comparison data";
+            double difference = current.Value - previous.Value;
+            return $"{difference:+0.##;-0.##;0} {unit} vs previous";
+        }
+
+        public string AverageComparison => Compare(AverageHours(CompletedOrderRecords),
+            AverageHours(GetCompletedRecords(PreviousStart, PeriodStart)), "hrs");
+        public string OnScheduleComparison => Compare(Percentage(CurrentIntakeOrders, IsOnSchedule),
+            Percentage(PreviousIntakeOrders, IsOnSchedule), "pp");
+        public string DelayedComparison => Compare(Percentage(CurrentIntakeOrders, IsDelayedWithoutIssue),
+            Percentage(PreviousIntakeOrders, IsDelayedWithoutIssue), "pp");
+        public string IssuesComparison => Compare(Percentage(CurrentIntakeOrders, IsIssue),
+            Percentage(PreviousIntakeOrders, IsIssue), "pp");
+
+        // Chart buckets follow the same intake and dispatch rules as the KPIs.
+        public sealed class ReportChartPoint
+        {
+            public string Label { get; set; } = "";
+            public double? AverageHours { get; set; }
+            public int OnSchedule { get; set; }
+            public int Delayed { get; set; }
+            public int Issues { get; set; }
+            public int Completed { get; set; }
+        }
+
+        public IReadOnlyList<ReportChartPoint> ChartPoints
+        {
+            get
+            {
+                var points = new List<ReportChartPoint>();
+                var intake = CurrentIntakeOrders;
+                var completed = CompletedOrderRecords;
+                for (DateTime start = PeriodStart; start < PeriodEnd;)
+                {
+                    DateTime end = ReportingPeriod == "Daily" ? start.AddHours(4)
+                        : start.AddDays(ReportingPeriod == "Monthly" ? 7 : 1);
+                    if (end > PeriodEnd) end = PeriodEnd;
+                    DateTime from = start, to = end;
+                    var orders = intake.Where(o => o.CreatedAt >= from && o.CreatedAt < to).ToList();
+                    var dispatched = completed.Where(o => o.DispatchedDate >= from && o.DispatchedDate < to).ToList();
+                    points.Add(new ReportChartPoint
+                    {
+                        Label = ReportingPeriod == "Daily" ? start.ToString("HH:mm")
+                            : ReportingPeriod == "Weekly" ? start.ToString("ddd")
+                            : $"{start.Day}–{end.AddDays(-1).Day}",
+                        AverageHours = AverageHours(dispatched),
+                        Completed = dispatched.Count,
+                        OnSchedule = orders.Count(IsOnSchedule),
+                        Delayed = orders.Count(IsDelayedWithoutIssue),
+                        Issues = orders.Count(IsIssue)
+                    });
+                    start = end;
+                }
+                return points;
+            }
+        }
+
+        private void NotifyOverview()
+        {
+            OnPropertyChanged(nameof(ChartPoints));
+            OnPropertyChanged(nameof(ReportingPeriod));
+            OnPropertyChanged(nameof(ReportDate));
+            OnPropertyChanged(nameof(ReportingDateDisplay));
+            OnPropertyChanged(nameof(CompletedOrderRecords));
+            OnPropertyChanged(nameof(CompletedOrderCount));
+            OnPropertyChanged(nameof(AverageTurnaroundDisplay));
+            OnPropertyChanged(nameof(OnScheduleDisplay));
+            OnPropertyChanged(nameof(DelayedDisplay));
+            OnPropertyChanged(nameof(IssuesDisplay));
+            OnPropertyChanged(nameof(AverageComparison));
+            OnPropertyChanged(nameof(OnScheduleComparison));
+            OnPropertyChanged(nameof(DelayedComparison));
+            OnPropertyChanged(nameof(IssuesComparison));
         }
 
         // =====================================================

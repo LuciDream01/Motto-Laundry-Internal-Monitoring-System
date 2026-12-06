@@ -307,7 +307,7 @@
             <Setter Property="Background" Value="#FCA5A5"/>
         </Style>
 
-        <Style x:Key="EmployeeTextBoxStyle" TargetType="TextBox">
+        <Style x:Key="EmployeeComboBoxStyle" TargetType="ComboBox">
             <Setter Property="Height" Value="30"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Padding" Value="6,3"/>
@@ -1085,399 +1085,440 @@
                 <Border x:Name="UpdateStatusPanel"
                         Grid.Column="2"
                         Style="{StaticResource CardStyle}"
-                        Padding="14"
                         Visibility="Collapsed"
-                        BorderBrush="#555555"
+                        BorderBrush="#D8D9E8"
                         BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <!-- FIXED CUSTOMER INFORMATION -->
+                        <Border Background="#08065E" CornerRadius="13,13,0,0" Padding="16,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Customer Information" Foreground="#DCE8FF" FontSize="11"/>
+                                    <WrapPanel Margin="0,4,0,6">
+                                        <TextBlock x:Name="txtSelectedTracking" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                                        <TextBlock Text=" · " FontSize="16" Foreground="White"/>
+                                        <TextBlock x:Name="txtSelectedCustomer" FontSize="16" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" MaxWidth="245"/>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Border Background="#34317F" CornerRadius="9" Padding="7,3" Margin="0,0,5,5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Service " Foreground="White" FontSize="10"/>
+                                                <TextBlock x:Name="txtSelectedService" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#34317F" CornerRadius="9" Padding="7,3" Margin="0,0,5,5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="txtSelectedLoad" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#34317F" CornerRadius="9" Padding="7,3" Margin="0,0,5,5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="txtSelectedQuantityIn" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#34317F" CornerRadius="9" Padding="7,3" Margin="0,0,5,5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="txtServiceStatus" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="White" CornerRadius="9" Padding="7,3" Margin="0,0,5,5">
+                                            <TextBlock x:Name="txtScheduleStatus" FontSize="10" FontWeight="SemiBold"/>
+                                        </Border>
+                                        <Border x:Name="complaintBadge" Background="#FFD39B" CornerRadius="9" Padding="7,3" Margin="0,0,5,5" Visibility="Collapsed">
+                                            <TextBlock Text="⚑ Complaint" Foreground="#874000" FontSize="10"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <UniformGrid Columns="4" Margin="0,5,0,4">
+                                        <Border x:Name="barWashing" Height="5" Background="#57548C" CornerRadius="2" Margin="0,0,4,0"/>
+                                        <Border x:Name="barDrying" Height="5" Background="#57548C" CornerRadius="2" Margin="0,0,4,0"/>
+                                        <Border x:Name="barFolding" Height="5" Background="#57548C" CornerRadius="2" Margin="0,0,4,0"/>
+                                        <Border x:Name="barPacking" Height="5" Background="#57548C" CornerRadius="2" Margin="0,0,4,0"/>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="txtStageProgress" Foreground="White" FontSize="10" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="✕" Width="27" Height="27" Foreground="White" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Top" Click="btnCloseDetails_Click"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="14,12,14,12">
+                                <!-- PROGRESS TIMELINE -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="#DDE0EF" Width="2" HorizontalAlignment="Center" Margin="0,19,0,-10"/>
+                                    <Border x:Name="circleWashing" Width="24" Height="24" CornerRadius="12" Background="#F0F1FC" VerticalAlignment="Top">
+                                        <TextBlock x:Name="markerWashing" Text="1" Foreground="#08065E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <Grid Margin="0,0,0,5">
+                                            <TextBlock Text="Washing" Foreground="#08065E" FontWeight="SemiBold" FontSize="13"/>
+                                            <Border x:Name="badgeWashing" HorizontalAlignment="Right" CornerRadius="8" Background="#F0F1FC" Padding="7,3">
+                                                <TextBlock x:Name="labelWashing" FontSize="10" Foreground="#08065E"/>
+                                            </Border>
+                                        </Grid>
+                                        <CheckBox x:Name="chkWashing" IsEnabled="False" Visibility="Collapsed"/>
+                                        <ComboBox x:Name="cmbWashing" Visibility="Collapsed" Style="{StaticResource StageComboStyle}" SelectionChanged="StageCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Not Started"/>
+                                            <ComboBoxItem Content="Current"/>
+                                            <ComboBoxItem Content="Completed"/>
+                                        </ComboBox>
+                                        <Border x:Name="editorWashing" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
+                                            <StackPanel>
+                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <ComboBox x:Name="cmbWashingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
+                                                <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbWashing}">
+                                                    <Button Content="Not Started" Tag="{Binding ElementName=cmbWashing}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbWashing}" Value="0">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Current" Tag="{Binding ElementName=cmbWashing}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbWashing}" Value="1">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Completed" Tag="{Binding ElementName=cmbWashing}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbWashing}" Value="2">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="#DDE0EF" Width="2" HorizontalAlignment="Center" Margin="0,19,0,-10"/>
+                                    <Border x:Name="circleDrying" Width="24" Height="24" CornerRadius="12" Background="#F0F1FC" VerticalAlignment="Top">
+                                        <TextBlock x:Name="markerDrying" Text="2" Foreground="#08065E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <Grid Margin="0,0,0,5">
+                                            <TextBlock Text="Drying" Foreground="#08065E" FontWeight="SemiBold" FontSize="13"/>
+                                            <Border x:Name="badgeDrying" HorizontalAlignment="Right" CornerRadius="8" Background="#F0F1FC" Padding="7,3">
+                                                <TextBlock x:Name="labelDrying" FontSize="10" Foreground="#08065E"/>
+                                            </Border>
+                                        </Grid>
+                                        <CheckBox x:Name="chkDrying" IsEnabled="False" Visibility="Collapsed"/>
+                                        <ComboBox x:Name="cmbDrying" Visibility="Collapsed" Style="{StaticResource StageComboStyle}" SelectionChanged="StageCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Not Started"/>
+                                            <ComboBoxItem Content="Current"/>
+                                            <ComboBoxItem Content="Completed"/>
+                                        </ComboBox>
+                                        <Border x:Name="editorDrying" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
+                                            <StackPanel>
+                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <ComboBox x:Name="cmbDryingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
+                                                <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbDrying}">
+                                                    <Button Content="Not Started" Tag="{Binding ElementName=cmbDrying}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbDrying}" Value="0">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Current" Tag="{Binding ElementName=cmbDrying}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbDrying}" Value="1">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Completed" Tag="{Binding ElementName=cmbDrying}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbDrying}" Value="2">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="#DDE0EF" Width="2" HorizontalAlignment="Center" Margin="0,19,0,-10"/>
+                                    <Border x:Name="circleFolding" Width="24" Height="24" CornerRadius="12" Background="#F0F1FC" VerticalAlignment="Top">
+                                        <TextBlock x:Name="markerFolding" Text="3" Foreground="#08065E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <Grid Margin="0,0,0,5">
+                                            <TextBlock Text="Folding" Foreground="#08065E" FontWeight="SemiBold" FontSize="13"/>
+                                            <Border x:Name="badgeFolding" HorizontalAlignment="Right" CornerRadius="8" Background="#F0F1FC" Padding="7,3">
+                                                <TextBlock x:Name="labelFolding" FontSize="10" Foreground="#08065E"/>
+                                            </Border>
+                                        </Grid>
+                                        <CheckBox x:Name="chkFolding" IsEnabled="False" Visibility="Collapsed"/>
+                                        <ComboBox x:Name="cmbFolding" Visibility="Collapsed" Style="{StaticResource StageComboStyle}" SelectionChanged="StageCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Not Started"/>
+                                            <ComboBoxItem Content="Current"/>
+                                            <ComboBoxItem Content="Completed"/>
+                                        </ComboBox>
+                                        <Border x:Name="editorFolding" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
+                                            <StackPanel>
+                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <ComboBox x:Name="cmbFoldingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
+                                                <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbFolding}">
+                                                    <Button Content="Not Started" Tag="{Binding ElementName=cmbFolding}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbFolding}" Value="0">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Current" Tag="{Binding ElementName=cmbFolding}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbFolding}" Value="1">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Completed" Tag="{Binding ElementName=cmbFolding}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbFolding}" Value="2">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="#DDE0EF" Width="2" HorizontalAlignment="Center" Margin="0,19,0,-10"/>
+                                    <Border x:Name="circlePacking" Width="24" Height="24" CornerRadius="12" Background="#F0F1FC" VerticalAlignment="Top">
+                                        <TextBlock x:Name="markerPacking" Text="4" Foreground="#08065E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <Grid Margin="0,0,0,5">
+                                            <TextBlock Text="Packing" Foreground="#08065E" FontWeight="SemiBold" FontSize="13"/>
+                                            <Border x:Name="badgePacking" HorizontalAlignment="Right" CornerRadius="8" Background="#F0F1FC" Padding="7,3">
+                                                <TextBlock x:Name="labelPacking" FontSize="10" Foreground="#08065E"/>
+                                            </Border>
+                                        </Grid>
+                                        <CheckBox x:Name="chkPacking" IsEnabled="False" Visibility="Collapsed"/>
+                                        <ComboBox x:Name="cmbPacking" Visibility="Collapsed" Style="{StaticResource StageComboStyle}" SelectionChanged="StageCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Not Started"/>
+                                            <ComboBoxItem Content="Current"/>
+                                            <ComboBoxItem Content="Completed"/>
+                                        </ComboBox>
+                                        <Border x:Name="editorPacking" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
+                                            <StackPanel>
+                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <ComboBox x:Name="cmbPackingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
+                                                <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbPacking}">
+                                                    <Button Content="Not Started" Tag="{Binding ElementName=cmbPacking}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbPacking}" Value="0">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Current" Tag="{Binding ElementName=cmbPacking}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbPacking}" Value="1">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                    <Button Content="Completed" Tag="{Binding ElementName=cmbPacking}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Background" Value="#F0F1FC"/>
+                                                                <Setter Property="Foreground" Value="#08065E"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=cmbPacking}" Value="2">
+                                                                        <Setter Property="Background" Value="#08065E"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                                <!-- ============================================== -->
+                                <!-- STORAGE DETAILS SECTION -->
+                                <!-- ============================================== -->
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
+                                <TextBlock Text="Storage Details"
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
-                        <StackPanel Margin="6,6,6,12">
-
-                            <!-- ============================================== -->
-                            <!-- CUSTOMER INFORMATION -->
-                            <!-- ============================================== -->
-
-                            <Border Background="#08065E"
-                                    CornerRadius="10"
-                                    Padding="16"
-                                    Margin="0,0,0,15">
-
-                                <Grid>
+                                <Grid Margin="4,0,0,5">
 
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140"/>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0">
-
-                                        <TextBlock Text="Customer Information"
-                                                   FontSize="11"
-                                                   Foreground="#DCE8FF"
-                                                   Margin="0,0,0,8"/>
-
-                                        <!-- TRACKING NUMBER -->
-
-                                        <TextBlock x:Name="txtSelectedTracking"
-                                                   FontSize="18"
-                                                   FontWeight="Bold"
-                                                   Foreground="White"/>
-
-                                        <!-- CUSTOMER NAME -->
-
-                                        <TextBlock x:Name="txtSelectedCustomer"
-                                                   FontSize="14"
-                                                   Foreground="White"
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,5,0,0"/>
-
-                                        <Separator Background="#6872B5"
-                                                   Margin="0,12,0,12"/>
-
-                                        <Grid>
-
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-
-                                            <!-- SERVICE CODE -->
-
-                                            <StackPanel Grid.Row="0"
-                                                        Grid.Column="0"
-                                                        Margin="0,0,8,12">
-
-                                                <TextBlock Text="Service Code"
-                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
-
-                                                <TextBlock x:Name="txtSelectedService"
-                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
-
-                                            </StackPanel>
-
-                                            <!-- LOAD QUANTITY -->
-
-                                            <StackPanel Grid.Row="0"
-                                                        Grid.Column="1"
-                                                        Margin="0,0,0,12">
-
-                                                <TextBlock Text="Load Quantity"
-                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
-
-                                                <TextBlock x:Name="txtSelectedLoad"
-                                                           Text="—"
-                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
-
-                                            </StackPanel>
-
-                                            <!-- QUANTITY IN -->
-
-                                            <StackPanel Grid.Row="1"
-                                                        Grid.Column="0"
-                                                        Grid.ColumnSpan="2">
-
-                                                <TextBlock Text="Quantity In"
-                                                           Style="{StaticResource CustomerHeaderLabelStyle}"/>
-
-                                                <TextBlock x:Name="txtSelectedQuantityIn"
-                                                           Text="—"
-                                                           Style="{StaticResource CustomerHeaderValueStyle}"/>
-
-                                            </StackPanel>
-
-                                        </Grid>
-
-                                    </StackPanel>
-
-                                    <!-- CLOSE DETAILS -->
-
-                                    <Button Grid.Column="1"
-                                            Content="✕"
-                                            Width="27"
-                                            Height="27"
-                                            FontSize="13"
-                                            Foreground="White"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            Cursor="Hand"
-                                            VerticalAlignment="Top"
-                                            Click="btnCloseDetails_Click"/>
-
-                                </Grid>
-
-                            </Border>
-
-                            <!-- ============================================== -->
-                            <!-- STATUS INFORMATION -->
-                            <!-- ============================================== -->
-
-                            <TextBlock Text="Status Information"
-                                       Style="{StaticResource SectionTitleStyle}"/>
-
-                            <Grid Margin="4,0,0,15">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="36"/>
-                                    <RowDefinition Height="36"/>
-                                </Grid.RowDefinitions>
-
-                                <!-- SERVICE STATUS -->
-
-                                <TextBlock Grid.Row="0"
-                                           Grid.Column="0"
-                                           Text="Service Status"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <TextBlock x:Name="txtServiceStatus"
-                                           Grid.Row="0"
-                                           Grid.Column="1"
-                                           VerticalAlignment="Center"
-                                           FontWeight="SemiBold"
-                                           Foreground="#08065E"
-                                           FontSize="12"/>
-
-                                <!-- SCHEDULE STATUS -->
-
-                                <TextBlock Grid.Row="1"
-                                           Grid.Column="0"
-                                           Text="Schedule Status"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <TextBlock x:Name="txtScheduleStatus"
-                                           Grid.Row="1"
-                                           Grid.Column="1"
-                                           VerticalAlignment="Center"
-                                           FontWeight="SemiBold"
-                                           FontSize="12"
-                                           Foreground="#08065E"/>
-
-                            </Grid>
-
-                            <Separator Background="#DDDDDD"
-                                       Margin="0,0,0,14"/>
-
-                            <!-- ============================================== -->
-                            <!-- PROGRESS STAGES -->
-                            <!-- ============================================== -->
-
-                            <TextBlock Text="Progress Stage"
-                                       Style="{StaticResource SectionTitleStyle}"/>
-
-                            <TextBlock Text="Employee Name"
-                                       HorizontalAlignment="Right"
-                                       FontSize="11"
-                                       Foreground="#08065E"
-                                       Margin="0,0,4,6"/>
-
-                            <Grid>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="25"/>
-                                    <ColumnDefinition Width="65"/>
-                                    <ColumnDefinition Width="110"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="42"/>
-                                    <RowDefinition Height="42"/>
-                                    <RowDefinition Height="42"/>
-                                    <RowDefinition Height="42"/>
-                                </Grid.RowDefinitions>
-
-                                <!-- WASHING -->
-
-                                <CheckBox x:Name="chkWashing"
-                                          Grid.Row="0"
-                                          Grid.Column="0"
-                                          VerticalAlignment="Center"
-                                          IsEnabled="False"/>
-
-                                <TextBlock Grid.Row="0"
-                                           Grid.Column="1"
-                                           Text="Washing"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <ComboBox x:Name="cmbWashing"
-                                          Grid.Row="0"
-                                          Grid.Column="2"
-                                          Style="{StaticResource StageComboStyle}"
-                                          SelectionChanged="StageCombo_SelectionChanged">
-
-                                    <ComboBoxItem Content="Not Started"/>
-                                    <ComboBoxItem Content="Current"/>
-                                    <ComboBoxItem Content="Completed"/>
-
-                                </ComboBox>
-
-                                <TextBox x:Name="txtWashingEmployee"
-                                         Grid.Row="0"
-                                         Grid.Column="3"
-                                         Style="{StaticResource EmployeeTextBoxStyle}"/>
-
-                                <!-- DRYING -->
-
-                                <CheckBox x:Name="chkDrying"
-                                          Grid.Row="1"
-                                          Grid.Column="0"
-                                          VerticalAlignment="Center"
-                                          IsEnabled="False"/>
-
-                                <TextBlock Grid.Row="1"
-                                           Grid.Column="1"
-                                           Text="Drying"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <ComboBox x:Name="cmbDrying"
-                                          Grid.Row="1"
-                                          Grid.Column="2"
-                                          Style="{StaticResource StageComboStyle}"
-                                          SelectionChanged="StageCombo_SelectionChanged">
-
-                                    <ComboBoxItem Content="Not Started"/>
-                                    <ComboBoxItem Content="Current"/>
-                                    <ComboBoxItem Content="Completed"/>
-
-                                </ComboBox>
-
-                                <TextBox x:Name="txtDryingEmployee"
-                                         Grid.Row="1"
-                                         Grid.Column="3"
-                                         Style="{StaticResource EmployeeTextBoxStyle}"/>
-
-                                <!-- FOLDING -->
-
-                                <CheckBox x:Name="chkFolding"
-                                          Grid.Row="2"
-                                          Grid.Column="0"
-                                          VerticalAlignment="Center"
-                                          IsEnabled="False"/>
-
-                                <TextBlock Grid.Row="2"
-                                           Grid.Column="1"
-                                           Text="Folding"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <ComboBox x:Name="cmbFolding"
-                                          Grid.Row="2"
-                                          Grid.Column="2"
-                                          Style="{StaticResource StageComboStyle}"
-                                          SelectionChanged="StageCombo_SelectionChanged">
-
-                                    <ComboBoxItem Content="Not Started"/>
-                                    <ComboBoxItem Content="Current"/>
-                                    <ComboBoxItem Content="Completed"/>
-
-                                </ComboBox>
-
-                                <TextBox x:Name="txtFoldingEmployee"
-                                         Grid.Row="2"
-                                         Grid.Column="3"
-                                         Style="{StaticResource EmployeeTextBoxStyle}"/>
-
-                                <!-- PACKING -->
-
-                                <CheckBox x:Name="chkPacking"
-                                          Grid.Row="3"
-                                          Grid.Column="0"
-                                          VerticalAlignment="Center"
-                                          IsEnabled="False"/>
-
-                                <TextBlock Grid.Row="3"
-                                           Grid.Column="1"
-                                           Text="Packing"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-
-                                <ComboBox x:Name="cmbPacking"
-                                          Grid.Row="3"
-                                          Grid.Column="2"
-                                          Style="{StaticResource StageComboStyle}"
-                                          SelectionChanged="StageCombo_SelectionChanged">
-
-                                    <ComboBoxItem Content="Not Started"/>
-                                    <ComboBoxItem Content="Current"/>
-                                    <ComboBoxItem Content="Completed"/>
-
-                                </ComboBox>
-
-                                <TextBox x:Name="txtPackingEmployee"
-                                         Grid.Row="3"
-                                         Grid.Column="3"
-                                         Style="{StaticResource EmployeeTextBoxStyle}"/>
-
-                            </Grid>
-
-                            <Separator Background="#DDDDDD"
-                                       Margin="0,14,0,14"/>
-
-                            <!-- ============================================== -->
-                            <!-- STORAGE DETAILS SECTION -->
-                            <!-- ============================================== -->
-
-                            <TextBlock Text="Storage Details"
-                                       Style="{StaticResource SectionTitleStyle}"/>
-
-                            <Grid Margin="4,0,0,5">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="44"/>
-                                    <RowDefinition Height="44"/>
-                                    <RowDefinition Height="44"/>
-                                </Grid.RowDefinitions>
-
-                                <!-- QUANTITY OUT -->
-
-                                <TextBlock Grid.Row="0"
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="44"/>
+                                        <RowDefinition Height="44"/>
+                                        <RowDefinition Height="44"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- QUANTITY OUT -->
+
+                                    <TextBlock Grid.Row="0"
                                            Grid.Column="0"
                                            Text="Quantity Out"
                                            Style="{StaticResource FieldLabelStyle}"/>
 
-                                <TextBox x:Name="txtQuantityOut"
-                                         Grid.Row="0"
+                                    <Grid Grid.Row="0" Grid.Column="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="30"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="−" Tag="{Binding ElementName=txtQuantityOut}" Click="QuantityStep_Click" IsEnabled="{Binding IsEnabled, ElementName=txtQuantityOut}" Margin="0,6,2,6"/>
+                                        <TextBox x:Name="txtQuantityOut"
                                          Grid.Column="1"
                                          Style="{StaticResource StorageTextBoxStyle}"
                                          IsEnabled="False"
                                          ToolTip="Actual number of laundry items after processing."/>
+                                        <Button Grid.Column="2" Content="+" Tag="{Binding ElementName=txtQuantityOut}" Click="QuantityStep_Click" IsEnabled="{Binding IsEnabled, ElementName=txtQuantityOut}" Margin="2,6,0,6"/>
+                                    </Grid>
 
-                                <!-- QUANTITY OF BAGS -->
+                                    <!-- QUANTITY OF BAGS -->
 
-                                <TextBlock Grid.Row="1"
+                                    <TextBlock Grid.Row="1"
                                            Grid.Column="0"
                                            Text="Quantity of Bags"
                                            Style="{StaticResource FieldLabelStyle}"/>
 
-                                <TextBox x:Name="txtBagQuantity"
-                                         Grid.Row="1"
+                                    <Grid Grid.Row="1" Grid.Column="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="30"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="−" Tag="{Binding ElementName=txtBagQuantity}" Click="QuantityStep_Click" IsEnabled="{Binding IsEnabled, ElementName=txtBagQuantity}" Margin="0,6,2,6"/>
+                                        <TextBox x:Name="txtBagQuantity"
                                          Grid.Column="1"
                                          Style="{StaticResource StorageTextBoxStyle}"
                                          IsEnabled="False"
                                          ToolTip="Total number of bags used for this order."/>
+                                        <Button Grid.Column="2" Content="+" Tag="{Binding ElementName=txtBagQuantity}" Click="QuantityStep_Click" IsEnabled="{Binding IsEnabled, ElementName=txtBagQuantity}" Margin="2,6,0,6"/>
+                                    </Grid>
 
-                                <!-- STORAGE LOCATION -->
+                                    <!-- STORAGE LOCATION -->
 
-                                <TextBlock Grid.Row="2"
+                                    <TextBlock Grid.Row="2"
                                            Grid.Column="0"
                                            Text="Storage Location"
                                            Style="{StaticResource FieldLabelStyle}"/>
 
-                                <ComboBox x:Name="cmbStorageLocation"
+                                    <ComboBox x:Name="cmbStorageLocation"
                                           Grid.Row="2"
                                           Grid.Column="1"
                                           Style="{StaticResource StorageComboBoxStyle}"
@@ -1488,87 +1529,71 @@
                                           IsEnabled="False"
                                           ToolTip="Select the assigned storage location."/>
 
-                            </Grid>
+                                </Grid>
 
-                            <!-- STORAGE INSTRUCTIONS -->
+                                <!-- STORAGE INSTRUCTIONS -->
 
-                            <TextBlock x:Name="txtStorageHelper"
-                                       Visibility="Collapsed"/>
+                                <TextBlock x:Name="txtStorageHelper"
+                                       FontSize="10" Foreground="#526080" TextWrapping="Wrap" Margin="4,4,0,10"/>
 
-                            <!-- ============================================== -->
-                            <!-- UPDATE STATUS BUTTON -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- NEW: UPLOADED PHOTOS SECTION -->
+                                <!-- ============================================== -->
 
-                            <Button x:Name="btnUpdateStatus"
-                                    Content="Update Status"
-                                    Style="{StaticResource EditableActionButtonStyle}"
-                                    HorizontalAlignment="Right"
-                                    MinWidth="125"
-                                    Height="38"
-                                    Margin="0,14,0,14"
-                                    Click="btnUpdateStatus_Click"/>
+                                <Grid Margin="4,0,0,10">
 
-                            <Separator Background="#777777"
-                                       Margin="0,0,0,14"/>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                            <!-- ============================================== -->
-                            <!-- NEW: UPLOADED PHOTOS SECTION -->
-                            <!-- ============================================== -->
-
-                            <Grid Margin="4,0,0,10">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0"
+                                    <TextBlock Grid.Column="0"
                                            Text="Uploaded Photos"
                                            FontSize="15"
                                            FontWeight="Bold"
                                            Foreground="#08065E"
                                            VerticalAlignment="Center"/>
 
-                                <!-- PHOTO COUNTER -->
+                                    <!-- PHOTO COUNTER -->
 
-                                <Border Grid.Column="1"
+                                    <Border Grid.Column="1"
                                         Background="#DCE8FF"
                                         CornerRadius="5"
                                         Padding="8,4">
 
-                                    <TextBlock Text="{Binding PhotoCount, StringFormat={}{0} Photos}"
+                                        <TextBlock Text="{Binding PhotoCount, StringFormat={}{0} Photos}"
                                                Foreground="#08065E"
                                                FontSize="10"
                                                FontWeight="SemiBold"/>
 
-                                </Border>
+                                    </Border>
 
-                            </Grid>
+                                </Grid>
 
-                            <!-- ============================================== -->
-                            <!-- PHOTO LOADING INDICATOR -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- PHOTO LOADING INDICATOR -->
+                                <!-- ============================================== -->
 
-                            <StackPanel Margin="4,0,4,10"
+                                <StackPanel Margin="4,0,4,10"
                                         Visibility="{Binding IsLoadingPhotos, Converter={StaticResource BoolToVisibility}}">
 
-                                <TextBlock Text="Loading photos..."
+                                    <TextBlock Text="Loading photos..."
                                            FontSize="11"
                                            Foreground="#777777"
                                            Margin="0,0,0,6"/>
 
-                                <ProgressBar Height="4"
+                                    <ProgressBar Height="4"
                                              IsIndeterminate="True"
                                              Foreground="#08065E"
                                              Background="#DCE8FF"/>
 
-                            </StackPanel>
+                                </StackPanel>
 
-                            <!-- ============================================== -->
-                            <!-- PHOTO LOAD ERROR -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- PHOTO LOAD ERROR -->
+                                <!-- ============================================== -->
 
-                            <Border Background="#FFF2F2"
+                                <Border Background="#FFF2F2"
                                     BorderBrush="#F2B8B8"
                                     BorderThickness="1"
                                     CornerRadius="6"
@@ -1576,28 +1601,28 @@
                                     Margin="4,0,4,10"
                                     Visibility="{Binding HasPhotoLoadError, Converter={StaticResource BoolToVisibility}}">
 
-                                <StackPanel>
+                                    <StackPanel>
 
-                                    <TextBlock Text="{Binding PhotoLoadError}"
+                                        <TextBlock Text="{Binding PhotoLoadError}"
                                                Foreground="#C52936"
                                                FontSize="11"
                                                TextWrapping="Wrap"/>
 
-                                    <Button Content="Retry"
+                                        <Button Content="Retry"
                                             Style="{StaticResource PrimaryButtonStyle}"
                                             HorizontalAlignment="Right"
                                             Margin="0,8,0,0"
                                             Click="btnRetryPhotos_Click"/>
 
-                                </StackPanel>
+                                    </StackPanel>
 
-                            </Border>
+                                </Border>
 
-                            <!-- ============================================== -->
-                            <!-- EMPTY PHOTO STATE -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- EMPTY PHOTO STATE -->
+                                <!-- ============================================== -->
 
-                            <Border Background="#F7F8FC"
+                                <Border Background="#F7F8FC"
                                     BorderBrush="#DDDDDD"
                                     BorderThickness="1"
                                     CornerRadius="6"
@@ -1605,18 +1630,18 @@
                                     Margin="4,0,4,10"
                                     Visibility="{Binding HasNoPhotos, Converter={StaticResource BoolToVisibility}}">
 
-                                <StackPanel HorizontalAlignment="Center">
+                                    <StackPanel HorizontalAlignment="Center">
 
-                                    <!-- IMAGE PLACEHOLDER ICON -->
+                                        <!-- IMAGE PLACEHOLDER ICON -->
 
-                                    <Viewbox Width="30"
+                                        <Viewbox Width="30"
                                              Height="30"
                                              Margin="0,0,0,8">
 
-                                        <Canvas Width="32"
+                                            <Canvas Width="32"
                                                 Height="32">
 
-                                            <Rectangle Width="28"
+                                                <Rectangle Width="28"
                                                        Height="24"
                                                        Canvas.Left="2"
                                                        Canvas.Top="4"
@@ -1625,73 +1650,74 @@
                                                        Stroke="#999999"
                                                        StrokeThickness="1.5"/>
 
-                                            <Ellipse Width="5"
+                                                <Ellipse Width="5"
                                                      Height="5"
                                                      Canvas.Left="20"
                                                      Canvas.Top="8"
                                                      Fill="#999999"/>
 
-                                            <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
+                                                <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
                                                   Stroke="#999999"
                                                   StrokeThickness="1.5"
                                                   StrokeLineJoin="Round"/>
 
-                                        </Canvas>
+                                            </Canvas>
 
-                                    </Viewbox>
+                                        </Viewbox>
 
-                                    <TextBlock Text="No photos uploaded."
+                                        <TextBlock Text="No photos uploaded."
                                                Foreground="#777777"
                                                FontSize="12"
                                                TextAlignment="Center"/>
 
-                                </StackPanel>
+                                    </StackPanel>
 
-                            </Border>
+                                </Border>
 
-                            <!-- ============================================== -->
-                            <!-- PHOTO THUMBNAIL COLLECTION -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- PHOTO THUMBNAIL COLLECTION -->
+                                <!-- ============================================== -->
 
-                            <ItemsControl x:Name="itemsOrderPhotos"
+                                <ItemsControl x:Name="itemsOrderPhotos"
                                           ItemsSource="{Binding OrderPhotos}"
                                           Margin="4,0,0,0"
                                           Visibility="{Binding HasPhotos, Converter={StaticResource BoolToVisibility}}">
 
-                                <ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel>
 
-                                    <ItemsPanelTemplate>
+                                        <ItemsPanelTemplate>
 
-                                        <WrapPanel Orientation="Horizontal"/>
+                                            <WrapPanel Orientation="Horizontal"/>
 
-                                    </ItemsPanelTemplate>
+                                        </ItemsPanelTemplate>
 
-                                </ItemsControl.ItemsPanel>
+                                    </ItemsControl.ItemsPanel>
 
-                                <ItemsControl.ItemTemplate>
+                                    <ItemsControl.ItemTemplate>
 
-                                    <DataTemplate>
+                                        <DataTemplate>
 
-                                        <Button Style="{StaticResource PhotoThumbnailButtonStyle}"
+                                            <Grid>
+                                                <Button Style="{StaticResource PhotoThumbnailButtonStyle}"
                                                 Tag="{Binding}"
                                                 Click="PhotoThumbnail_Click"
                                                 ToolTip="Click to enlarge photo">
 
-                                            <Grid ClipToBounds="True">
+                                                    <Grid ClipToBounds="True">
 
-                                                <!-- FALLBACK WHEN PHOTO IS UNAVAILABLE -->
+                                                        <!-- FALLBACK WHEN PHOTO IS UNAVAILABLE -->
 
-                                                <StackPanel HorizontalAlignment="Center"
+                                                        <StackPanel HorizontalAlignment="Center"
                                                             VerticalAlignment="Center">
 
-                                                    <Viewbox Width="26"
+                                                            <Viewbox Width="26"
                                                              Height="26"
                                                              Margin="0,0,0,4">
 
-                                                        <Canvas Width="32"
+                                                                <Canvas Width="32"
                                                                 Height="32">
 
-                                                            <Rectangle Width="28"
+                                                                    <Rectangle Width="28"
                                                                        Height="24"
                                                                        Canvas.Left="2"
                                                                        Canvas.Top="4"
@@ -1700,112 +1726,84 @@
                                                                        Stroke="#999999"
                                                                        StrokeThickness="1.5"/>
 
-                                                            <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
+                                                                    <Path Data="M 4,25 L 12,15 L 18,21 L 23,16 L 28,25"
                                                                   Stroke="#999999"
                                                                   StrokeThickness="1.5"/>
 
-                                                        </Canvas>
+                                                                </Canvas>
 
-                                                    </Viewbox>
+                                                            </Viewbox>
 
-                                                    <TextBlock Text="Unavailable"
+                                                            <TextBlock Text="Unavailable"
                                                                Foreground="#777777"
                                                                FontSize="9"
                                                                TextAlignment="Center"/>
 
-                                                </StackPanel>
+                                                        </StackPanel>
 
-                                                <!-- THUMBNAIL IMAGE -->
-                                                <!-- Loaded safely in code-behind -->
+                                                        <!-- THUMBNAIL IMAGE -->
+                                                        <!-- Loaded safely in code-behind -->
 
-                                                <Image Stretch="UniformToFill"
+                                                        <Image Stretch="UniformToFill"
                                                        HorizontalAlignment="Stretch"
                                                        VerticalAlignment="Stretch"
                                                        Loaded="PhotoThumbnail_Loaded"
                                                        DataContextChanged="PhotoThumbnail_DataContextChanged"
                                                        SnapsToDevicePixels="True"/>
 
+                                                    </Grid>
+
+                                                </Button>
+                                                <Button Content="×"
+                                                        Tag="{Binding}"
+                                                        Click="RemovePhoto_Click"
+                                                        ToolTip="Remove photo"
+                                                        Width="22" Height="22"
+                                                        Margin="0,3,11,0"
+                                                        HorizontalAlignment="Right"
+                                                        VerticalAlignment="Top"
+                                                        Background="#C52936"
+                                                        Foreground="White"
+                                                        FontSize="16"
+                                                        FontWeight="Bold"
+                                                        Padding="0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContext.IsSelectedOrderDispatched, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                                    <Setter Property="IsEnabled" Value="False"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
                                             </Grid>
 
-                                        </Button>
+                                        </DataTemplate>
 
-                                    </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
 
-                                </ItemsControl.ItemTemplate>
+                                </ItemsControl>
 
-                            </ItemsControl>
+                                <Button x:Name="btnUploadPhoto" Content="+ Add photo" Height="32" Style="{StaticResource EditableActionButtonStyle}" Click="btnUploadPhoto_Click" Margin="0,0,0,12"/>
+                                <!-- ============================================== -->
+                                <!-- NOTES SECTION -->
+                                <!-- ============================================== -->
 
-                            <!-- ============================================== -->
-                            <!-- PHOTO UPLOAD AND DISPATCH BUTTONS -->
-                            <!-- ============================================== -->
-
-                            <Grid>
-
-                                <Grid.Style>
-
-                                    <Style TargetType="Grid">
-
-                                        <Setter Property="Margin"
-                                                Value="0,0,0,12"/>
-
-                                        <Style.Triggers>
-
-                                            <DataTrigger Binding="{Binding IsSelectedOrderDispatched}"
-                                                         Value="True">
-
-                                                <Setter Property="Visibility"
-                                                        Value="Collapsed"/>
-
-                                            </DataTrigger>
-
-                                        </Style.Triggers>
-
-                                    </Style>
-
-                                </Grid.Style>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <Button x:Name="btnUploadPhoto"
-                                        Grid.Column="0"
-                                        Content="Upload Photo"
-                                        Height="38"
-                                        HorizontalAlignment="Stretch"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Click="btnUploadPhoto_Click"/>
-
-                                <Button x:Name="btnDispatchOrder"
-                                        Grid.Column="2"
-                                        Content="Dispatch"
-                                        Height="38"
-                                        HorizontalAlignment="Stretch"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Click="btnDispatchOrder_Click"/>
-
-                            </Grid>
-
-                            <Separator Background="#DDDDDD"
-                                       Margin="0,8,0,14"/>
-
-                            <!-- ============================================== -->
-                            <!-- NOTES SECTION -->
-                            <!-- ============================================== -->
-
-                            <TextBlock Text="Note:"
+                                <TextBlock Text="COMPLAINT NOTE"
                                        FontSize="12"
                                        Foreground="#08065E"
                                        Margin="0,0,0,5"/>
 
-                            <!-- ============================================== -->
-                            <!-- EDITABLE NOTES: BEFORE DISPATCH -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- EDITABLE NOTES: BEFORE DISPATCH -->
+                                <!-- ============================================== -->
 
-                            <TextBox x:Name="txtNotes"
-                                     Height="115"
+                                <TextBox x:Name="txtNotes"
+                                     Height="85"
                                      FontSize="12"
                                      TextWrapping="Wrap"
                                      AcceptsReturn="True"
@@ -1813,32 +1811,32 @@
                                      VerticalScrollBarVisibility="Auto"
                                      Visibility="{Binding ShowEditableNotes, Converter={StaticResource BoolToVisibility}}"/>
 
-                            <!-- ============================================== -->
-                            <!-- READ-ONLY NOTES: AFTER DISPATCH -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- READ-ONLY NOTES: AFTER DISPATCH -->
+                                <!-- ============================================== -->
 
-                            <Border x:Name="ReadOnlyNotesPanel"
+                                <Border x:Name="ReadOnlyNotesPanel"
                                     Style="{StaticResource ReadOnlyNotesBoxStyle}"
                                     Visibility="{Binding ShowReadOnlyNotes, Converter={StaticResource BoolToVisibility}}">
 
-                                <StackPanel>
+                                    <StackPanel>
 
-                                    <TextBlock x:Name="txtSavedNotes"
+                                        <TextBlock x:Name="txtSavedNotes"
                                                Text="{Binding DisplayNotes}"
                                                Foreground="#08065E"
                                                FontSize="12"
                                                TextWrapping="Wrap"
                                                LineHeight="19"/>
 
-                                </StackPanel>
+                                    </StackPanel>
 
-                            </Border>
+                                </Border>
 
-                            <!-- ============================================== -->
-                            <!-- DISPATCHED ORDER CONFIRMATION -->
-                            <!-- ============================================== -->
+                                <!-- ============================================== -->
+                                <!-- DISPATCHED ORDER CONFIRMATION -->
+                                <!-- ============================================== -->
 
-                            <Border Background="#E8F7EE"
+                                <Border Background="#E8F7EE"
                                     BorderBrush="#B8E2C7"
                                     BorderThickness="1"
                                     CornerRadius="6"
@@ -1846,33 +1844,47 @@
                                     Margin="0,14,0,0"
                                     Visibility="{Binding IsSelectedOrderDispatched, Converter={StaticResource BoolToVisibility}}">
 
-                                <StackPanel>
+                                    <StackPanel>
 
-                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel Orientation="Horizontal">
 
-                                        <TextBlock Text="✓"
+                                            <TextBlock Text="✓"
                                                    FontSize="15"
                                                    FontWeight="Bold"
                                                    Foreground="#239D57"
                                                    Margin="0,0,7,0"/>
 
-                                        <TextBlock Text="Order Dispatched"
+                                            <TextBlock Text="Order Dispatched"
                                                    FontSize="12"
                                                    FontWeight="SemiBold"
                                                    Foreground="#239D57"
                                                    VerticalAlignment="Center"/>
 
+                                        </StackPanel>
+
+
                                     </StackPanel>
 
+                                </Border>
 
-                                </StackPanel>
-
-                            </Border>
-
-                        </StackPanel>
-
-                    </ScrollViewer>
-
+                            </StackPanel>
+                        </ScrollViewer>
+                        <!-- FIXED UPDATE AND DISPATCH FOOTER -->
+                        <Border Grid.Row="2" Background="White" BorderBrush="#E2E3EE" BorderThickness="0,1,0,0" CornerRadius="0,0,13,13" Padding="12,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="btnUpdateStatus" Content="Update" Height="36" Style="{StaticResource EditableActionButtonStyle}" Click="btnUpdateStatus_Click"/>
+                                    <Button x:Name="btnDispatchOrder" Grid.Column="2" Content="Dispatch" Height="36" Background="#21864C" Style="{StaticResource EditableActionButtonStyle}" Click="btnDispatchOrder_Click"/>
+                                </Grid>
+                                <TextBlock x:Name="txtPanelHint" Text="Update saves changes before dispatch." Foreground="#526080" FontSize="10" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Border>
 
             </Grid>

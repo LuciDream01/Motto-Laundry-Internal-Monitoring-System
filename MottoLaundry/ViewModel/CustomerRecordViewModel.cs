@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -35,9 +36,13 @@ namespace MottoLaundry.ViewModel
 
         private bool _isSaving;
         private bool _isUpdating;
+        private bool _isLoadingServices;
 
         public ObservableCollection<OrderModel> Orders { get; }
             = new ObservableCollection<OrderModel>();
+
+        public ObservableCollection<ServiceModel> AvailableServices { get; }
+            = new ObservableCollection<ServiceModel>();
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -92,9 +97,9 @@ namespace MottoLaundry.ViewModel
             get => _serviceCode;
             set
             {
-                if (_serviceCode != value)
+                if (_serviceCode != (value ?? string.Empty))
                 {
-                    _serviceCode = value;
+                    _serviceCode = value ?? string.Empty;
                     OnPropertyChanged();
                     CommandManager.InvalidateRequerySuggested();
                 }
@@ -195,6 +200,56 @@ namespace MottoLaundry.ViewModel
                 CanSave);
 
             _ = LoadOrdersAsync();
+        }
+
+        // ==========================================
+        // LOAD AVAILABLE SERVICES
+        // ==========================================
+
+        public async Task LoadServicesAsync()
+        {
+            if (_isLoadingServices)
+                return;
+
+            _isLoadingServices = true;
+
+            CommandManager.InvalidateRequerySuggested();
+
+            string selectedCode = ServiceCode;
+
+            try
+            {
+                var services =
+                    await _repository.GetServicesAsync();
+
+                AvailableServices.Clear();
+
+                foreach (var service in services)
+                {
+                    AvailableServices.Add(service);
+                }
+
+                ServiceCode = AvailableServices.FirstOrDefault(service =>
+                    string.Equals(service.ServiceCode, selectedCode,
+                        StringComparison.OrdinalIgnoreCase))?.ServiceCode
+                    ?? string.Empty;
+            }
+            catch (Exception ex)
+            {
+                AvailableServices.Clear();
+                ServiceCode = string.Empty;
+
+                MessageBox.Show(
+                    $"Unable to load services:\n{ex.Message}",
+                    "Database Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                _isLoadingServices = false;
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
 
         // ==========================================
@@ -369,6 +424,8 @@ namespace MottoLaundry.ViewModel
 
                 && !IsUpdating
 
+                && !_isLoadingServices
+
                 && !string.IsNullOrWhiteSpace(
                     TrackingNumber)
 
@@ -377,6 +434,10 @@ namespace MottoLaundry.ViewModel
 
                 && !string.IsNullOrWhiteSpace(
                     ServiceCode)
+
+                && AvailableServices.Any(service =>
+                    string.Equals(service.ServiceCode, ServiceCode,
+                        StringComparison.OrdinalIgnoreCase))
 
                 && double.TryParse(
                     LoadInput, out double load)

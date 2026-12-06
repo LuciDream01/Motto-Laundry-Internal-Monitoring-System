@@ -30,6 +30,8 @@ namespace MottoLaundry.Repository
 
         Task<List<string>> GetServiceCodesAsync();
 
+        Task<List<ServiceModel>> GetServicesAsync();
+
         // =====================================================
         // STATUS MONITORING
         // =====================================================
@@ -44,12 +46,14 @@ namespace MottoLaundry.Repository
             int? bagQuantity,
             int? storageId);
 
-        Task DispatchOrderAsync(
+        Task<System.DateTime> DispatchOrderAsync(
             string trackingNumber);
 
         // =====================================================
         // EMPLOYEE MANAGEMENT
         // =====================================================
+
+        Task<List<EmployeeModel>> GetActiveEmployeesAsync();
 
         Task<bool> ActiveEmployeeExistsAsync(
             int employeeId);
@@ -75,6 +79,10 @@ namespace MottoLaundry.Repository
             string trackingNumber,
             string photoPath);
 
+        Task RemoveOrderPhotoAsync(
+            string trackingNumber,
+            int photoId);
+
         Task<List<OrderPhotoModel>> GetOrderPhotosAsync(
             string trackingNumber);
 
@@ -91,5 +99,9 @@ namespace MottoLaundry.Repository
 
         Task<List<EmployeePerformanceModel>>
             GetEmployeePerformanceAsync();
+
+        Task<List<EmployeePerformanceModel>> GetEmployeePerformanceAsync(
+            System.DateTime periodStart,
+            System.DateTime periodEnd);
     }
 }

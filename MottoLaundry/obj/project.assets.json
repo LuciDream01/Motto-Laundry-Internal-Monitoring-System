@@ -360,6 +360,73 @@
           }
         }
       },
+      "PDFsharp-WPF/6.2.4": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.3"
+        },
+        "compile": {
+          "lib/net10.0-windows7.0/PdfSharp-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.BarCodes-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Charting-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Cryptography.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Quality-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Shared.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Snippets-wpf.dll": {
+            "related": ".pdb"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.System.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.WPFonts.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/PdfSharp-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.BarCodes-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Charting-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Cryptography.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Quality-wpf.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Shared.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.Snippets-wpf.dll": {
+            "related": ".pdb"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.System.dll": {
+            "related": ".pdb;.xml"
+          },
+          "lib/net10.0-windows7.0/PdfSharp.WPFonts.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.WindowsDesktop.App.WPF"
+        ]
+      },
       "System.IdentityModel.Tokens.Jwt/8.16.0": {
         "type": "package",
         "dependencies": {
@@ -949,6 +1016,123 @@
         "microsoft.sqlserver.server.nuspec"
       ]
     },
+    "PDFsharp-WPF/6.2.4": {
+      "sha512": "wD2byoUNGc/IDmSSSPLGGCNMXf4TybnjKlcYa40nuWIYLVA4DSvnCvWr7HbsBEwFvAYRP6DceQ4MN35COD/pdw==",
+      "type": "package",
+      "path": "pdfsharp-wpf/6.2.4",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "images/PDFsharp-128x128.png",
+        "lib/net10.0-windows7.0/PdfSharp-wpf.dll",
+        "lib/net10.0-windows7.0/PdfSharp-wpf.pdb",
+        "lib/net10.0-windows7.0/PdfSharp-wpf.xml",
+        "lib/net10.0-windows7.0/PdfSharp.BarCodes-wpf.dll",
+        "lib/net10.0-windows7.0/PdfSharp.BarCodes-wpf.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.BarCodes-wpf.xml",
+        "lib/net10.0-windows7.0/PdfSharp.Charting-wpf.dll",
+        "lib/net10.0-windows7.0/PdfSharp.Charting-wpf.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.Charting-wpf.xml",
+        "lib/net10.0-windows7.0/PdfSharp.Cryptography.dll",
+        "lib/net10.0-windows7.0/PdfSharp.Cryptography.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.Cryptography.xml",
+        "lib/net10.0-windows7.0/PdfSharp.Quality-wpf.dll",
+        "lib/net10.0-windows7.0/PdfSharp.Quality-wpf.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.Quality-wpf.xml",
+        "lib/net10.0-windows7.0/PdfSharp.Shared.dll",
+        "lib/net10.0-windows7.0/PdfSharp.Shared.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.Shared.xml",
+        "lib/net10.0-windows7.0/PdfSharp.Snippets-wpf.dll",
+        "lib/net10.0-windows7.0/PdfSharp.Snippets-wpf.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.System.dll",
+        "lib/net10.0-windows7.0/PdfSharp.System.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.System.xml",
+        "lib/net10.0-windows7.0/PdfSharp.WPFonts.dll",
+        "lib/net10.0-windows7.0/PdfSharp.WPFonts.pdb",
+        "lib/net10.0-windows7.0/PdfSharp.WPFonts.xml",
+        "lib/net462/PdfSharp-wpf.dll",
+        "lib/net462/PdfSharp-wpf.pdb",
+        "lib/net462/PdfSharp-wpf.xml",
+        "lib/net462/PdfSharp.BarCodes-wpf.dll",
+        "lib/net462/PdfSharp.BarCodes-wpf.pdb",
+        "lib/net462/PdfSharp.BarCodes-wpf.xml",
+        "lib/net462/PdfSharp.Charting-wpf.dll",
+        "lib/net462/PdfSharp.Charting-wpf.pdb",
+        "lib/net462/PdfSharp.Charting-wpf.xml",
+        "lib/net462/PdfSharp.Cryptography.dll",
+        "lib/net462/PdfSharp.Cryptography.pdb",
+        "lib/net462/PdfSharp.Cryptography.xml",
+        "lib/net462/PdfSharp.Quality-wpf.dll",
+        "lib/net462/PdfSharp.Quality-wpf.pdb",
+        "lib/net462/PdfSharp.Quality-wpf.xml",
+        "lib/net462/PdfSharp.Shared.dll",
+        "lib/net462/PdfSharp.Shared.pdb",
+        "lib/net462/PdfSharp.Shared.xml",
+        "lib/net462/PdfSharp.Snippets-wpf.dll",
+        "lib/net462/PdfSharp.Snippets-wpf.pdb",
+        "lib/net462/PdfSharp.System.dll",
+        "lib/net462/PdfSharp.System.pdb",
+        "lib/net462/PdfSharp.System.xml",
+        "lib/net462/PdfSharp.WPFonts.dll",
+        "lib/net462/PdfSharp.WPFonts.pdb",
+        "lib/net462/PdfSharp.WPFonts.xml",
+        "lib/net8.0-windows7.0/PdfSharp-wpf.dll",
+        "lib/net8.0-windows7.0/PdfSharp-wpf.pdb",
+        "lib/net8.0-windows7.0/PdfSharp-wpf.xml",
+        "lib/net8.0-windows7.0/PdfSharp.BarCodes-wpf.dll",
+        "lib/net8.0-windows7.0/PdfSharp.BarCodes-wpf.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.BarCodes-wpf.xml",
+        "lib/net8.0-windows7.0/PdfSharp.Charting-wpf.dll",
+        "lib/net8.0-windows7.0/PdfSharp.Charting-wpf.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.Charting-wpf.xml",
+        "lib/net8.0-windows7.0/PdfSharp.Cryptography.dll",
+        "lib/net8.0-windows7.0/PdfSharp.Cryptography.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.Cryptography.xml",
+        "lib/net8.0-windows7.0/PdfSharp.Quality-wpf.dll",
+        "lib/net8.0-windows7.0/PdfSharp.Quality-wpf.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.Quality-wpf.xml",
+        "lib/net8.0-windows7.0/PdfSharp.Shared.dll",
+        "lib/net8.0-windows7.0/PdfSharp.Shared.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.Shared.xml",
+        "lib/net8.0-windows7.0/PdfSharp.Snippets-wpf.dll",
+        "lib/net8.0-windows7.0/PdfSharp.Snippets-wpf.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.System.dll",
+        "lib/net8.0-windows7.0/PdfSharp.System.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.System.xml",
+        "lib/net8.0-windows7.0/PdfSharp.WPFonts.dll",
+        "lib/net8.0-windows7.0/PdfSharp.WPFonts.pdb",
+        "lib/net8.0-windows7.0/PdfSharp.WPFonts.xml",
+        "lib/net9.0-windows7.0/PdfSharp-wpf.dll",
+        "lib/net9.0-windows7.0/PdfSharp-wpf.pdb",
+        "lib/net9.0-windows7.0/PdfSharp-wpf.xml",
+        "lib/net9.0-windows7.0/PdfSharp.BarCodes-wpf.dll",
+        "lib/net9.0-windows7.0/PdfSharp.BarCodes-wpf.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.BarCodes-wpf.xml",
+        "lib/net9.0-windows7.0/PdfSharp.Charting-wpf.dll",
+        "lib/net9.0-windows7.0/PdfSharp.Charting-wpf.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.Charting-wpf.xml",
+        "lib/net9.0-windows7.0/PdfSharp.Cryptography.dll",
+        "lib/net9.0-windows7.0/PdfSharp.Cryptography.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.Cryptography.xml",
+        "lib/net9.0-windows7.0/PdfSharp.Quality-wpf.dll",
+        "lib/net9.0-windows7.0/PdfSharp.Quality-wpf.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.Quality-wpf.xml",
+        "lib/net9.0-windows7.0/PdfSharp.Shared.dll",
+        "lib/net9.0-windows7.0/PdfSharp.Shared.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.Shared.xml",
+        "lib/net9.0-windows7.0/PdfSharp.Snippets-wpf.dll",
+        "lib/net9.0-windows7.0/PdfSharp.Snippets-wpf.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.System.dll",
+        "lib/net9.0-windows7.0/PdfSharp.System.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.System.xml",
+        "lib/net9.0-windows7.0/PdfSharp.WPFonts.dll",
+        "lib/net9.0-windows7.0/PdfSharp.WPFonts.pdb",
+        "lib/net9.0-windows7.0/PdfSharp.WPFonts.xml",
+        "pdfsharp-wpf.6.2.4.nupkg.sha512",
+        "pdfsharp-wpf.nuspec"
+      ]
+    },
     "System.IdentityModel.Tokens.Jwt/8.16.0": {
       "sha512": "rrs2u7DRMXQG2yh0oVyF/vLwosfRv20Ld2iEpYcKwQWXHjfV+gFXNQsQ9p008kR9Ou4pxBs68Q6/9zC8Gi1wjg==",
       "type": "package",
@@ -1006,7 +1190,8 @@
   },
   "projectFileDependencyGroups": {
     "net10.0-windows": [
-      "Microsoft.Data.SqlClient >= 7.1.2"
+      "Microsoft.Data.SqlClient >= 7.1.2",
+      "PDFsharp-WPF >= 6.2.4"
     ]
   },
   "packageFolders": {
@@ -1065,6 +1250,10 @@
           "Microsoft.Data.SqlClient": {
             "target": "Package",
             "version": "[7.1.2, )"
+          },
+          "PDFsharp-WPF": {
+            "target": "Package",
+            "version": "[6.2.4, )"
           }
         },
         "imports": [
