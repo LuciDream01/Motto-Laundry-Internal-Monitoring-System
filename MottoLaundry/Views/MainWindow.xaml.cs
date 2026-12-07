@@ -443,6 +443,16 @@ namespace MottoLaundry.Views
                 OnNavigationRequested("StatusMonitoring");
             };
 
+            dashboardView.NavigateToReportsRequested += (s, e) =>
+            {
+                if (!_isAuthenticated || _isUpdatingOrder)
+                    return;
+
+                var reportView = new ReportView();
+                reportView.RequestOrderIssuesNavigation();
+                ChangeSection(reportView);
+            };
+
             ChangeSection(dashboardView);
         }
 

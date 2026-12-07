@@ -905,7 +905,7 @@
                                         Grid.Column="1"
                                         Content="View in Reports"
                                         Style="{StaticResource OutlinedButtonStyle}"
-                                        IsEnabled="False"/>
+                                        Click="ViewReports_Click"/>
 
                                 </Grid>
 

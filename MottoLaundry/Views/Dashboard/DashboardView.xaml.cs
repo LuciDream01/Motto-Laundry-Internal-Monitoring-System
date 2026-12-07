@@ -35,6 +35,8 @@ namespace MottoLaundry.Views.Dashboard
 
         public event EventHandler? NavigateToStatusMonitoringRequested;
 
+        public event EventHandler? NavigateToReportsRequested;
+
         // ==========================================
         // CHART CONFIGURATION
         // ==========================================
@@ -89,6 +91,14 @@ namespace MottoLaundry.Views.Dashboard
         // ==========================================
         // DASHBOARD LOADED
         // ==========================================
+
+        private void ViewReports_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isDispatching)
+                return;
+
+            NavigateToReportsRequested?.Invoke(this, EventArgs.Empty);
+        }
 
         private async void DashboardView_Loaded(
             object sender,

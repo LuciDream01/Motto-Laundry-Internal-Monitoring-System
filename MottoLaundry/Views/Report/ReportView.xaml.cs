@@ -22,6 +22,12 @@ namespace MottoLaundry.Views.Report
         private readonly ReportViewModel _viewModel;
         private bool _ordersReadyForExport;
         private bool _teamReadyForExport;
+        private bool _navigateToOrderIssues;
+
+        public void RequestOrderIssuesNavigation()
+        {
+            _navigateToOrderIssues = true;
+        }
 
         // =====================================================
         // SECTION 2: CONSTRUCTOR
@@ -80,6 +86,12 @@ namespace MottoLaundry.Views.Report
 
             await LoadOrdersAsync();
             await LoadEmployeePerformanceAsync();
+
+            if (_navigateToOrderIssues && IsLoaded)
+            {
+                _navigateToOrderIssues = false;
+                OrderIssuesContent.BringIntoView();
+            }
         }
 
         // =====================================================
