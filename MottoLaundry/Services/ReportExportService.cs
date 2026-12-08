@@ -53,10 +53,10 @@ namespace MottoLaundry.Services
 
         public static void ExportOrdersCsv(string path, ReportViewModel vm) =>
             WriteCsv(path, new[] { "tracking_number", "customer_name", "service_code", "load_kg",
-                "quantity_in", "status", "completion_time", "turnaround_hours", "issue_note" },
+                "quantity_in", "status", "intake_date", "dispatch_date", "turnaround_hours", "issue_note" },
                 vm.CompletedOrderRecords.Select(o => new[] { o.TrackingNumber, o.CustomerName,
                     o.ServiceCode, Number(o.Load), o.QuantityIn.ToString(Invariant), o.Status,
-                    Date(o.DispatchedDate), Number(o.Hours), o.IssueNote }));
+                    Date(o.IntakeDate), Date(o.DispatchedDate), Number(o.Hours), o.IssueNote }));
 
         public static void ExportPerformancePdf(string path, ReportViewModel vm)
         {
@@ -68,8 +68,8 @@ namespace MottoLaundry.Services
             report.Table("Team performance", TeamHeader, new double[] { .30, .13, .13, .13, .13, .18 }, TeamRows(vm));
             report.Table("Order issues", new[] { "Tracking #", "Note", "Status" }, new double[] { .20, .60, .20 },
                 vm.OrderIssues.Concat(vm.ResolvedOrderIssues).Select(o => new[] { o.TrackingNumber, o.Notes ?? "", o.IssueStatus == "Issue" ? "Open" : "Resolved" }));
-            report.Table("Completed order record", new[] { "Tracking #", "Service", "Load (kg)", "Dispatch time", "Hours" },
-                new double[] { .20, .25, .12, .28, .15 }, OrderSummaryRows(vm));
+            report.Table("Completed order record", new[] { "Tracking #", "Service", "Load (kg)", "Intake Date", "Dispatch Date", "Hours" },
+                new double[] { .15, .23, .10, .21, .21, .10 }, OrderSummaryRows(vm));
             report.Save(path);
         }
 
@@ -91,16 +91,17 @@ namespace MottoLaundry.Services
         }
 
         private static IEnumerable<string[]> OrderSummaryRows(ReportViewModel vm) =>
-            vm.CompletedOrderRecords.Select(o => new[] { o.TrackingNumber, o.Service, Number(o.Load), Date(o.DispatchedDate), Number(o.Hours) });
+            vm.CompletedOrderRecords.Select(o => new[] { o.TrackingNumber, o.Service, Number(o.Load), Date(o.IntakeDate), Date(o.DispatchedDate), Number(o.Hours) });
 
         public static void ExportOrdersPdf(string path, ReportViewModel vm)
         {
             using var report = new PdfReport("Order Record", vm.ReportingDateDisplay);
             report.Intro("Orders dispatched in the selected period. Turnaround is measured from intake to dispatch.");
-            report.Table("Completed orders", new[] { "Tracking #", "Customer / service", "Load / pieces", "Dispatch time / hours", "Status / note" },
-                new double[] { .16, .23, .13, .24, .24 }, vm.CompletedOrderRecords.Select(o => new[] {
+            report.Table("Completed orders", new[] { "Tracking #", "Customer / service", "Load / pieces", "Intake Date", "Dispatch Date / hours", "Status / note" },
+                new double[] { .14, .20, .12, .18, .18, .18 }, vm.CompletedOrderRecords.Select(o => new[] {
                     o.TrackingNumber, o.CustomerName + "\n" + o.ServiceCode,
                     Number(o.Load) + " kg\n" + o.QuantityIn.ToString(Invariant) + " pcs",
+                    Date(o.IntakeDate),
                     Date(o.DispatchedDate) + "\n" + Number(o.Hours) + " hrs",
                     o.Status + (string.IsNullOrWhiteSpace(o.IssueNote) ? "" : "\n" + o.IssueNote) }));
             report.Save(path);

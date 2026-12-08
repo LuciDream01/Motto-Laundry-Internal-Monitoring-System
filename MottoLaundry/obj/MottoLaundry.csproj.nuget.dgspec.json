@@ -57,6 +57,18 @@
               "target": "Package",
               "version": "[7.1.2, )"
             },
+            "Microsoft.Extensions.Configuration": {
+              "target": "Package",
+              "version": "[11.0.0, )"
+            },
+            "Microsoft.Extensions.Configuration.Json": {
+              "target": "Package",
+              "version": "[11.0.0, )"
+            },
+            "Microsoft.Extensions.DependencyInjection": {
+              "target": "Package",
+              "version": "[11.0.0, )"
+            },
             "PDFsharp-WPF": {
               "target": "Package",
               "version": "[6.2.4, )"

@@ -2,17 +2,18 @@
 
 namespace MottoLaundry.Data
 {
-    public class DatabaseConnection
+    public class DatabaseConnection : IDatabaseConnection
     {
-        private static readonly string connectionString =
-            @"Server=(localdb)\MSSQLLocalDB;
-              Database=DraftMottoDB;
-              Integrated Security=True;
-              TrustServerCertificate=True;";
+        private readonly string _connectionString;
 
-        public static SqlConnection GetConnection()
+        public DatabaseConnection(string connectionString)
         {
-            return new SqlConnection(connectionString);
+            _connectionString = connectionString;
+        }
+
+        public SqlConnection CreateConnection()
+        {
+            return new SqlConnection(_connectionString);
         }
     }
 }

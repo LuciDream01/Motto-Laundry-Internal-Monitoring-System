@@ -1,18 +1,18 @@
 ﻿<UserControl x:Class="MottoLaundry.Views.Report.OrderStatusDistributionView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d"
-             d:DesignHeight="180"
-             d:DesignWidth="350"
-             FontFamily="Segoe UI"
-             Background="Transparent"
-             UseLayoutRounding="True"
-             SnapsToDevicePixels="True"
-             TextOptions.TextFormattingMode="Display"
-             TextOptions.TextRenderingMode="ClearType"
-             TextOptions.TextHintingMode="Fixed">
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 mc:Ignorable="d"
+                 d:DesignHeight="180"
+                 d:DesignWidth="350"
+                 FontFamily="Segoe UI"
+                 Background="Transparent"
+                 UseLayoutRounding="True"
+                 SnapsToDevicePixels="True"
+                 TextOptions.TextFormattingMode="Display"
+                 TextOptions.TextRenderingMode="ClearType"
+                 TextOptions.TextHintingMode="Fixed">
 
     <UserControl.Resources>
 
@@ -21,38 +21,38 @@
         <!-- ========================================== -->
 
         <SolidColorBrush x:Key="OnScheduleBrush"
-                         Color="#27B65B"/>
+                             Color="#27B65B"/>
 
         <SolidColorBrush x:Key="DelayedBrush"
-                         Color="#ED1C32"/>
+                             Color="#ED1C32"/>
 
         <SolidColorBrush x:Key="WithIssuesBrush"
-                         Color="#FF881C"/>
+                             Color="#FF881C"/>
 
         <SolidColorBrush x:Key="EmptyChartBrush"
-                         Color="#E5E7EB"/>
+                             Color="#E5E7EB"/>
 
         <!-- ========================================== -->
         <!-- LEGEND LABEL STYLE                         -->
         <!-- ========================================== -->
 
         <Style x:Key="LegendLabelStyle"
-               TargetType="TextBlock">
+                   TargetType="TextBlock">
 
             <Setter Property="FontSize"
-                    Value="11"/>
+                        Value="11"/>
 
             <Setter Property="Foreground"
-                    Value="#030164"/>
+                        Value="#030164"/>
 
             <Setter Property="FontWeight"
-                    Value="Normal"/>
+                        Value="Normal"/>
 
             <Setter Property="VerticalAlignment"
-                    Value="Center"/>
+                        Value="Center"/>
 
             <Setter Property="TextWrapping"
-                    Value="Wrap"/>
+                        Value="Wrap"/>
 
         </Style>
 
@@ -61,22 +61,22 @@
         <!-- ========================================== -->
 
         <Style x:Key="LegendPercentageStyle"
-               TargetType="TextBlock">
+                   TargetType="TextBlock">
 
             <Setter Property="FontSize"
-                    Value="12"/>
+                        Value="12"/>
 
             <Setter Property="Foreground"
-                    Value="#030164"/>
+                        Value="#030164"/>
 
             <Setter Property="FontWeight"
-                    Value="SemiBold"/>
+                        Value="SemiBold"/>
 
             <Setter Property="HorizontalAlignment"
-                    Value="Right"/>
+                        Value="Right"/>
 
             <Setter Property="VerticalAlignment"
-                    Value="Center"/>
+                        Value="Center"/>
 
         </Style>
 
@@ -85,19 +85,19 @@
         <!-- ========================================== -->
 
         <Style x:Key="LegendCircleStyle"
-               TargetType="Ellipse">
+                   TargetType="Ellipse">
 
             <Setter Property="Width"
-                    Value="12"/>
+                        Value="12"/>
 
             <Setter Property="Height"
-                    Value="12"/>
+                        Value="12"/>
 
             <Setter Property="VerticalAlignment"
-                    Value="Center"/>
+                        Value="Center"/>
 
             <Setter Property="HorizontalAlignment"
-                    Value="Left"/>
+                        Value="Left"/>
 
         </Style>
 
@@ -124,60 +124,60 @@
         <!-- ========================================== -->
 
         <Viewbox Grid.Column="0"
-                 Stretch="Uniform"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center">
+                     Stretch="Uniform"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
 
             <Grid Width="200"
-                  Height="200">
+                      Height="200">
 
                 <!-- EMPTY CHART BACKGROUND -->
 
                 <Ellipse Width="184"
-                         Height="184"
-                         Stroke="{StaticResource EmptyChartBrush}"
-                         StrokeThickness="46"
-                         HorizontalAlignment="Center"
-                         VerticalAlignment="Center"/>
+                             Height="184"
+                             Stroke="{StaticResource EmptyChartBrush}"
+                             StrokeThickness="46"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"/>
 
                 <!-- ON SCHEDULE SEGMENT -->
 
                 <Path x:Name="OnSchedulePath"
-                      Fill="{StaticResource OnScheduleBrush}"
-                      Stretch="None"/>
+                          Fill="{StaticResource OnScheduleBrush}"
+                          Stretch="None"/>
 
                 <!-- DELAYED SEGMENT -->
 
                 <Path x:Name="DelayedPath"
-                      Fill="{StaticResource DelayedBrush}"
-                      Stretch="None"/>
+                          Fill="{StaticResource DelayedBrush}"
+                          Stretch="None"/>
 
                 <!-- WITH ISSUES SEGMENT -->
 
                 <Path x:Name="WithIssuesPath"
-                      Fill="{StaticResource WithIssuesBrush}"
-                      Stretch="None"/>
+                          Fill="{StaticResource WithIssuesBrush}"
+                          Stretch="None"/>
 
                 <!-- ================================== -->
                 <!-- CENTER TOTAL ORDERS                -->
                 <!-- ================================== -->
 
                 <StackPanel HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
+                                VerticalAlignment="Center">
 
                     <TextBlock Text="Total Orders"
-                               Foreground="#030164"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center"/>
+                                   Foreground="#030164"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"/>
 
                     <TextBlock
-                        Text="{Binding OrderStatusDistribution.TotalOrders}"
-                        Foreground="#030164"
-                        FontSize="32"
-                        FontWeight="Bold"
-                        HorizontalAlignment="Center"
-                        Margin="0,1,0,0"/>
+                            Text="{Binding OrderStatusDistribution.TotalOrders}"
+                            Foreground="#030164"
+                            FontSize="32"
+                            FontWeight="Bold"
+                            HorizontalAlignment="Center"
+                            Margin="0,1,0,0"/>
 
                 </StackPanel>
 
@@ -190,8 +190,8 @@
         <!-- ========================================== -->
 
         <Grid Grid.Column="2"
-              HorizontalAlignment="Left"
-              VerticalAlignment="Center">
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center">
 
             <Grid.RowDefinitions>
 
@@ -218,63 +218,63 @@
             <!-- ====================================== -->
 
             <Ellipse Grid.Row="0"
-                     Grid.Column="0"
-                     Style="{StaticResource LegendCircleStyle}"
-                     Fill="{StaticResource OnScheduleBrush}"/>
+                         Grid.Column="0"
+                         Style="{StaticResource LegendCircleStyle}"
+                         Fill="{StaticResource OnScheduleBrush}"/>
 
             <TextBlock Grid.Row="0"
-                       Grid.Column="1"
-                       Text="On Schedule"
-                       Style="{StaticResource LegendLabelStyle}"/>
+                           Grid.Column="1"
+                           Text="On Schedule"
+                           Style="{StaticResource LegendLabelStyle}"/>
 
             <TextBlock Grid.Row="0"
-                       Grid.Column="2"
-                       Margin="15,0,0,0"
-                       Style="{StaticResource LegendPercentageStyle}"
-                       Text="{Binding OrderStatusDistribution.OnSchedulePercentage,
-                                      StringFormat={}{0:0.#}%}"/>
+                           Grid.Column="2"
+                           Margin="15,0,0,0"
+                           Style="{StaticResource LegendPercentageStyle}"
+                           Text="{Binding OrderStatusDistribution.OnSchedulePercentage,
+                                          StringFormat={}{0:0.#}%}"/>
 
             <!-- ====================================== -->
             <!-- DELAYED                                -->
             <!-- ====================================== -->
 
             <Ellipse Grid.Row="1"
-                     Grid.Column="0"
-                     Style="{StaticResource LegendCircleStyle}"
-                     Fill="{StaticResource DelayedBrush}"/>
+                         Grid.Column="0"
+                         Style="{StaticResource LegendCircleStyle}"
+                         Fill="{StaticResource DelayedBrush}"/>
 
             <TextBlock Grid.Row="1"
-                       Grid.Column="1"
-                       Text="Delayed"
-                       Style="{StaticResource LegendLabelStyle}"/>
+                           Grid.Column="1"
+                           Text="Delayed"
+                           Style="{StaticResource LegendLabelStyle}"/>
 
             <TextBlock Grid.Row="1"
-                       Grid.Column="2"
-                       Margin="15,0,0,0"
-                       Style="{StaticResource LegendPercentageStyle}"
-                       Text="{Binding OrderStatusDistribution.DelayedPercentage,
-                                      StringFormat={}{0:0.#}%}"/>
+                           Grid.Column="2"
+                           Margin="15,0,0,0"
+                           Style="{StaticResource LegendPercentageStyle}"
+                           Text="{Binding OrderStatusDistribution.DelayedPercentage,
+                                          StringFormat={}{0:0.#}%}"/>
 
             <!-- ====================================== -->
             <!-- WITH ISSUES                            -->
             <!-- ====================================== -->
 
             <Ellipse Grid.Row="2"
-                     Grid.Column="0"
-                     Style="{StaticResource LegendCircleStyle}"
-                     Fill="{StaticResource WithIssuesBrush}"/>
+                         Grid.Column="0"
+                         Style="{StaticResource LegendCircleStyle}"
+                         Fill="{StaticResource WithIssuesBrush}"/>
 
             <TextBlock Grid.Row="2"
-                       Grid.Column="1"
-                       Text="With Issues"
-                       Style="{StaticResource LegendLabelStyle}"/>
+                           Grid.Column="1"
+                           Text="With Issues"
+                           Style="{StaticResource LegendLabelStyle}"/>
 
             <TextBlock Grid.Row="2"
-                       Grid.Column="2"
-                       Margin="15,0,0,0"
-                       Style="{StaticResource LegendPercentageStyle}"
-                       Text="{Binding OrderStatusDistribution.WithIssuesPercentage,
-                                      StringFormat={}{0:0.#}%}"/>
+                           Grid.Column="2"
+                           Margin="15,0,0,0"
+                           Style="{StaticResource LegendPercentageStyle}"
+                           Text="{Binding OrderStatusDistribution.WithIssuesPercentage,
+                                          StringFormat={}{0:0.#}%}"/>
 
         </Grid>
 

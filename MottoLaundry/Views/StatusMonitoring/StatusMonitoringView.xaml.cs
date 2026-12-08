@@ -33,7 +33,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             new HashSet<OrderModel>();
 
         private OrderModel? _selectedOrder;
-        private string _selectedStatus = "All";
+        private string _selectedStatus = "Active";
 
         private bool _loading;
         private bool _closingDetails;
@@ -183,6 +183,13 @@ namespace MottoLaundry.Views.StatusMonitoring
         // SECTION 3: FILTER ORDERS
         // =====================================================
 
+        private static bool IsActiveOrder(OrderModel order)
+        {
+            return !order.IsDispatched &&
+                !string.Equals(order.ServiceStatus?.Trim(),
+                    "Dispatched", StringComparison.OrdinalIgnoreCase);
+        }
+
         private bool FilterOrder(object item)
         {
             if (item is not OrderModel order)
@@ -190,13 +197,26 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             bool matchesStatus =
                 _selectedStatus == "All" ||
-                string.Equals(
-                    order.ServiceStatus?.Trim(),
-                    _selectedStatus.Trim(),
-                    StringComparison.OrdinalIgnoreCase);
+                (_selectedStatus == "Active"
+                    ? IsActiveOrder(order)
+                    : string.Equals(
+                        order.ServiceStatus?.Trim(),
+                        _selectedStatus.Trim(),
+                        StringComparison.OrdinalIgnoreCase));
 
             string search =
                 txtSearch?.Text?.Trim() ?? "";
+
+            // An exact service code takes priority over partial text matches.
+            if (!string.IsNullOrWhiteSpace(search) &&
+                _statusViewModel.Orders.Any(item => string.Equals(
+                    item.ServiceCode?.Trim(), search,
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                return matchesStatus && string.Equals(
+                    order.ServiceCode?.Trim(), search,
+                    StringComparison.OrdinalIgnoreCase);
+            }
 
             bool matchesSearch =
                 string.IsNullOrWhiteSpace(search) ||
@@ -206,6 +226,11 @@ namespace MottoLaundry.Views.StatusMonitoring
                     StringComparison.OrdinalIgnoreCase) ||
 
                 (order.TrackingNumber ?? "").Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase) ||
+
+                string.Equals(
+                    order.ServiceCode?.Trim(),
                     search,
                     StringComparison.OrdinalIgnoreCase);
 
@@ -227,13 +252,14 @@ namespace MottoLaundry.Views.StatusMonitoring
                 return;
 
             string status =
-                card.Tag?.ToString()?.Trim() ?? "All";
+                card.Tag?.ToString()?.Trim() ?? "Active";
 
             // Clicking an already selected status
-            // resets the filter to Intake / All.
+            // clears the selection and displays all orders.
 
             _selectedStatus =
-                _selectedStatus == status && status != "All"
+                string.Equals(_selectedStatus, status,
+                    StringComparison.OrdinalIgnoreCase)
                     ? "All"
                     : status;
 
@@ -375,14 +401,16 @@ namespace MottoLaundry.Views.StatusMonitoring
             string? property = e.PropertyName;
 
             if (string.IsNullOrEmpty(property) ||
-                property == nameof(OrderModel.ServiceStatus))
+                property == nameof(OrderModel.ServiceStatus) ||
+                property == nameof(OrderModel.IsDispatched))
             {
                 UpdateCounts();
                 ScheduleGridRefresh();
             }
             else if (
                 property == nameof(OrderModel.CustomerName) ||
-                property == nameof(OrderModel.TrackingNumber))
+                property == nameof(OrderModel.TrackingNumber) ||
+                property == nameof(OrderModel.ServiceCode))
             {
                 ScheduleGridRefresh();
             }
@@ -689,7 +717,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             string name = savedName?.Trim() ?? "";
             var choices = new List<EmployeeModel>
             {
-                new EmployeeModel { DisplayName = "Select employee" }
+                new EmployeeModel { DisplayName = "Select Employee" }
             };
             choices.AddRange(_statusViewModel.Employees);
 
@@ -1822,7 +1850,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             var orders =
                 _statusViewModel.Orders;
 
-            int intake = 0;
+            int active = 0;
             int queued = 0;
             int inProgress = 0;
             int completed = 0;
@@ -1831,7 +1859,8 @@ namespace MottoLaundry.Views.StatusMonitoring
 
             foreach (OrderModel order in orders)
             {
-                intake++;
+                if (IsActiveOrder(order))
+                    active++;
 
                 string status =
                     order.ServiceStatus?.Trim() ?? "";
@@ -1861,7 +1890,7 @@ namespace MottoLaundry.Views.StatusMonitoring
             }
 
             txtIntakeCount.Text =
-                intake.ToString();
+                active.ToString();
 
             txtNotStartedCount.Text =
                 queued.ToString();

@@ -40,7 +40,8 @@ namespace MottoLaundry.Views.CustomerRecord
             string serviceCode,
             double loadQuantity,
             int quantityIn,
-            int turnaroundTime)
+            int turnaroundTime,
+            DateTime intakeDateTime)
         {
             // Tracking Number
             txtTrackingNumber.Text = trackingNumber;
@@ -68,6 +69,11 @@ namespace MottoLaundry.Views.CustomerRecord
             // Turnaround Time
             txtTurnaroundTime.Text =
                 $"{turnaroundTime} hours";
+
+            // Intake Date and Time
+            txtIntakeDateTime.Text =
+                intakeDateTime.ToString(
+                    "MMM dd, yyyy - hh:mm tt");
 
             // Display confirmation pop-up
             Visibility = Visibility.Visible;

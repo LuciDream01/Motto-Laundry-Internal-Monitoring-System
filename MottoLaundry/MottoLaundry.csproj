@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="appsettings.json" />
     <None Remove="Resources\Icon\AddOrderIcon.png" />
     <None Remove="Resources\Icon\CalendarIcon.png" />
     <None Remove="Resources\Icon\CompletedIcon.png" />
@@ -24,8 +25,26 @@
     <None Remove="Resources\Icon\Section\customerRecordISectionIcon.jpg" />
     <None Remove="Resources\Icon\Section\reportsSectionIcon.jpg" />
     <None Remove="Resources\Icon\Section\statusMonitoringSectionIcon.jpg" />
+    <None Remove="Resources\Icon\Status Icon\active.png" />
+    <None Remove="Resources\Icon\Status Icon\completed.png" />
+    <None Remove="Resources\Icon\Status Icon\dispatched.png" />
+    <None Remove="Resources\Icon\Status Icon\in-progress.png" />
+    <None Remove="Resources\Icon\Status Icon\in-storage.png" />
+    <None Remove="Resources\Icon\Status Icon\queued.png" />
     <None Remove="Resources\Icon\UnclaimedIcon.png" />
     <None Remove="Resources\Image\MottoLaundryLogIn.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Icon\Status Icon\completed.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +54,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="PDFsharp-WPF" Version="6.2.4" />
   </ItemGroup>
 
@@ -82,6 +104,21 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Resources\Icon\Section\statusMonitoringSectionIcon.jpg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Status Icon\active.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Status Icon\dispatched.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Status Icon\in-progress.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Status Icon\in-storage.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\Icon\Status Icon\queued.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
     <Resource Include="Resources\Icon\UnclaimedIcon.png">

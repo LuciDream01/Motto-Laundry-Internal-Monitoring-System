@@ -453,7 +453,8 @@ namespace MottoLaundry.ViewModel
             NotifyOverview();
         }
 
-        // Schedule and issue percentages use orders received in the period.
+        // Issue percentages use orders received in the period.
+        // Schedule performance uses actual dispatch dates.
         // Previous-period classifications reflect current stored order state.
         private List<OrderModel> IntakeOrders(DateTime start, DateTime end) =>
             _allOrders.Where(o => o.CreatedAt >= start && o.CreatedAt < end &&
@@ -472,15 +473,24 @@ namespace MottoLaundry.ViewModel
             public string Status { get; set; } = "";
             public string IssueNote { get; set; } = "";
             public double Load { get; set; }
+            public DateTime IntakeDate { get; set; }
             public DateTime DispatchedDate { get; set; }
             public double Hours { get; set; }
         }
 
-        // Turnaround and the order record use the actual dispatch date.
-        private List<CompletedOrderRecord> GetCompletedRecords(DateTime start, DateTime end) =>
+        // Use the same eligible dispatched orders for the schedule KPIs,
+        // turnaround analytics and order record.
+        private List<OrderModel> DispatchedOrders(DateTime start, DateTime end) =>
             _allOrders.Where(o => o.IsDispatched && o.DispatchedDate.HasValue &&
                 o.DispatchedDate.Value >= o.CreatedAt && o.DispatchedDate.Value >= start &&
                 o.DispatchedDate.Value < end && o.DispatchedDate.Value <= _reportAsOf)
+                .ToList();
+
+        private List<OrderModel> CurrentDispatchedOrders => DispatchedOrders(PeriodStart, PeriodEnd);
+        private List<OrderModel> PreviousDispatchedOrders => DispatchedOrders(PreviousStart, PeriodStart);
+
+        private List<CompletedOrderRecord> GetCompletedRecords(DateTime start, DateTime end) =>
+            DispatchedOrders(start, end)
                 .OrderByDescending(o => o.DispatchedDate)
                 .Select(o => new CompletedOrderRecord
                 {
@@ -492,6 +502,7 @@ namespace MottoLaundry.ViewModel
                     IssueNote = o.Notes ?? "",
                     Service = string.IsNullOrWhiteSpace(o.ServiceName) ? o.ServiceCode : o.ServiceName,
                     Load = o.Load,
+                    IntakeDate = o.CreatedAt,
                     DispatchedDate = o.DispatchedDate.Value,
                     Hours = (o.DispatchedDate.Value - o.CreatedAt).TotalHours
                 }).ToList();
@@ -501,45 +512,50 @@ namespace MottoLaundry.ViewModel
 
         public int CompletedOrderCount => CompletedOrderRecords.Count;
 
+        // Only Full Service orders contribute to turnaround analytics.
+        // Keep the order record and other report metrics unfiltered.
         private static double? AverageHours(IReadOnlyList<CompletedOrderRecord> records) =>
-            records.Count == 0 ? (double?)null : records.Average(o => o.Hours);
+            records.Where(o => string.Equals(o.ServiceCode?.Trim(),
+                    "FS", StringComparison.OrdinalIgnoreCase))
+                .Select(o => (double?)o.Hours)
+                .Average();
 
         public string AverageTurnaroundDisplay => AverageHours(CompletedOrderRecords) is double hours
             ? $"{hours:0.##} Hours" : "—";
 
         private static bool IsIssue(OrderModel order) => order.IssueStatus == "Issue";
 
-        private bool IsDelayed(OrderModel order) =>
-            (order.IsDispatched ? (order.DispatchedDate ?? order.CreatedAt) : _reportAsOf)
-            > order.CreatedAt.AddHours(order.TurnaroundTime);
+        private static bool IsDelayed(OrderModel order) =>
+            order.DispatchedDate.HasValue &&
+            order.DispatchedDate.Value > order.CreatedAt.AddHours(order.TurnaroundTime);
 
         private static double? Percentage(List<OrderModel> orders, Func<OrderModel, bool> predicate) =>
             orders.Count == 0 ? (double?)null : 100.0 * orders.Count(predicate) / orders.Count;
 
         private static string FormatPercentage(double? value) => value.HasValue ? $"{value.Value:0.#}%" : "—";
-        private bool IsOnSchedule(OrderModel order) => !IsIssue(order) && !IsDelayed(order);
-        private bool IsDelayedWithoutIssue(OrderModel order) => !IsIssue(order) && IsDelayed(order);
+        // Schedule and issue reporting are independent metrics.
+        private static bool IsOnSchedule(OrderModel order) => !IsDelayed(order);
 
-        public string OnScheduleDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsOnSchedule));
-        public string DelayedDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsDelayedWithoutIssue));
+        public string OnScheduleDisplay => FormatPercentage(Percentage(CurrentDispatchedOrders, IsOnSchedule));
+        public string DelayedDisplay => FormatPercentage(Percentage(CurrentDispatchedOrders, IsDelayed));
         public string IssuesDisplay => FormatPercentage(Percentage(CurrentIntakeOrders, IsIssue));
 
         private static string Compare(double? current, double? previous, string unit)
         {
             if (!current.HasValue || !previous.HasValue)
-                return "No comparison data";
+                return "No Comparison Data";
             double difference = current.Value - previous.Value;
-            return $"{difference:+0.##;-0.##;0} {unit} vs previous";
+            return $"{difference:+0.##;-0.##;0} {unit} Vs Previous";
         }
 
         public string AverageComparison => Compare(AverageHours(CompletedOrderRecords),
-            AverageHours(GetCompletedRecords(PreviousStart, PeriodStart)), "hrs");
-        public string OnScheduleComparison => Compare(Percentage(CurrentIntakeOrders, IsOnSchedule),
-            Percentage(PreviousIntakeOrders, IsOnSchedule), "pp");
-        public string DelayedComparison => Compare(Percentage(CurrentIntakeOrders, IsDelayedWithoutIssue),
-            Percentage(PreviousIntakeOrders, IsDelayedWithoutIssue), "pp");
+            AverageHours(GetCompletedRecords(PreviousStart, PeriodStart)), "Hrs");
+        public string OnScheduleComparison => Compare(Percentage(CurrentDispatchedOrders, IsOnSchedule),
+            Percentage(PreviousDispatchedOrders, IsOnSchedule), "Pp");
+        public string DelayedComparison => Compare(Percentage(CurrentDispatchedOrders, IsDelayed),
+            Percentage(PreviousDispatchedOrders, IsDelayed), "Pp");
         public string IssuesComparison => Compare(Percentage(CurrentIntakeOrders, IsIssue),
-            Percentage(PreviousIntakeOrders, IsIssue), "pp");
+            Percentage(PreviousIntakeOrders, IsIssue), "Pp");
 
         // Chart buckets follow the same intake and dispatch rules as the KPIs.
         public sealed class ReportChartPoint
@@ -558,6 +574,7 @@ namespace MottoLaundry.ViewModel
             {
                 var points = new List<ReportChartPoint>();
                 var intake = CurrentIntakeOrders;
+                var schedule = CurrentDispatchedOrders;
                 var completed = CompletedOrderRecords;
                 for (DateTime start = PeriodStart; start < PeriodEnd;)
                 {
@@ -567,6 +584,8 @@ namespace MottoLaundry.ViewModel
                     DateTime from = start, to = end;
                     var orders = intake.Where(o => o.CreatedAt >= from && o.CreatedAt < to).ToList();
                     var dispatched = completed.Where(o => o.DispatchedDate >= from && o.DispatchedDate < to).ToList();
+                    var scheduleOrders = schedule.Where(o => o.DispatchedDate.HasValue &&
+                        o.DispatchedDate.Value >= from && o.DispatchedDate.Value < to).ToList();
                     points.Add(new ReportChartPoint
                     {
                         Label = ReportingPeriod == "Daily" ? start.ToString("HH:mm")
@@ -574,8 +593,8 @@ namespace MottoLaundry.ViewModel
                             : $"{start.Day}–{end.AddDays(-1).Day}",
                         AverageHours = AverageHours(dispatched),
                         Completed = dispatched.Count,
-                        OnSchedule = orders.Count(IsOnSchedule),
-                        Delayed = orders.Count(IsDelayedWithoutIssue),
+                        OnSchedule = scheduleOrders.Count(IsOnSchedule),
+                        Delayed = scheduleOrders.Count(IsDelayed),
                         Issues = orders.Count(IsIssue)
                     });
                     start = end;

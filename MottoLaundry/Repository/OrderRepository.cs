@@ -10,11 +10,19 @@ namespace MottoLaundry.Repository
 {
     public class OrderRepository : IOrderRepository
     {
+
+        private readonly IDatabaseConnection _database;
+
+        public OrderRepository(IDatabaseConnection database)
+        {
+            _database = database;
+        }
+
         // ==========================================
         // SECTION 1: LOOKUP OPERATIONS
         // ==========================================
 
-        //  Check whether the inserted tracking number already exists within the database
+        //  Checks whether the inserted tracking number already exists within the database
         public async Task<bool> TrackingNumberExistsAsync(
             string trackingNumber)
         {
@@ -24,7 +32,7 @@ namespace MottoLaundry.Repository
                 WHERE TrackingNumber = @TrackingNumber;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -49,7 +57,7 @@ namespace MottoLaundry.Repository
                 WHERE ServiceCode = @ServiceCode;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -72,7 +80,7 @@ namespace MottoLaundry.Repository
                 "SELECT ServiceCode FROM Service;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -94,7 +102,7 @@ namespace MottoLaundry.Repository
         // SERVICE LOOKUP FOR ADD ORDER
         // ==========================================
 
-        public async Task<List<ServiceModel>> GetServicesAsync()
+        public async Task<List<ServiceModel>> GetServicesAsync()    
         {
             var services = new List<ServiceModel>();
 
@@ -104,7 +112,7 @@ namespace MottoLaundry.Repository
                 ORDER BY ServiceName, ServiceCode;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -143,7 +151,7 @@ namespace MottoLaundry.Repository
                 WHERE IsActive = 1
                 ORDER BY EmployeeName, EmployeeID;";
 
-            using var connection = DatabaseConnection.GetConnection();
+            using var connection = _database.CreateConnection();
             using var command = new SqlCommand(sql, connection);
 
             await connection.OpenAsync();
@@ -178,7 +186,7 @@ namespace MottoLaundry.Repository
                       LOWER(@EmployeeName);";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -218,7 +226,7 @@ namespace MottoLaundry.Repository
                 WHERE EmployeeID = @EmployeeID;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -247,7 +255,7 @@ namespace MottoLaundry.Repository
                   AND IsActive = 1;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -281,7 +289,7 @@ namespace MottoLaundry.Repository
                 ORDER BY StorageName;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -351,7 +359,7 @@ namespace MottoLaundry.Repository
                 ORDER BY o.IntakeDate DESC;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 
@@ -558,7 +566,7 @@ namespace MottoLaundry.Repository
                 throw new ArgumentNullException(nameof(order));
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 
@@ -914,7 +922,7 @@ namespace MottoLaundry.Repository
             };
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 
@@ -1253,7 +1261,7 @@ namespace MottoLaundry.Repository
                   AND QuantityOut IS NOT NULL
                   AND BagQuantity > 0
                   AND StorageID IS NOT NULL
-
+                  x`
                   AND
                   (
                       SELECT COUNT(DISTINCT ps.StageName)
@@ -1279,7 +1287,7 @@ namespace MottoLaundry.Repository
                 HAVING COUNT(*) = 1;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -1330,7 +1338,7 @@ namespace MottoLaundry.Repository
                   AND DispatchedDate IS NULL;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -1373,7 +1381,7 @@ namespace MottoLaundry.Repository
                   AND p.PhotoID = @PhotoID
                   AND o.DispatchedDate IS NULL;";
 
-            using var connection = DatabaseConnection.GetConnection();
+            using var connection = _database.CreateConnection();
             using var command = new SqlCommand(sql, connection);
 
             command.Parameters.Add("@TrackingNumber", SqlDbType.VarChar, 50)
@@ -1427,7 +1435,7 @@ namespace MottoLaundry.Repository
                     p.PhotoID DESC;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -1474,7 +1482,7 @@ namespace MottoLaundry.Repository
                 throw new ArgumentNullException(nameof(order));
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 
@@ -1800,7 +1808,7 @@ namespace MottoLaundry.Repository
             string trackingNumber)
         {
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 
@@ -1902,7 +1910,7 @@ namespace MottoLaundry.Repository
                   AND LTRIM(RTRIM(Remarks)) <> '';";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);
@@ -2009,7 +2017,7 @@ namespace MottoLaundry.Repository
                     E.EmployeeName;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             using var command =
                 new SqlCommand(sql, connection);

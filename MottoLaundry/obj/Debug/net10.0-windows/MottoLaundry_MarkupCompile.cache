@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\Reniel\Motto-Laundry-Internal-Monitoring-System\MottoLaundry\App.xaml
-18-79439051
-
-46-2035068850
-230-513828491
-Views\Components\SectionHeaderView.xaml;Views\Components\SidebarView.xaml;Views\Components\TopHeaderView.xaml;Views\CustomerRecord\AddOrderView.xaml;Views\CustomerRecord\CustomerRecordView.xaml;Views\CustomerRecord\DeleteOrderView.xaml;Views\CustomerRecord\UpdateOrderView.xaml;Views\Dashboard\DashboardView.xaml;Views\LogIn\LogInView.xaml;Views\MainWindow.xaml;Views\Report\OrderIssueView.xaml;Views\Report\OrderStatusDistributionView.xaml;Views\Report\ReportView.xaml;Views\Report\ResolvedOrderIssueView.xaml;Views\Report\ResolveOrderIssueView.xaml;Views\Report\TeamPerformanceView.xaml;Views\StatusMonitoring\PhotoPreviewWindow.xaml;Views\StatusMonitoring\StatusMonitoringView.xaml;
+19-1166949631
+11413424753
+49-2015306212
+239-2105334040
+Views\Components\SectionHeaderView.xaml;Views\Components\SidebarView.xaml;Views\Components\TopHeaderView.xaml;Views\CustomerRecord\AddOrderView.xaml;Views\CustomerRecord\CustomerOrderDetailsView.xaml;Views\CustomerRecord\CustomerRecordView.xaml;Views\CustomerRecord\DeleteOrderView.xaml;Views\CustomerRecord\UpdateOrderView.xaml;Views\Dashboard\DashboardView.xaml;Views\LogIn\LogInView.xaml;Views\MainWindow.xaml;Views\Report\OrderIssueView.xaml;Views\Report\OrderStatusDistributionView.xaml;Views\Report\ReportView.xaml;Views\Report\ResolvedOrderIssueView.xaml;Views\Report\ResolveOrderIssueView.xaml;Views\Report\TeamPerformanceView.xaml;Views\StatusMonitoring\PhotoPreviewWindow.xaml;Views\StatusMonitoring\StatusMonitoringView.xaml;
 
 False
 

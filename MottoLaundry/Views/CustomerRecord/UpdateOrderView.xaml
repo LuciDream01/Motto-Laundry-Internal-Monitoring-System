@@ -374,7 +374,7 @@
                             <StackPanel Grid.Row="0"
                                         Grid.Column="0">
 
-                                <TextBlock Text="Tracking number"
+                                <TextBlock Text="Tracking Number"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtTrackingNumber"
@@ -387,12 +387,29 @@
                             <StackPanel Grid.Row="0"
                                         Grid.Column="2">
 
-                                <TextBlock Text="Customer name *"
+                                <TextBlock Text="Customer Name *"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtCustomerName"
                                          MaxLength="100"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
+                                         >
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox" BasedOn="{StaticResource FormTextBoxStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=txtCustomerNameWarning}" Value="Visible">
+                                                    <Setter Property="BorderBrush" Value="#C52936"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+
+                                <TextBlock x:Name="txtCustomerNameWarning"
+                                           Foreground="#C52936"
+                                           FontSize="11"
+                                           Margin="0,5,0,0"
+                                           TextWrapping="Wrap"
+                                           Visibility="Collapsed"/>
 
                             </StackPanel>
 
@@ -401,7 +418,7 @@
                                         Grid.Column="0"
                                         Grid.ColumnSpan="3">
 
-                                <TextBlock Text="Customer email (optional)"
+                                <TextBlock Text="Customer Email (Optional)"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtCustomerEmail"
@@ -414,7 +431,7 @@
                             <StackPanel Grid.Row="4"
                                         Grid.Column="0">
 
-                                <TextBlock Text="Service code *"
+                                <TextBlock Text="Service Code *"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtServiceCode"
@@ -427,7 +444,7 @@
                             <StackPanel Grid.Row="4"
                                         Grid.Column="2">
 
-                                <TextBlock Text="Turnaround time (hours) *"
+                                <TextBlock Text="Turnaround Time (hours) *"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtTurnaroundTime"
@@ -440,7 +457,7 @@
                             <StackPanel Grid.Row="6"
                                         Grid.Column="0">
 
-                                <TextBlock Text="Load quantity *"
+                                <TextBlock Text="Load Quantity *"
                                            Style="{StaticResource FormLabelStyle}"/>
 
                                 <TextBox x:Name="txtLoadQuantity"
@@ -510,7 +527,7 @@
                                         Style="{StaticResource OutlineButtonStyle}"/>
 
                                 <Button x:Name="btnUpdate"
-                                        Content="Update order"
+                                        Content="Update 0rder"
                                         Width="125"
                                         Height="39"
                                         Style="{StaticResource PrimaryButtonStyle}"

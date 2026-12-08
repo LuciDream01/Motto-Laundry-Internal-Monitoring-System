@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using MottoLaundry.Models;
 using MottoLaundry.Repository;
 
@@ -11,7 +12,7 @@ namespace MottoLaundry.Services
         private readonly IOrderRepository _repository;
 
         public ReportPeriodService()
-            : this(new OrderRepository())
+            : this(App.Services.GetRequiredService<IOrderRepository>())
         {
         }
 
@@ -25,7 +26,8 @@ namespace MottoLaundry.Services
             DateTime periodStart,
             DateTime periodEnd)
         {
-            return _repository.GetEmployeePerformanceAsync(periodStart, periodEnd);
+            return _repository.GetEmployeePerformanceAsync(
+                periodStart, periodEnd);
         }
     }
 }

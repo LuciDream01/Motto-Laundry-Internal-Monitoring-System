@@ -207,7 +207,7 @@
         <Style x:Key="DispatchButtonStyle"
                TargetType="Button">
 
-            <Setter Property="Background" Value="#6500B5"/>
+            <Setter Property="Background" Value="#21864C"/>
 
             <Setter Property="Foreground" Value="White"/>
 
@@ -246,7 +246,7 @@
 
                                 <Setter TargetName="DispatchBorder"
                                         Property="Background"
-                                        Value="#500090"/>
+                                        Value="#196B3C"/>
 
                             </Trigger>
 
@@ -570,15 +570,13 @@
                       CanContentScroll="False">
 
             <Grid Height="{Binding ViewportHeight, ElementName=DashboardScrollViewer}"
-                  MinHeight="840">
+                  MinHeight="710">
 
                 <Grid Margin="18,20,15,18"
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch">
 
                     <Grid.RowDefinitions>
-
-                        <RowDefinition Height="Auto"/>
 
                         <RowDefinition Height="Auto"/>
 
@@ -684,180 +682,10 @@
                     </Grid>
 
                     <!-- ====================================== -->
-                    <!-- KPI CARDS                              -->
-                    <!-- ====================================== -->
-
-                    <Grid Grid.Row="2"
-                      Margin="-7,0,-7,20">
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-
-                            <ColumnDefinition Width="*"/>
-
-                            <ColumnDefinition Width="*"/>
-
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-                        <!-- AVERAGE TURNAROUND TIME -->
-
-                        <Border Grid.Column="0"
-                            Style="{StaticResource KpiCardStyle}">
-
-                            <Grid>
-
-                                <Grid.RowDefinitions>
-
-                                    <RowDefinition Height="38"/>
-
-                                    <RowDefinition Height="*"/>
-
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0"
-                                       Text="Average Turnaround Time"
-                                       Style="{StaticResource KpiTitleStyle}"/>
-
-                                <Viewbox Grid.Row="1"
-                                     MaxHeight="36"
-                                     Stretch="Uniform"
-                                     StretchDirection="DownOnly">
-
-                                    <TextBlock
-                                    Text="{Binding Metrics.AverageTurnaroundTime,
-                                           StringFormat={}{0:0.#} Hours,
-                                           TargetNullValue=N/A,
-                                           FallbackValue=N/A}"
-                                    d:Text="30 Hours"
-                                    Style="{StaticResource KpiValueStyle}"/>
-
-                                </Viewbox>
-
-                            </Grid>
-
-                        </Border>
-
-                        <!-- ON SCHEDULE ORDERS -->
-
-                        <Border Grid.Column="1"
-                            Style="{StaticResource KpiCardStyle}">
-
-                            <Grid>
-
-                                <Grid.RowDefinitions>
-
-                                    <RowDefinition Height="38"/>
-
-                                    <RowDefinition Height="*"/>
-
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0"
-                                       Text="On Schedule Orders"
-                                       Style="{StaticResource KpiTitleStyle}"/>
-
-                                <Viewbox Grid.Row="1"
-                                     MaxHeight="36"
-                                     Stretch="Uniform"
-                                     StretchDirection="DownOnly">
-
-                                    <TextBlock
-                                    Text="{Binding Metrics.OnSchedulePercentage,
-                                           StringFormat={}{0:0.#}%,
-                                           FallbackValue=0%}"
-                                    d:Text="80%"
-                                    Style="{StaticResource KpiValueStyle}"/>
-
-                                </Viewbox>
-
-                            </Grid>
-
-                        </Border>
-
-                        <!-- DELAYED ORDERS -->
-
-                        <Border Grid.Column="2"
-                            Style="{StaticResource KpiCardStyle}">
-
-                            <Grid>
-
-                                <Grid.RowDefinitions>
-
-                                    <RowDefinition Height="38"/>
-
-                                    <RowDefinition Height="*"/>
-
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0"
-                                       Text="Delayed Orders"
-                                       Style="{StaticResource KpiTitleStyle}"/>
-
-                                <Viewbox Grid.Row="1"
-                                     MaxHeight="36"
-                                     Stretch="Uniform"
-                                     StretchDirection="DownOnly">
-
-                                    <TextBlock
-                                    Text="{Binding Metrics.DelayedPercentage,
-                                           StringFormat={}{0:0.#}%,
-                                           FallbackValue=0%}"
-                                    d:Text="15%"
-                                    Style="{StaticResource KpiValueStyle}"/>
-
-                                </Viewbox>
-
-                            </Grid>
-
-                        </Border>
-
-                        <!-- ORDERS WITH ISSUE -->
-
-                        <Border Grid.Column="3"
-                            Style="{StaticResource KpiCardStyle}">
-
-                            <Grid>
-
-                                <Grid.RowDefinitions>
-
-                                    <RowDefinition Height="38"/>
-
-                                    <RowDefinition Height="*"/>
-
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0"
-                                       Text="Orders with Issue"
-                                       Style="{StaticResource KpiTitleStyle}"/>
-
-                                <Viewbox Grid.Row="1"
-                                     MaxHeight="36"
-                                     Stretch="Uniform"
-                                     StretchDirection="DownOnly">
-
-                                    <TextBlock
-                                    Text="{Binding Metrics.WithIssuesPercentage,
-                                           StringFormat={}{0:0.#}%,
-                                           FallbackValue=0%}"
-                                    d:Text="5%"
-                                    Style="{StaticResource KpiValueStyle}"/>
-
-                                </Viewbox>
-
-                            </Grid>
-
-                        </Border>
-
-                    </Grid>
-
-                    <!-- ====================================== -->
                     <!-- ORDER ISSUES AND STATUS DISTRIBUTION   -->
                     <!-- ====================================== -->
 
-                    <Grid Grid.Row="3"
+                    <Grid Grid.Row="2"
                       Margin="0,0,0,18">
 
                         <Grid.ColumnDefinitions>
@@ -1018,13 +846,14 @@
 
                                 <Grid Grid.Row="1"
                                   HorizontalAlignment="Stretch"
-                                  VerticalAlignment="Stretch">
+                                  VerticalAlignment="Stretch"
+                                  Margin="18,0,18,0">
 
                                     <Grid.ColumnDefinitions>
 
-                                        <ColumnDefinition Width="52*"/>
+                                        <ColumnDefinition Width="*"/>
 
-                                        <ColumnDefinition Width="48*"/>
+                                        <ColumnDefinition Width="*"/>
 
                                     </Grid.ColumnDefinitions>
 
@@ -1032,9 +861,9 @@
 
                                     <Viewbox Grid.Column="0"
                                          Stretch="Uniform"
-                                         StretchDirection="DownOnly"
-                                         MaxWidth="180"
-                                         MaxHeight="180"
+                                         StretchDirection="Both"
+                                         MaxWidth="205"
+                                         MaxHeight="205"
                                          Margin="3">
 
                                         <Grid Width="180"
@@ -1076,7 +905,8 @@
                                     <Grid Grid.Column="1"
                                       VerticalAlignment="Center"
                                       HorizontalAlignment="Stretch"
-                                      Margin="5,0,0,0">
+                                      MaxWidth="210"
+                                      Margin="12,0,12,0">
 
                                         <Grid.RowDefinitions>
 
@@ -1198,7 +1028,7 @@
                     <!-- TEAM PERFORMANCE AND READY FOR PICKUP  -->
                     <!-- ====================================== -->
 
-                    <Grid Grid.Row="4">
+                    <Grid Grid.Row="3">
 
                         <Grid.ColumnDefinitions>
 
@@ -1533,7 +1363,7 @@
                     <!-- ====================================== -->
 
                     <TextBlock x:Name="txtLoadingStatus"
-                           Grid.Row="5"
+                           Grid.Row="4"
                            Text=""
                            Foreground="#08065E"
                            FontSize="12"

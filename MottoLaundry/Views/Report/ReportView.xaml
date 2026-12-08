@@ -436,11 +436,11 @@
         <!-- ========================================== -->
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid Margin="18,20,18,15">
+            <Grid Margin="18,20,15,18">
 
                 <Grid.RowDefinitions>
 
-                    <RowDefinition Height="155"/>
+                    <RowDefinition Height="135"/>
                     <RowDefinition Height="122"/>
                     <RowDefinition Height="265"/>
                     <RowDefinition Height="260"/>
@@ -453,7 +453,7 @@
                 <!-- ====================================== -->
 
                 <Grid Grid.Row="0"
-                  Margin="0,0,0,15">
+                  Margin="0,0,0,25">
 
                     <Grid.ColumnDefinitions>
 
@@ -467,7 +467,15 @@
 
                     <Border Grid.Column="0"
                         Style="{StaticResource CardStyle}"
+                        Height="110"
+                        VerticalAlignment="Top"
+                        CornerRadius="14"
                         Padding="20">
+
+                        <Border.Effect>
+                            <DropShadowEffect Color="#777777" BlurRadius="5"
+                                              ShadowDepth="3" Opacity="0.3"/>
+                        </Border.Effect>
 
                         <Grid VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
@@ -483,7 +491,7 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
                                 <TextBlock Text="Reports" FontSize="20" FontWeight="Bold"
                                        Foreground="#030164" TextWrapping="Wrap"/>
-                                <TextBlock Text="Monitor key performance metrics." FontSize="16"
+                                <TextBlock Text="Monitor Key Performance Metrics." FontSize="16"
                                        Foreground="#030164" TextWrapping="Wrap" Margin="0,3,0,0"/>
                             </StackPanel>
                             <Button Grid.Column="2" Content="Export Report PDF"
@@ -513,16 +521,23 @@
                             </Style>
                         </StackPanel.Style>
                         <Border Style="{StaticResource CardStyle}"
-                        Height="60"
+                        Height="48"
                         Padding="8"
                         VerticalAlignment="Top"
                         CornerRadius="9">
+
+                            <Border.Effect>
+                                <DropShadowEffect Color="#444444"
+                                                  BlurRadius="5"
+                                                  ShadowDepth="4"
+                                                  Opacity="0.55"/>
+                            </Border.Effect>
 
                             <Grid>
 
                                 <Grid.ColumnDefinitions>
 
-                                    <ColumnDefinition Width="45"/>
+                                    <ColumnDefinition Width="47"/>
                                     <ColumnDefinition Width="*"/>
 
                                 </Grid.ColumnDefinitions>
@@ -530,18 +545,18 @@
                                 <Image Grid.Column="0" x:Name="imgCalendar"
                                Source="/Resources/Icon/CalendarIcon.png"
                                Width="35" Height="35" Stretch="Uniform"
-                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                               HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"/>
 
                                 <StackPanel Grid.Column="1"
                                     VerticalAlignment="Center">
 
-                                    <TextBlock Text="Reporting period"
-                                       FontSize="11"
+                                    <TextBlock Text="Reporting Period"
+                                       FontSize="10"
                                        Foreground="#030164"/>
 
                                     <TextBlock x:Name="txtCurrentDate"
                                        Text="{Binding ReportingDateDisplay}"
-                                       FontSize="11"
+                                       FontSize="10"
                                        Foreground="#030164"
                                        FontWeight="SemiBold"
                                        TextWrapping="Wrap"/>
@@ -551,7 +566,7 @@
                             </Grid>
 
                         </Border>
-                        <UniformGrid Columns="3" Margin="0,8,0,0">
+                        <UniformGrid Columns="3" Margin="0,4,0,0">
 
                             <Button Content="Daily" Tag="Daily" Click="ReportingPeriod_Click" Height="27" Padding="2,0">
                                 <Button.Style>
@@ -591,11 +606,20 @@
                             </Button>
                         </UniformGrid>
                         <DatePicker x:Name="ReportDatePicker"
-                            Margin="2,6,2,0" Height="28"
+                            Margin="2,3,2,0" Height="28"
                             SelectedDateFormat="Short"
                             FontFamily="Segoe UI" FontSize="12"
                             Foreground="#08065E"
-                            ToolTip="Choose a date in the day, week or month to report on. Click the calendar month/year heading to navigate to earlier periods."/>
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            ToolTip="Choose a date in the day, week or month to report on. Click the calendar month/year heading to navigate to earlier periods.">
+                            <DatePicker.Resources>
+                                <Style TargetType="DatePickerTextBox">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                </Style>
+                            </DatePicker.Resources>
+                        </DatePicker>
                     </StackPanel>
 
                 </Grid>
@@ -654,7 +678,6 @@
                             <TextBlock x:Name="txtOnTimeOrders"
                                    Text="{Binding OnScheduleDisplay}"
                                    Style="{StaticResource MetricValueStyle}"/>
-                            <TextBlock Text="{Binding OnScheduleComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
 
                         </StackPanel>
 
@@ -674,7 +697,6 @@
                             <TextBlock x:Name="txtDelayedOrders"
                                    Text="{Binding DelayedDisplay}"
                                    Style="{StaticResource MetricValueStyle}"/>
-                            <TextBlock Text="{Binding DelayedComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
 
                         </StackPanel>
 
@@ -688,13 +710,12 @@
                         <StackPanel VerticalAlignment="Center"
                                 HorizontalAlignment="Center">
 
-                            <TextBlock Text="Orders with Issue"
+                            <TextBlock Text="Orders With Issue"
                                    Style="{StaticResource MetricTitleStyle}"/>
 
                             <TextBlock x:Name="txtOrdersWithIssue"
                                    Text="{Binding IssuesDisplay}"
                                    Style="{StaticResource MetricValueStyle}"/>
-                            <TextBlock Text="{Binding IssuesComparison}" FontSize="10" Foreground="#555577" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0" ToolTip="Compared with the entire previous calendar period. pp = percentage points."/>
 
                         </StackPanel>
 
@@ -762,8 +783,7 @@
                                         </ContentControl>
                                     </Grid>
                                     <DockPanel Grid.Row="1" Margin="0,12,0,0">
-                                        <Button DockPanel.Dock="Right" Content="Order Record" Click="OrderRecord_Click" Style="{StaticResource ReportActionButton}"/>
-                                        <TextBlock VerticalAlignment="Center" Foreground="#030164"><Run Text="Completed orders (dispatched): "/><Run Text="{Binding CompletedOrderCount, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
+                                        <TextBlock VerticalAlignment="Center" Foreground="#030164"><Run Text="Completed Orders (Dispatched): "/><Run Text="{Binding CompletedOrderCount, Mode=OneWay}" FontWeight="Bold"/></TextBlock>
                                     </DockPanel>
                                 </Grid>
 
@@ -794,7 +814,7 @@
 
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Text="On Schedule vs Delayed"
+                                <TextBlock Text="On Schedule Vs Delayed"
                                        Style="{StaticResource ChartTitleStyle}"/>
 
                                 <ContentControl x:Name="OrderStatusChartContent" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
@@ -956,9 +976,10 @@
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Tracking #" Binding="{Binding TrackingNumber}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
                                         <DataGridTextColumn Header="Service" Binding="{Binding Service}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
-                                        <DataGridTextColumn Header="Quantity (kg)" Binding="{Binding Load, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
-                                        <DataGridTextColumn Header="Dispatch time" Binding="{Binding DispatchedDate, StringFormat={}{0:MMM dd, yyyy HH:mm}}" Width="1.6*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
-                                        <DataGridTextColumn Header="Turnaround (hrs)" Binding="{Binding Hours, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Quantity (Kg)" Binding="{Binding Load, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Intake Date" Binding="{Binding IntakeDate, StringFormat={}{0:MMM dd, yyyy HH:mm}}" Width="1.6*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Dispatch Date" Binding="{Binding DispatchedDate, StringFormat={}{0:MMM dd, yyyy HH:mm}}" Width="1.6*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
+                                        <DataGridTextColumn Header="Turnaround Time (Hrs)" Binding="{Binding Hours, StringFormat={}{0:0.##}}" Width="*" ElementStyle="{StaticResource OrderRecordTextStyle}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>

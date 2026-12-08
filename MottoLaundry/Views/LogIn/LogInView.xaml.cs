@@ -1,8 +1,8 @@
-﻿
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Extensions.DependencyInjection;
 using MottoLaundry.Services;
 
 namespace MottoLaundry.Views.LogIn
@@ -37,7 +37,8 @@ namespace MottoLaundry.Views.LogIn
         {
             InitializeComponent();
 
-            _authenticationService = new AuthenticationService();
+            _authenticationService =
+                App.Services.GetRequiredService<AuthenticationService>();
         }
 
         private async void LoginButton_Click(

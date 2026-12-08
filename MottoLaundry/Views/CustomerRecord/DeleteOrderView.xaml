@@ -330,7 +330,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Text="Service code"
+                                        <TextBlock Text="Service Code"
                                                    Style="{StaticResource SummaryLabelStyle}"/>
 
                                         <TextBlock x:Name="txtServiceCode"
@@ -352,7 +352,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Text="Load quantity"
+                                        <TextBlock Text="Load Quantity"
                                                    Style="{StaticResource SummaryLabelStyle}"/>
 
                                         <TextBlock x:Name="txtLoadQuantity"
@@ -396,10 +396,32 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Text="Turnaround time"
+                                        <TextBlock Text="Turnaround Time"
                                                    Style="{StaticResource SummaryLabelStyle}"/>
 
                                         <TextBlock x:Name="txtTurnaroundTime"
+                                                   Grid.Column="1"
+                                                   Style="{StaticResource SummaryValueStyle}"/>
+
+                                    </Grid>
+
+                                </Border>
+
+                                <!-- INTAKE DATE AND TIME -->
+                                <Border BorderBrush="#E3E5EE"
+                                        BorderThickness="0,1,0,0">
+
+                                    <Grid Height="33">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Intake Date &amp; Time"
+                                                   Style="{StaticResource SummaryLabelStyle}"/>
+
+                                        <TextBlock x:Name="txtIntakeDateTime"
                                                    Grid.Column="1"
                                                    Style="{StaticResource SummaryValueStyle}"/>
 
@@ -435,7 +457,7 @@
                             <!-- DELETE BUTTON -->
                             <Button x:Name="btnDelete"
                                     Grid.Column="2"
-                                    Content="Delete order"
+                                    Content="Delete Order"
                                     Height="44"
                                     Style="{StaticResource DangerButtonStyle}"
                                     Click="btnDelete_Click"/>

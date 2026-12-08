@@ -4,6 +4,7 @@ using System.Net.Mail;
 using System.Windows;
 using System.Windows.Controls;
 using MottoLaundry.Models;
+using MottoLaundry.Services;
 
 namespace MottoLaundry.Views.CustomerRecord
 {
@@ -269,8 +270,18 @@ namespace MottoLaundry.Views.CustomerRecord
                     "Enter the total number of items received.";
             }
 
+            string nameError = CustomerNameService.GetValidationError(
+                txtCustomerName.Text);
+
+            txtCustomerNameWarning.Text = nameError;
+            txtCustomerNameWarning.Visibility =
+                string.IsNullOrEmpty(nameError) || isDispatched
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+
             btnUpdate.IsEnabled =
-                !isDispatched && !_isSaving;
+                !isDispatched && !_isSaving &&
+                string.IsNullOrEmpty(nameError);
 
             btnBack.IsEnabled = !_isSaving;
 
@@ -289,6 +300,9 @@ namespace MottoLaundry.Views.CustomerRecord
                 return;
 
             _hasUnsavedChanges = HasOrderChanges();
+
+            if (ReferenceEquals(sender, txtCustomerName))
+                ApplyEditingRestrictions();
 
             UpdateUnsavedChangesText();
 
@@ -516,6 +530,15 @@ namespace MottoLaundry.Views.CustomerRecord
 
                 txtCustomerName.Focus();
 
+                return false;
+            }
+
+            string nameError = CustomerNameService.GetValidationError(customerName);
+
+            if (!string.IsNullOrEmpty(nameError))
+            {
+                ShowValidationMessage(nameError);
+                txtCustomerName.Focus();
                 return false;
             }
 

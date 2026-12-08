@@ -74,7 +74,7 @@ namespace MottoLaundry.Services
                 order.TrackingNumber))
             {
                 throw new ArgumentException(
-                    "Tracking number must follow TRK-### format.");
+                    "Tracking number must follow TRK-##### format.");
             }
 
             // Customer name validation
@@ -84,6 +84,14 @@ namespace MottoLaundry.Services
             {
                 throw new ArgumentException(
                     "Customer name must be 1 to 100 characters.");
+            }
+
+            string nameError =
+                CustomerNameService.GetValidationError(order.CustomerName);
+
+            if (!string.IsNullOrEmpty(nameError))
+            {
+                throw new ArgumentException(nameError);
             }
 
             // Customer email validation

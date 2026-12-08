@@ -1,4 +1,5 @@
 ﻿using System;
+using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 using System.Windows;
@@ -40,7 +41,7 @@ namespace MottoLaundry.Views.Report
             // Initialize the architectural dependencies.
 
             IOrderRepository repository =
-                new OrderRepository();
+                App.Services.GetRequiredService<IOrderRepository>();
 
             ReportService reportService =
                 new ReportService(repository);

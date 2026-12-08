@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using MottoLaundry.Models;
 using MottoLaundry.Repository;
 
@@ -25,7 +26,7 @@ namespace MottoLaundry.Services
         // =====================================================
 
         public StatusMonitoringService()
-            : this(new OrderRepository())
+            : this(App.Services.GetRequiredService<IOrderRepository>())
         {
         }
 

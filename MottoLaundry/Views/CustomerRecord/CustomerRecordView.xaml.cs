@@ -1,9 +1,11 @@
-﻿
-using System;
+﻿using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
 using MottoLaundry.Models;
 using MottoLaundry.ViewModel;
 
@@ -30,6 +32,8 @@ namespace MottoLaundry.Views.CustomerRecord
         public event EventHandler? NavigateToAddOrderRequested;
 
         public event EventHandler<OrderModel>? NavigateToUpdateOrderRequested;
+
+        public event EventHandler<OrderModel>? NavigateToOrderDetailsRequested;
 
         // ==========================================
         // CONSTRUCTOR
@@ -77,6 +81,39 @@ namespace MottoLaundry.Views.CustomerRecord
         }
 
         // ==========================================
+        // VIEW ORDER DETAILS
+        // ==========================================
+
+        private void CustomerRow_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (_isDeleting || DeleteOverlayHost.Visibility == Visibility.Visible ||
+                sender is not DataGridRow row || row.Item is not OrderModel order)
+                return;
+
+            // Ignore clicks on action buttons and their nested icons.
+            DependencyObject? element = e.OriginalSource as DependencyObject;
+            while (element != null && element != row)
+            {
+                if (element is System.Windows.Controls.Primitives.ButtonBase)
+                    return;
+
+                if (element is Visual || element is System.Windows.Media.Media3D.Visual3D)
+                    element = VisualTreeHelper.GetParent(element);
+                else if (element is FrameworkContentElement content)
+                    element = content.Parent;
+                else
+                    return;
+            }
+
+            if (element != row)
+                return;
+
+            e.Handled = true;
+            dgCustomerRecords.SelectedItem = order;
+            NavigateToOrderDetailsRequested?.Invoke(this, order);
+        }
+
+        // ==========================================
         // SEARCH CUSTOMER RECORDS
         // ==========================================
 
@@ -109,6 +146,15 @@ namespace MottoLaundry.Views.CustomerRecord
             // Search by tracking number, customer name,
             // or service code.
 
+            // An exact service code takes priority over partial text matches.
+            if (_viewModel.Orders.Any(item => string.Equals(
+                item.ServiceCode?.Trim(), searchText,
+                StringComparison.OrdinalIgnoreCase)))
+            {
+                return string.Equals(order.ServiceCode?.Trim(), searchText,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+
             return MatchesSearch(
                        order.TrackingNumber,
                        searchText)
@@ -117,9 +163,10 @@ namespace MottoLaundry.Views.CustomerRecord
                        order.CustomerName,
                        searchText)
 
-                   || MatchesSearch(
-                       order.ServiceCode,
-                       searchText);
+                   || string.Equals(
+                       order.ServiceCode?.Trim(),
+                       searchText,
+                       StringComparison.OrdinalIgnoreCase);
         }
 
         // ==========================================
@@ -209,7 +256,8 @@ namespace MottoLaundry.Views.CustomerRecord
                 order.ServiceCode,
                 order.Load,
                 order.QuantityIn,
-                order.TurnaroundTime);
+                order.TurnaroundTime,
+                order.CreatedAt);
         }
 
         // ==========================================

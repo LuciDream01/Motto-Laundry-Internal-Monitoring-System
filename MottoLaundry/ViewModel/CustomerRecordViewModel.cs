@@ -1,4 +1,5 @@
 ﻿using System;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -73,10 +74,16 @@ namespace MottoLaundry.ViewModel
                 {
                     _customerName = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(CustomerNameError));
                     CommandManager.InvalidateRequerySuggested();
                 }
             }
         }
+
+        public string CustomerNameError =>
+            string.IsNullOrEmpty(CustomerName)
+                ? string.Empty
+                : CustomerNameService.GetValidationError(CustomerName);
 
         public string CustomerEmail
         {
@@ -182,7 +189,7 @@ namespace MottoLaundry.ViewModel
 
         public CustomerRecordViewModel()
         {
-            _repository = new OrderRepository();
+            _repository = App.Services.GetRequiredService<IOrderRepository>();
 
             var trackingService =
                 new TrackingNumberService();
@@ -429,8 +436,8 @@ namespace MottoLaundry.ViewModel
                 && !string.IsNullOrWhiteSpace(
                     TrackingNumber)
 
-                && !string.IsNullOrWhiteSpace(
-                    CustomerName)
+                && string.IsNullOrEmpty(
+                    CustomerNameService.GetValidationError(CustomerName))
 
                 && !string.IsNullOrWhiteSpace(
                     ServiceCode)

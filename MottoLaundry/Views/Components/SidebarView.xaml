@@ -245,7 +245,7 @@
 
                     <!-- ORDER MONITORING TEXT -->
                     <TextBlock Grid.Column="1"
-                               Text="Order Monitoring"
+                               Text="Status Monitoring"
                                Style="{StaticResource NavTextStyle}"/>
 
                 </Grid>

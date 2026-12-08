@@ -484,6 +484,16 @@ namespace MottoLaundry.Views
                     OpenUpdateOrder(order);
                 };
 
+            customerRecordView.NavigateToOrderDetailsRequested += (s, order) =>
+            {
+                var detailsView = new CustomerOrderDetailsView(order);
+                detailsView.NavigateBackRequested += (sender, args) =>
+                {
+                    ChangeSection(customerRecordView);
+                };
+                ChangeSection(detailsView);
+            };
+
             ChangeSection(customerRecordView);
         }
 

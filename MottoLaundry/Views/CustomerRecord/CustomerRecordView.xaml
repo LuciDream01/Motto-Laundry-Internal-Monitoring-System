@@ -112,6 +112,7 @@
 
         <!-- ROUNDED DATAGRID ROWS -->
         <Style x:Key="CustomerRowStyle" TargetType="DataGridRow">
+            <EventSetter Event="PreviewMouseLeftButtonUp" Handler="CustomerRow_Click"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -538,6 +539,14 @@
                                 Binding="{Binding QuantityIn}"
                                 ElementStyle="{StaticResource CenteredTextStyle}"
                                 Width="0.9*"/>
+
+                            <!-- INTAKE DATE AND TIME -->
+
+                            <DataGridTextColumn
+                                Header="Intake Date &amp; Time"
+                                Binding="{Binding CreatedAt, StringFormat={}{0:MMM dd, yyyy - hh:mm tt}}"
+                                ElementStyle="{StaticResource CenteredTextStyle}"
+                                Width="1.5*"/>
 
                             <!-- UPDATE AND DELETE ORDER ACTIONS -->
 

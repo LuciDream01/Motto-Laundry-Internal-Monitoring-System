@@ -1,8 +1,8 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using MottoLaundry.Models;
 using MottoLaundry.Repository;
 
@@ -17,7 +17,7 @@ namespace MottoLaundry.Services
         // ==========================================
 
         public DashboardService()
-            : this(new OrderRepository())
+            : this(App.Services.GetRequiredService<IOrderRepository>())
         {
         }
 
@@ -222,10 +222,7 @@ namespace MottoLaundry.Services
             return orders
                 .Where(order =>
                     !order.IsDispatched &&
-                    (
-                        MatchesStatus(order, "Completed") ||
-                        MatchesStatus(order, "In Storage")
-                    ))
+                    MatchesStatus(order, "In Storage"))
                 .ToList();
         }
 

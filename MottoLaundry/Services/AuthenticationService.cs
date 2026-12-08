@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,9 +17,16 @@ namespace MottoLaundry.Services
 
     public class AuthenticationService
     {
+        private readonly IDatabaseConnection _database;
+
         private const int Iterations = 600000;
         private const int SaltSize = 16;
         private const int HashSize = 32;
+
+        public AuthenticationService(IDatabaseConnection database)
+        {
+            _database = database;
+        }
 
         public async Task<AccountLoginResult?> AuthenticateAsync(
             string username,
@@ -42,7 +48,7 @@ namespace MottoLaundry.Services
                 WHERE Username = @Username;";
 
             using var connection =
-                DatabaseConnection.GetConnection();
+                _database.CreateConnection();
 
             await connection.OpenAsync();
 

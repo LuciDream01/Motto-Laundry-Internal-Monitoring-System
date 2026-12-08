@@ -551,24 +551,6 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0"
-                        Height="32"
-                        Margin="0,0,30,0"
-                        Background="White"
-                        BorderBrush="#888888"
-                        BorderThickness="1"
-                        CornerRadius="5">
-
-                    <TextBox x:Name="txtSearch"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="10,5"
-                             FontSize="13"
-                             VerticalContentAlignment="Center"
-                             TextChanged="txtSearch_TextChanged"/>
-
-                </Border>
-
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
@@ -704,7 +686,7 @@
                 <!-- INTAKE -->
 
                 <Border x:Name="cardIntake"
-                        Tag="All"
+                        Tag="Active"
                         Style="{StaticResource CardStyle}"
                         Margin="5"
                         Padding="8"
@@ -716,13 +698,13 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/IntakeIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/active.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
                                    Margin="0,0,6,0"/>
 
-                            <TextBlock Text="Intake"
+                            <TextBlock Text="Active"
                                        Style="{StaticResource StatusTitleStyle}"/>
 
                         </StackPanel>
@@ -732,7 +714,7 @@
                                    Style="{StaticResource StatusNumberStyle}"
                                    Margin="0,7,0,3"/>
 
-                        <TextBlock Text="View Intake"
+                        <TextBlock Text="View Active"
                                    Style="{StaticResource StatusDescriptionStyle}"/>
 
                     </StackPanel>
@@ -754,7 +736,7 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/NotStartedIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/queued.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
@@ -792,7 +774,7 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/InProgressIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/in-progress.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
@@ -830,7 +812,7 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/CompletedIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/completed.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
@@ -868,7 +850,7 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/UnclaimedIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/in-storage.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
@@ -906,7 +888,7 @@
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center">
 
-                            <Image Source="/Resources/Icon/DispatchedIcon.png"
+                            <Image Source="pack://application:,,,/Resources/Icon/Status%20Icon/dispatched.png"
                                    Width="45"
                                    Height="45"
                                    Style="{StaticResource StatusIconStyle}"
@@ -960,121 +942,165 @@
                         Padding="7"
                         MinWidth="0">
 
-                    <DataGrid x:Name="dgOrders"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              CanUserDeleteRows="False"
-                              IsReadOnly="True"
-                              Background="White"
-                              BorderThickness="0"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="None"
-                              RowHeaderWidth="0"
-                              SelectionMode="Single"
-                              SelectionUnit="FullRow"
-                              ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
-                              CellStyle="{StaticResource TableCellStyle}"
-                              RowStyle="{StaticResource TableRowStyle}"
-                              HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto"
-                              SelectionChanged="dgOrders_SelectionChanged">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                        <DataGrid.Columns>
+                        <!-- SEARCH BAR -->
+                        <Border Grid.Row="0"
+                                Height="32"
+                                Margin="4,0,4,8"
+                                Background="White"
+                                BorderBrush="#888888"
+                                BorderThickness="1"
+                                CornerRadius="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Viewbox Width="14" Height="14"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center">
+                                    <Canvas Width="16" Height="16">
+                                        <Ellipse Canvas.Left="1" Canvas.Top="1"
+                                                 Width="10" Height="10"
+                                                 Stroke="#222222" StrokeThickness="1.5"/>
+                                        <Line X1="9" Y1="9" X2="15" Y2="15"
+                                              Stroke="#222222" StrokeThickness="1.5"
+                                              StrokeEndLineCap="Round"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBox x:Name="txtSearch"
+                                         Grid.Column="1"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         Padding="0,5,10,5"
+                                         FontSize="13"
+                                         VerticalContentAlignment="Center"
+                                         TextChanged="txtSearch_TextChanged"/>
+                            </Grid>
+                        </Border>
 
-                            <!-- TRACKING NUMBER -->
+                        <DataGrid x:Name="dgOrders"
+                                  Grid.Row="1"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  IsReadOnly="True"
+                                  Background="White"
+                                  BorderThickness="0"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="None"
+                                  RowHeaderWidth="0"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  ColumnHeaderStyle="{StaticResource TableHeaderStyle}"
+                                  CellStyle="{StaticResource TableCellStyle}"
+                                  RowStyle="{StaticResource TableRowStyle}"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto"
+                                  SelectionChanged="dgOrders_SelectionChanged">
 
-                            <DataGridTextColumn
-                                Header="Tracking #"
-                                Binding="{Binding TrackingNumber}"
-                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                MinWidth="90"
-                                Width="*"/>
+                            <DataGrid.Columns>
 
-                            <!-- CUSTOMER NAME -->
+                                <!-- TRACKING NUMBER -->
 
-                            <DataGridTextColumn
-                                Header="Name"
-                                Binding="{Binding CustomerName}"
-                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                MinWidth="130"
-                                Width="1.2*"/>
+                                <DataGridTextColumn
+                                    Header="Tracking #"
+                                    Binding="{Binding TrackingNumber}"
+                                    ElementStyle="{StaticResource CenteredTextStyle}"
+                                    MinWidth="90"
+                                    Width="*"/>
 
-                            <!-- SERVICE CODE -->
+                                <!-- CUSTOMER NAME -->
 
-                            <DataGridTextColumn
-                                Header="Service Code"
-                                Binding="{Binding ServiceCode}"
-                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                MinWidth="100"
-                                Width="*"/>
+                                <DataGridTextColumn
+                                    Header="Name"
+                                    Binding="{Binding CustomerName}"
+                                    ElementStyle="{StaticResource CenteredTextStyle}"
+                                    MinWidth="130"
+                                    Width="1.2*"/>
 
-                            <!-- SERVICE STATUS -->
+                                <!-- SERVICE CODE -->
 
-                            <DataGridTemplateColumn
-                                Header="Service Status"
-                                MinWidth="110"
-                                Width="*">
+                                <DataGridTextColumn
+                                    Header="Service Code"
+                                    Binding="{Binding ServiceCode}"
+                                    ElementStyle="{StaticResource CenteredTextStyle}"
+                                    MinWidth="100"
+                                    Width="*"/>
 
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
+                                <!-- SERVICE STATUS -->
 
-                                        <Border Style="{StaticResource ServiceStatusBadgeStyle}">
+                                <DataGridTemplateColumn
+                                    Header="Service Status"
+                                    MinWidth="110"
+                                    Width="*">
 
-                                            <TextBlock
-                                                Text="{Binding ServiceStatus}"
-                                                Style="{StaticResource ServiceStatusTextStyle}"/>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
 
-                                        </Border>
+                                            <Border Style="{StaticResource ServiceStatusBadgeStyle}">
 
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
+                                                <TextBlock
+                                                    Text="{Binding ServiceStatus}"
+                                                    Style="{StaticResource ServiceStatusTextStyle}"/>
 
-                            </DataGridTemplateColumn>
+                                            </Border>
 
-                            <!-- PROGRESS STAGE -->
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
 
-                            <DataGridTextColumn
-                                Header="Progress Stage"
-                                Binding="{Binding ProgressStage}"
-                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                MinWidth="110"
-                                Width="*"/>
+                                </DataGridTemplateColumn>
 
-                            <!-- TURNAROUND TIME -->
+                                <!-- PROGRESS STAGE -->
 
-                            <DataGridTextColumn
-                                Header="Turnaround Time"
-                                Binding="{Binding TurnaroundTime, StringFormat={}{0} Hours}"
-                                ElementStyle="{StaticResource CenteredTextStyle}"
-                                MinWidth="110"
-                                Width="*"/>
+                                <DataGridTextColumn
+                                    Header="Progress Stage"
+                                    Binding="{Binding ProgressStage}"
+                                    ElementStyle="{StaticResource CenteredTextStyle}"
+                                    MinWidth="110"
+                                    Width="*"/>
 
-                            <!-- SCHEDULE STATUS -->
+                                <!-- TURNAROUND TIME -->
 
-                            <DataGridTemplateColumn
-                                Header="Schedule Status"
-                                MinWidth="110"
-                                Width="*">
+                                <DataGridTextColumn
+                                    Header="Turnaround Time"
+                                    Binding="{Binding TurnaroundTime, StringFormat={}{0} Hours}"
+                                    ElementStyle="{StaticResource CenteredTextStyle}"
+                                    MinWidth="110"
+                                    Width="*"/>
 
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
+                                <!-- SCHEDULE STATUS -->
 
-                                        <Border Style="{StaticResource ScheduleBadgeStyle}">
+                                <DataGridTemplateColumn
+                                    Header="Schedule Status"
+                                    MinWidth="110"
+                                    Width="*">
 
-                                            <TextBlock
-                                                Text="{Binding ScheduleStatus}"
-                                                Style="{StaticResource ScheduleTextStyle}"/>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
 
-                                        </Border>
+                                            <Border Style="{StaticResource ScheduleBadgeStyle}">
 
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
+                                                <TextBlock
+                                                    Text="{Binding ScheduleStatus}"
+                                                    Style="{StaticResource ScheduleTextStyle}"/>
 
-                            </DataGridTemplateColumn>
+                                            </Border>
 
-                        </DataGrid.Columns>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
 
-                    </DataGrid>
+                                </DataGridTemplateColumn>
+
+                            </DataGrid.Columns>
+
+                        </DataGrid>
+                    </Grid>
 
                 </Border>
 
@@ -1175,7 +1201,7 @@
                                         </ComboBox>
                                         <Border x:Name="editorWashing" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
                                             <StackPanel>
-                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <TextBlock Text="Assigned Employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
                                                 <ComboBox x:Name="cmbWashingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
                                                 <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbWashing}">
                                                     <Button Content="Not Started" Tag="{Binding ElementName=cmbWashing}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
@@ -1249,7 +1275,7 @@
                                         </ComboBox>
                                         <Border x:Name="editorDrying" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
                                             <StackPanel>
-                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <TextBlock Text="Assigned Employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
                                                 <ComboBox x:Name="cmbDryingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
                                                 <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbDrying}">
                                                     <Button Content="Not Started" Tag="{Binding ElementName=cmbDrying}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
@@ -1323,7 +1349,7 @@
                                         </ComboBox>
                                         <Border x:Name="editorFolding" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
                                             <StackPanel>
-                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <TextBlock Text="Assigned Employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
                                                 <ComboBox x:Name="cmbFoldingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
                                                 <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbFolding}">
                                                     <Button Content="Not Started" Tag="{Binding ElementName=cmbFolding}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
@@ -1397,7 +1423,7 @@
                                         </ComboBox>
                                         <Border x:Name="editorPacking" BorderBrush="#D8DAEB" BorderThickness="1" CornerRadius="9" Padding="8">
                                             <StackPanel>
-                                                <TextBlock Text="Assigned employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
+                                                <TextBlock Text="Assigned Employee *" Foreground="#08065E" FontSize="11" Margin="3,0,0,2"/>
                                                 <ComboBox x:Name="cmbPackingEmployee" Style="{StaticResource EmployeeComboBoxStyle}" IsEditable="False" DisplayMemberPath="DisplayName" SelectedValuePath="EmployeeName"/>
                                                 <UniformGrid Columns="3" Margin="3,5,3,0" IsEnabled="{Binding IsEnabled, ElementName=cmbPacking}">
                                                     <Button Content="Not Started" Tag="{Binding ElementName=cmbPacking}" Click="StageSegment_Click" FontSize="10" Height="28" Padding="2" Margin="1,0">
@@ -1788,12 +1814,12 @@
 
                                 </ItemsControl>
 
-                                <Button x:Name="btnUploadPhoto" Content="+ Add photo" Height="32" Style="{StaticResource EditableActionButtonStyle}" Click="btnUploadPhoto_Click" Margin="0,0,0,12"/>
+                                <Button x:Name="btnUploadPhoto" Content="+ Add Photo" Height="32" Style="{StaticResource EditableActionButtonStyle}" Click="btnUploadPhoto_Click" Margin="0,0,0,12"/>
                                 <!-- ============================================== -->
                                 <!-- NOTES SECTION -->
                                 <!-- ============================================== -->
 
-                                <TextBlock Text="COMPLAINT NOTE"
+                                <TextBlock Text="Note"
                                        FontSize="12"
                                        Foreground="#08065E"
                                        Margin="0,0,0,5"/>
